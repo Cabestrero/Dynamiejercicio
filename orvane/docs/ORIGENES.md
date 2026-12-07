@@ -5,6 +5,18 @@
 
 ---
 
+## Quién es el protagonista
+
+**El protagonista eres tú**: lo creas al empezar la partida.
+- **Lo que eliges tú**: nombre, aspecto, edad (15–17), Tono y atributos. El nombre que eliges es el que aparece en toda la historia.
+- **Lo que define el origen**: dónde empiezas, tu familia y tu gente, tu herida y tu hilo personal.
+
+**Todos los demás nombres de este documento son PNJ**, personajes de la historia que interpreta la IA: Sayo, Genzō, Hrafn, Teodor, Lía, Iskra, Bo, Pell, Ysolde, Corwin, Elin, Kestrel… Algunos pueden convertirse en **compañeros** que viajan contigo, con su propio arco. Otros serán aliados, rivales o enemigos, según lo que decidas.
+
+> En el origen 3, «Noa Orlen» es el **nombre falso** que lleva el protagonista. Puedes cambiarlo por el que quieras. Tu nombre verdadero se elige aparte y se descubre en la historia.
+
+---
+
 ## Cómo funcionan todos los prólogos
 
 **Estructura común**
@@ -16,7 +28,11 @@
 
 **Reglas de tono de todos los prólogos**
 - **Nadie muere para dar pena gratis.** Cada muerte tiene causa, peso y consecuencias que te persiguen.
-- **El ingenio cambia el resultado, no solo el camino.** En cada prólogo hay **una cosa que se puede salvar** si el jugador observa, deduce o prepara bien. No se salva con una tirada afortunada: se salva con un plan.
+- **El ingenio cambia el resultado, no solo el camino.** Sigue una **escala mixta**:
+  - **Plan completo** (deducción correcta y bien preparada): se salva lo que se podía salvar.
+  - **Plan a medias** (algunas pistas, o una tirada de Inteligencia buena): **se mitiga**. Alguien sobrevive, pero con secuelas, o se salva una parte.
+  - **Sin plan**: ocurre el peor caso.
+- **Los acertijos admiten dos caminos.** Puedes **resolverlos tú**, escribiendo la respuesta, o **intentarlo con una tirada de Inteligencia**. La tirada da como mucho el resultado de «plan a medias» y cuesta tiempo o deja rastro. Resolverlo tú es la única forma de conseguir el «plan completo».
 - **Ningún prólogo se puede «ganar» del todo.** La herida llega siempre. Lo que decides es qué haces con ella.
 
 **Ficha de trasfondo.** Todo personaje importante responde a cinco preguntas:
@@ -127,7 +143,7 @@ Hrafn ha sido contratado como **escolta de un patrocinador en los Juegos de la A
 
 ## 3 · HIJO DE LA CENIZA — *«El nombre prestado»*
 
-**Quién eras.** Tienes quince años y vives en **los Bajos de Aurelia**, los barrios sin sol bajo la capital. Te llamas **Noa Orlen**, o eso dicen tus papeles. Tu verdadero nombre murió en la Purga de Ceniza cuando tenías cinco años. Solo recuerdas olor a humo y la mano de alguien soltando la tuya.
+**Quién eras.** Tienes quince años y vives en **los Bajos de Aurelia**, los barrios sin sol bajo la capital. Te llamas **Noa Orlen** (nombre de ejemplo; tú eliges el tuyo), o eso dicen tus papeles. Tu verdadero nombre murió en la Purga de Ceniza cuando tenías cinco años. Solo recuerdas olor a humo y la mano de alguien soltando la tuya.
 
 ### Tu gente
 
@@ -337,9 +353,13 @@ Todos los caminos llevan, en el Acto II, a **un examen, una academia o una torre
 
 ---
 
-## Preguntas para ti
+## Decisiones tomadas
 
-1. ¿Qué origen te atrae más para **probarlo primero** cuando lo implementemos?
-2. ¿Te parece bien que **una cosa se pueda salvar con ingenio** y el resto no? ¿O lo quieres más duro (nada se salva) o más generoso?
-3. Los puzles de ingenio (el mapa cifrado, falsear el Rito, la química de la piedra): ¿quieres que los resuelvas **tú como jugador**, escribiendo la respuesta, o que también se puedan intentar con una tirada de Inteligencia, con peor resultado?
-4. ¿Algún personaje que quieras **más presente**, o alguno que cambiarías?
+- El protagonista lo crea el jugador; el resto son PNJ.
+- Rescate por ingenio en **escala mixta**: completo, mitigado o peor caso.
+- Acertijos **resolubles por el jugador o con tirada de Inteligencia**; la tirada nunca da el mejor resultado.
+- Ritmo: **poco a poco**, revisando cada pieza antes de seguir.
+
+## Pendiente
+
+- ¿Qué origen se prueba primero cuando lo implementemos?
