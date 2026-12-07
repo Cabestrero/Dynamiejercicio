@@ -1,6 +1,7 @@
 import type { RngState } from '../engine/rng';
 import type { Bond, Character, Knowledge } from '../engine/character';
 import type { StoryState } from '../engine/storyTypes';
+import type { LibreState } from '../engine/libreTypes';
 
 export const SAVE_VERSION = 1;
 
@@ -30,4 +31,8 @@ export interface CampaignState {
   nextId: number;
   /** Prólogo en curso: escena, marcas y diario. Lo cambia solo engine/story.ts. */
   story?: StoryState;
+  /** Cómo se juega el prólogo: con escenas escritas o con el narrador libre. */
+  storyMode?: 'guiado' | 'libre';
+  /** Prólogo con narrador libre. Lo cambia solo engine/libre.ts. */
+  libre?: LibreState;
 }

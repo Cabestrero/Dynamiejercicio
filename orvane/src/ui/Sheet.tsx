@@ -150,7 +150,7 @@ export function Sheet() {
         <h2>«{o.title}»</h2>
         <p className="small muted">{o.place}</p>
         <ol className="prologue">{o.prologue.map(p => <li key={p}>{p}</li>)}</ol>
-        <button className="primary" onClick={() => setApp({ view: 'historia' })}>{game.story && currentNode(game)?.end ? 'Ver el final del prólogo' : 'Continuar el prólogo'}</button>
+        <button className="primary" onClick={() => setApp({ view: 'historia' })}>{(game.story && currentNode(game)?.end) || game.libre?.ended ? 'Ver el final del prólogo' : game.storyMode ? 'Continuar el prólogo' : 'Empezar el prólogo'}</button>
       </div>
     </div>
   );

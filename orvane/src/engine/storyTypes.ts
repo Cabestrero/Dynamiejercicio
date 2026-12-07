@@ -96,7 +96,12 @@ export interface StoryEvent {
 export interface LogEntry { node: string; choice?: string; result: string[]; events: StoryEvent[] }
 
 export interface FightEnemy extends EnemyDef { max: number }
-export interface FightState { enemies: FightEnemy[]; round: number; used: string[]; lines: string[]; ward: number }
+export interface FightState {
+  enemies: FightEnemy[]; round: number; used: string[]; lines: string[]; ward: number;
+  /** Aliado y ventaja inicial, fijados al empezar (así el combate no depende de la escena). */
+  ally?: { name: string; dmg: string; from: number } | null;
+  advantage?: string | null;
+}
 
 export interface StoryState {
   node: string;

@@ -513,7 +513,7 @@ for (const n of N) if (LIBRE[n.id]) n.libre = LIBRE[n.id];
 const CONTEXT = `Orvane es un mundo de fantasía de inspiración japonesa y nórdica, en la Era del Anillo Roto: un anillo en el cielo se partió y sus fragmentos, la estelita, dan luz y poder. Las personas despiertan su Tono en el Rito de la Vela y usan el Aliento para técnicas. Los Huecos son criaturas de sombra con una grieta de luz en el pecho; temen la luz de estelita. La Orden de los Vigías los caza; para entrar hay que pasar el Examen de Vigía, del que muchos no vuelven.
 Tsuyuno es una aldea de té en la montaña de Kirasame, donde llueve casi siempre. Faroles de estelita protegen las casas. Gente:
 - Genzō: el abuelo del personaje, antiguo Vigía, manco, parco y duro; enseñó al personaje la forma «Lluvia quieta».
-- Sayo: la abuela, curandera, tierna y terca; no quiere dejar su casa.
+- Sayo: tu madre, herbolaria, tierna y terca; no quiere dejar su casa.
 - Kenji: hermano mayor del personaje; fue al Examen hace tres años y no volvió. Su plato sigue en la mesa.
 - Mio: amiga del personaje, hija del alfarero Oda; su hermano Sota tampoco volvió del Examen.
 - Tobei: el vigilante gruñón que toca las campanas de noche. Ren: el monje del templo, que lleva el libro de la aldea.

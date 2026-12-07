@@ -60,8 +60,9 @@ const usedHere = (s: S, node: StoryNode) => Number(s.story?.flags[`libre:${node.
 
 /** Qué admite la escena actual. La interfaz y el narrador lo leen; el motor lo vuelve a comprobar al aplicar. */
 export function freeContext(s: S): FreeContext {
-  const node = currentNode(s);
   const none: FreeContext = { mode: null, canStay: false, mustAdvance: true, exits: [], grants: [], left: 0 };
+  if (s.storyMode === 'libre') return s.libre?.fight ? { ...none, mode: 'combate', canStay: true, mustAdvance: false, left: Infinity } : none;
+  const node = currentNode(s);
   if (!node || node.end) return none;
   if (node.fight && s.story?.fight) return { ...none, mode: 'combate', canStay: true, mustAdvance: false, left: Infinity, hint: 'En combate, una acción libre ocupa tu turno.' };
   const sp = specOf(node);

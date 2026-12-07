@@ -7,7 +7,7 @@ import type { CampaignState } from '../state/types';
 import { rollAmount, rollCheck, rollD20, type CheckSpec } from './dice';
 import { canUnlock, discover, study, unlock, visitRegion } from './progress';
 import { Rng, type RollRecord } from './rng';
-import type { Choice, Effect, FightState, LogEntry, StoryEvent, StoryNode } from './storyTypes';
+import type { Choice, Effect, EnemyDef, FightState, LogEntry, StoryEvent, StoryNode } from './storyTypes';
 
 type S = CampaignState;
 const val = <T,>(x: T | ((s: S) => T) | undefined, s: S): T | undefined => (typeof x === 'function' ? (x as (s: S) => T)(s) : x);
@@ -104,7 +104,10 @@ function enter(s: S, nodeId: string): S {
   return n;
 }
 
-function pushRoll(s: S, r: RollRecord) { s.story!.rolls = [...s.story!.rolls, r].slice(-30); }
+function pushRoll(s: S, r: RollRecord) {
+  if (s.libre?.fight) s.libre.rolls = [...s.libre.rolls, r].slice(-30);
+  else s.story!.rolls = [...s.story!.rolls, r].slice(-30);
+}
 
 export function applyEffects(s: S, fx: Effect[], events: StoryEvent[]): S {
   let n = s;
@@ -168,9 +171,14 @@ export function applyEffects(s: S, fx: Effect[], events: StoryEvent[]): S {
 function startFight(s: S, node: StoryNode): FightState {
   const enemies = node.fight!.enemies(s).map(e => ({ ...e, max: e.hp }));
   const lines: string[] = [];
-  const adv = node.fight!.firstRoundAdvantage?.(s);
+  const adv = node.fight!.firstRoundAdvantage?.(s) ?? null;
   if (adv) lines.push(adv);
-  return { enemies, round: 1, used: [], lines, ward: 0 };
+  return { enemies, round: 1, used: [], lines, ward: 0, ally: node.fight!.ally?.(s) ?? null, advantage: adv };
+}
+
+/** Empieza un combate fuera de una escena escrita (lo pide el narrador libre). */
+export function newFight(enemies: EnemyDef[], ally: FightState['ally'], advantage: string | null): FightState {
+  return { enemies: enemies.map(e => ({ ...e, max: e.hp })), round: 1, used: [], lines: advantage ? [advantage] : [], ward: 0, ally, advantage };
 }
 
 export interface FightAction { id: string; label: string; detail: string; disabled?: string }
@@ -186,8 +194,8 @@ const MOVE_FX: Record<string, { label: string; detail: string }> = {
   'hueco-de-aire': { label: 'Bocanada', detail: 'Absorbes el impulso del primer ataque de esta ronda y atacas.' },
 };
 
-export function fightActions(s: S): FightAction[] {
-  const f = s.story?.fight; if (!f) return [];
+export function fightActions(s: S, fight?: FightState): FightAction[] {
+  const f = fight ?? s.story?.fight ?? s.libre?.fight; if (!f) return [];
   const c = s.character; const w = weaponById(c.weapon.family)!;
   const acts: FightAction[] = [];
   const noArrows = c.weapon.family === 'arco' && c.arrows <= 0;
@@ -213,14 +221,31 @@ export interface FightExtra {
 
 export function fightAct(s: S, actionId: string, extra: FightExtra = {}): S {
   const node = currentNode(s);
-  const a = actionId === 'maniobra' && extra.maneuver ? { disabled: undefined } : fightActions(s).find(x => x.id === actionId);
-  if (!node?.fight || !s.story?.fight || !a || a.disabled) throw new Error('Esa acción no está disponible.');
+  if (!node?.fight || !s.story?.fight) throw new Error('Esa acción no está disponible.');
   const n: S = structuredClone(s);
-  const f = n.story!.fight!; const c = n.character;
+  const end = fightRound(n, n.story!.fight!, actionId, extra);
+  if (!end) return n;
+  const f = n.story!.fight!;
+  const won = end === 'win';
+  const entry: LogEntry = { node: node.id, choice: '· Combate', result: [won ? `Ganas el combate en ${f.round - 1} rondas.` : 'Caes de rodillas. Ya no puedes levantar el arma.'], events: [] };
+  n.story!.fight = undefined;
+  n.story!.flags[`${node.id}:resultado`] = won ? 'victoria' : 'derrota';
+  n.story!.log.push(entry);
+  return enter(n, won ? node.fight.win : node.fight.lose);
+}
+
+/**
+ * Una ronda de combate sobre un estado YA clonado: tú, tu aliado y cada enemigo vivo.
+ * Devuelve 'win', 'lose' o null si sigue. En el prólogo no se muere: al perder te quedas con 1 de Vida.
+ */
+export function fightRound(n: S, f: FightState, actionId: string, extra: FightExtra = {}): 'win' | 'lose' | null {
+  const a = actionId === 'maniobra' && extra.maneuver ? { disabled: undefined } : fightActions(n, f).find(x => x.id === actionId);
+  if (!a || a.disabled) throw new Error('Esa acción no está disponible.');
+  const c = n.character;
   const rng = new Rng(n.rng);
   const lines: string[] = [];
   const living = () => f.enemies.filter(e => e.hp > 0);
-  const adv = f.round === 1 && !!node.fight.firstRoundAdvantage?.(n);
+  const adv = f.round === 1 && !!f.advantage;
   let defBonus = 0, negate = 0, enemyDis = f.ward > 0;
   const w = weaponById(c.weapon.family)!;
 
@@ -274,7 +299,7 @@ export function fightAct(s: S, actionId: string, extra: FightExtra = {}): S {
   else if (actionId === 'unguento') { const h = rollAmount(rng, '1d6', 'Ungüento').total; c.hp = Math.min(c.maxHp, c.hp + h); n.inventory = n.inventory.filter(i => i !== 'Ungüento de Sayo'); lines.push(`El ungüento de Sayo escuece y cierra: +${h} de Vida.`); }
 
   // Aliado
-  const ally = node.fight.ally?.(n);
+  const ally = f.ally;
   if (ally && f.round >= ally.from && living().length) {
     const t = living()[0]; const d = rollAmount(rng, ally.dmg, `Golpe de ${ally.name}`).total;
     t.hp = Math.max(0, t.hp - d);
@@ -298,11 +323,6 @@ export function fightAct(s: S, actionId: string, extra: FightExtra = {}): S {
   n.rng = rng.state();
 
   const won = living().length === 0, lost = c.hp === 0;
-  if (!won && !lost) return n;
-  const entry: LogEntry = { node: node.id, choice: '· Combate', result: [won ? `Ganas el combate en ${f.round - 1} rondas.` : 'Caes de rodillas. Ya no puedes levantar el arma.'], events: [] };
   if (lost) c.hp = 1; // en el prólogo no se muere: alguien te saca de ahí
-  n.story!.fight = undefined;
-  n.story!.flags[`${node.id}:resultado`] = won ? 'victoria' : 'derrota';
-  n.story!.log.push(entry);
-  return enter(n, won ? node.fight.win : node.fight.lose);
+  return won ? 'win' : lost ? 'lose' : null;
 }

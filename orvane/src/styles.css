@@ -604,3 +604,48 @@ button,input,.attr,.weapon,.skill,.ideal,.creation-card,.rite-stage,.builder,.se
 @media (hover:hover) and (pointer:fine){.free .primary:hover:not(:disabled){background:#33313a}}
 @media (max-width:560px){.free-row{flex-direction:column}.free .primary{align-self:stretch}}
 @media (prefers-reduced-motion:reduce){.free.busy .free-status{animation:none}}
+
+/* ---------- Narrador libre ---------- */
+.mode-choice{max-width:860px;margin:24px auto 40px}
+.mode-choice h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:18px}
+.mode-cards{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.mode-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:22px 22px 24px;min-height:0;
+  background:var(--slate);border-color:var(--line)}
+.mode-card.lead{background:var(--grain),var(--paper);color:var(--sumi);border-color:var(--paper2)}
+.mode-name{font-family:var(--display);font-size:22px;font-weight:800}
+.mode-desc{font-size:15px;line-height:1.6;max-width:52ch;opacity:.9}
+.mode-why{font-size:14px;color:var(--seal);font-weight:700}
+.mode-card:disabled{cursor:not-allowed;opacity:.72}
+.mode-card:active:not(:disabled){transform:scale(.985)}
+@media (hover:hover) and (pointer:fine){.mode-card:hover:not(:disabled){border-color:var(--star)}.mode-card.lead:hover:not(:disabled){border-color:var(--seal)}}
+@media (max-width:720px){.mode-cards{grid-template-columns:1fr}}
+
+.libre-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 18px}
+.libre-when{margin:0;color:#b8c0cc;font-size:15px}
+.libre-when b{color:var(--paper);font-family:var(--display)}
+.chronicle{padding-top:18px}
+.chron{display:flex;flex-direction:column;gap:12px}
+.chron-e p{margin:0 0 .55em;max-width:68ch}
+.chron-e p:last-child{margin-bottom:0}
+.chron-narrador{font-size:17px;line-height:1.75}
+.chron-day{font-family:var(--display);font-weight:800;font-size:15px;color:var(--seal);margin:10px 0 4px !important;
+  padding-bottom:6px;background:var(--brush-seal) no-repeat left bottom/80px 5px}
+.chron-player{align-self:flex-end;margin-left:auto !important;padding:8px 14px;border-left:3px solid var(--sumi);background:#00000009;
+  font-style:italic;color:var(--sumi2)}
+.chron-jugador{display:flex}
+.chron-roll{font-family:var(--display);font-weight:700;color:var(--star-deep)}
+.chron-note{font-size:14px;color:var(--sumi2);border-left:3px solid var(--seal);padding-left:10px}
+.chron-speaker{font-size:14px;color:var(--sumi2)}
+.chron-e .events{margin-top:6px}
+.chron-e:last-child{animation:chron-in 320ms var(--ease-out) both}
+@keyframes chron-in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.chron-e:last-child{animation-name:chron-fade}}
+@keyframes chron-fade{from{opacity:0}}
+.libre-sugs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.paper .sug{min-height:36px;padding:6px 12px;font-size:14px;background:#fffaf0aa;border:1px solid #c9bea6;color:var(--sumi);text-align:left}
+@media (hover:hover) and (pointer:fine){.paper .sug:hover:not(:disabled){border-color:var(--seal);background:#fffaf0}}
+.paper .sug:active:not(:disabled){transform:scale(.97)}
+.free-status.err{color:var(--seal)}
+.paper button.link{color:var(--seal);min-height:0;padding:0 2px}
+.libre-close{margin-top:20px;padding-top:14px;border-top:1px dashed #b9ae96;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.libre-close .primary{background:var(--seal);border-color:var(--seal);color:var(--paper)}

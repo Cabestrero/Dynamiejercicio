@@ -8,6 +8,8 @@ import { has } from '../engine/progress';
 import { beginStory, choose, fightAct } from '../engine/story';
 import { applyFree } from '../engine/free';
 import { interpret } from '../narrative/director';
+import { applyResponse, beginLibre, endLibre, libreFight, needsWorldTurn, rollPending } from '../engine/libre';
+import { askFightMove, askFollowup, askPlayer, askWorld, needsSummary, summarize } from '../narrative/libreDirector';
 import { SAVE_VERSION, type CampaignState } from './types';
 import { AUTOSAVE_SLOT, detectStore, exportCampaign, importCampaign, type SaveStore, type SlotInfo } from './persistence';
 
@@ -50,7 +52,7 @@ export function newCampaign(input: CreationInput, seed = newSeed()): CampaignSta
 }
 
 export async function startGame(input: CreationInput) {
-  const game = beginStory(newCampaign(input));
+  const game = newCampaign(input);
   setApp({ game, view: 'historia' });
   await saveGame(AUTOSAVE_SLOT);
 }
@@ -71,7 +73,7 @@ export async function saveGame(slot: string) {
 export async function loadGame(slot: string) {
   if (!app.store) return;
   const game = await app.store.load(slot);
-  if (game) setApp({ game: beginStory(game), view: 'historia' });
+  if (game) setApp({ game: resume(game), view: 'historia' });
 }
 
 export async function deleteSlot(slot: string) {
@@ -86,7 +88,7 @@ export function exportFile(): { name: string; text: string } | null {
 
 export function importFile(text: string) {
   const game = importCampaign(text); // lanza un error legible si no es válido
-  setApp({ game: beginStory(game), view: 'historia' });
+  setApp({ game: resume(game), view: 'historia' });
 }
 
 // ---------- Técnicas propias (diseño) ----------
@@ -133,4 +135,137 @@ export async function storyFree(text: string, signal?: AbortSignal): Promise<{ o
     if ((e as Error).name === 'AbortError') return { ok: false };
     return { ok: false, message: `No se pudo resolver la acción: ${(e as Error).message}` };
   }
+}
+
+// ---------- Modo de juego ----------
+/** Partidas antiguas: si ya había historia guiada, sigue siendo guiada. */
+function resume(g: CampaignState): CampaignState {
+  if (g.storyMode === 'libre') return g;
+  if (g.story) return { ...g, storyMode: 'guiado' };
+  return g;
+}
+export async function chooseMode(mode: 'guiado' | 'libre') {
+  const g = app.game; if (!g) return;
+  setApp({ game: mode === 'libre' ? beginLibre(g) : { ...beginStory(g), storyMode: 'guiado' } });
+  await saveGame(AUTOSAVE_SLOT);
+}
+
+// ---------- Narrador libre ----------
+export type LibreBusy = null | 'narrador' | 'dado' | 'mundo' | 'resumen';
+let libreBusy: LibreBusy = null;
+let libreError: string | null = null;
+let lastFailed: { kind: 'player'; text: string } | { kind: 'world' } | null = null;
+const lsubs = new Set<() => void>();
+const lemit = () => lsubs.forEach(f => f());
+export function useLibreStatus(): { busy: LibreBusy; error: string | null; canRetry: boolean } {
+  return useSyncExternalStore(f => { lsubs.add(f); return () => lsubs.delete(f); }, () => libreStatusSnap);
+}
+let libreStatusSnap: { busy: LibreBusy; error: string | null; canRetry: boolean } = { busy: null, error: null, canRetry: false };
+function setLibre(b: LibreBusy, e: string | null = libreError) { libreBusy = b; libreError = e; libreStatusSnap = { busy: b, error: e, canRetry: !!lastFailed }; lemit(); }
+
+/** Aplica el estado nuevo solo si nadie cambió la partida mientras se pensaba. */
+function commit(before: CampaignState, after: CampaignState): boolean {
+  if (app.game !== before) return false;
+  setApp({ game: after }); return true;
+}
+
+/** El jugador escribe qué hace. El narrador responde; si pide prueba, el motor tira y el narrador cuenta el desenlace. */
+export async function librePlay(text: string): Promise<boolean> {
+  const g = app.game; const t = text.trim();
+  if (!g?.libre || !t || libreBusy) return false;
+  setLibre('narrador', null); lastFailed = null;
+  try {
+    const r = await askPlayer(g, t);
+    let s = applyResponse(g, r, { playerText: t });
+    if (!commit(g, s)) return false;
+    if (s.libre!.pending) s = await resolveCheck(s);
+    await afterTurn();
+    return true;
+  } catch (e) {
+    lastFailed = { kind: 'player', text: t };
+    setLibre(null, `El narrador no respondió: ${(e as Error).message}`);
+    return false;
+  } finally { if (libreBusy) setLibre(null); }
+}
+
+async function resolveCheck(s: CampaignState): Promise<CampaignState> {
+  setLibre('dado');
+  const r = rollPending(s);
+  if (!commit(s, r.s)) return s;
+  await new Promise(res => setTimeout(res, 900)); // que se vea el dado antes del desenlace
+  setLibre('narrador');
+  const cur = app.game!;
+  const resp = await askFollowup(cur, r.playerText, r.roll, r.check.dc, r.reason);
+  const next = applyResponse(cur, { ...resp, prueba: null }, { check: r.check });
+  commit(cur, next);
+  return next;
+}
+
+/** Después de cada turno: si el mundo tiene algo que contar (un suceso, el final de un combate), lo cuenta. */
+async function afterTurn() {
+  for (let guard = 0; guard < 3; guard++) {
+    const g = app.game;
+    if (!g || !needsWorldTurn(g)) break;
+    setLibre('mundo');
+    try {
+      const r = await askWorld(g);
+      let s = applyResponse(g, r, {});
+      if (!commit(g, s)) break;
+      if (s.libre!.pending) s = await resolveCheck(s);
+    } catch (e) {
+      lastFailed = { kind: 'world' };
+      setLibre(null, `El narrador no pudo contar lo que pasa: ${(e as Error).message}`);
+      await saveGame(AUTOSAVE_SLOT);
+      return;
+    }
+  }
+  await saveGame(AUTOSAVE_SLOT);
+  const g = app.game;
+  if (g && needsSummary(g)) {
+    try {
+      const r = await summarize(g);
+      if (r && app.game === g) setApp({ game: { ...g, libre: { ...g.libre!, summary: r.summary, summarizedUpTo: r.upTo } } });
+    } catch { /* el resumen puede esperar */ }
+  }
+}
+
+export async function libreRetry() {
+  const f = lastFailed; if (!f || libreBusy) return;
+  lastFailed = null;
+  if (f.kind === 'player') await librePlay(f.text);
+  else { setLibre(null, null); await afterTurn(); setLibre(null); }
+}
+
+/** Una ronda del combate del modo libre (las acciones son las mismas que en el guiado). */
+export async function libreFightAct(actionId: string) {
+  const g = app.game; if (!g?.libre?.fight || libreBusy) return;
+  setApp({ game: libreFight(g, actionId) });
+  await afterFight();
+}
+/** En combate también se puede escribir: Claude lo convierte en una acción o una maniobra y el motor la resuelve. */
+export async function libreFightFree(text: string): Promise<string | null> {
+  const g = app.game; const t = text.trim();
+  if (!g?.libre?.fight || !t || libreBusy) return null;
+  setLibre('narrador', null);
+  try {
+    const it = await askFightMove(g, t);
+    if (app.game !== g) return null;
+    const said = `«${t.slice(0, 200)}»`;
+    if (it.tipo === 'imposible') { setLibre(null); return it.texto.join(' '); }
+    if (it.tipo === 'opcion') setApp({ game: libreFight(g, it.id, { intro: [said, ...it.texto] }) });
+    else if (it.tipo === 'maniobra') setApp({ game: libreFight(g, 'maniobra', { intro: [said], maneuver: it }) });
+    setLibre(null);
+    await afterFight();
+    return null;
+  } catch (e) { setLibre(null, `No se pudo resolver: ${(e as Error).message}`); return null; }
+}
+async function afterFight() {
+  await saveGame(AUTOSAVE_SLOT);
+  if (!app.game!.libre!.fight) { await afterTurn(); setLibre(null); }
+}
+
+export async function libreEnd() {
+  const g = app.game; if (!g) return;
+  setApp({ game: endLibre(g) });
+  await saveGame(AUTOSAVE_SLOT);
 }

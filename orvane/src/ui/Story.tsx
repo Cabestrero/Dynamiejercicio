@@ -6,7 +6,7 @@ import { unlockById } from '../data/unlocks';
 import { checkModifier } from '../engine/character';
 import { checkLabel, difficultyName, type CheckSpec } from '../engine/dice';
 import { choicesFor, currentNode, fightActions } from '../engine/story';
-import type { Choice, LogEntry, Story as StoryDef, StoryEvent, StoryNode } from '../engine/storyTypes';
+import type { Choice, FightState, LogEntry, Story as StoryDef, StoryEvent, StoryNode } from '../engine/storyTypes';
 import { desenlace } from '../story/kirasame';
 import { storyFor } from '../story';
 import type { CampaignState } from '../state/types';
@@ -17,6 +17,7 @@ import { Candle } from './Candle';
 import { DiceTray } from './DiceTray';
 import { OriginScene, SealMark } from './OriginScene';
 import { GameNav } from './Sheet';
+import { Libre, ModeChoice } from './Libre';
 
 const SCENES = ['La vida de antes', 'El Rito de la Vela', 'La grieta', 'La noche', 'La decisión'];
 
@@ -47,7 +48,7 @@ function CheckHint({ s, spec }: { s: CampaignState; spec: CheckSpec }) {
 }
 
 /** El momento de romper un sello: aparece cuando el motor registra un desbloqueo nuevo. */
-function UnlockMoment({ s }: { s: CampaignState }) {
+export function UnlockMoment({ s }: { s: CampaignState }) {
   const seen = useRef<number | null>(null);
   const [show, setShow] = useState<{ name: string; reason: string } | null>(null);
   useEffect(() => {
@@ -72,8 +73,8 @@ function UnlockMoment({ s }: { s: CampaignState }) {
   );
 }
 
-function Fight({ s }: { s: CampaignState }) {
-  const f = s.story!.fight!; const c = s.character;
+export function Fight({ s, f, onAct, free }: { s: CampaignState; f: FightState; onAct: (id: string) => void; free?: React.ReactNode }) {
+  const c = s.character;
   const lastRound = f.lines.lastIndexOf(`Ronda ${f.round - 1}`);
   const lines = lastRound >= 0 ? f.lines.slice(lastRound + 1) : f.lines;
   return (
@@ -83,7 +84,7 @@ function Fight({ s }: { s: CampaignState }) {
           <b>{c.name}</b>
           <Bar label="Vida" v={c.hp} max={c.maxHp} kind="hp" />
           <Bar label="Aliento" v={c.breath} max={c.maxBreath} kind="br" />
-          <span className="small muted">Defensa {c.defenseBase}</span>
+          <span className="small muted">Defensa {c.defenseBase}{f.ally ? ` · con ${f.ally.name}` : ''}</span>
         </div>
         <div className="foes">{f.enemies.map(e => (
           <div key={e.id} className={`foe ${e.hp === 0 ? 'down' : ''}`}>
@@ -93,11 +94,11 @@ function Fight({ s }: { s: CampaignState }) {
       </div>
       <p className="fight-round">Ronda {f.round}</p>
       {lines.length > 0 && <ul className="fight-lines" aria-live="polite">{lines.map((l, i) => <li key={`${f.round}-${i}`}>{l}</li>)}</ul>}
-      <div className="choices">{fightActions(s).map(a => (
-        <button key={a.id} className="choice" disabled={!!a.disabled} onClick={() => storyFight(a.id)}>
+      <div className="choices">{fightActions(s, f).map(a => (
+        <button key={a.id} className="choice" disabled={!!a.disabled} onClick={() => onAct(a.id)}>
           <span className="choice-text">{a.label}</span><span className="choice-detail">{a.disabled ?? a.detail}</span>
         </button>))}</div>
-      <FreeAction s={s} />
+      {free}
     </div>
   );
 }
@@ -146,7 +147,7 @@ function FreeAction({ s }: { s: CampaignState }) {
   );
 }
 
-function Bar({ label, v, max, kind }: { label: string; v: number; max: number; kind: 'hp' | 'br' }) {
+export function Bar({ label, v, max, kind }: { label: string; v: number; max: number; kind: 'hp' | 'br' }) {
   return <div className={`bar ${kind}`}><span>{label} {v}/{max}</span><i><b style={{ transform: `scaleX(${max ? v / max : 0})` }} /></i></div>;
 }
 
@@ -172,7 +173,9 @@ function Ending({ s }: { s: CampaignState }) {
 
 export function Story() {
   const { game: s } = useApp();
-  if (!s?.story) return null;
+  if (!s) return null;
+  if (s.storyMode === 'libre' && s.libre) return <Libre />;
+  if (!s.story) return <ModeChoice />;
   const node = currentNode(s);
   if (!node) return <div className="sheet"><GameNav /><p>No se encuentra la escena guardada.</p></div>;
   const story = storyFor(s.character.origin);
@@ -227,7 +230,7 @@ function StoryBody({ s, node, story, last, showLast, text, aside, choices, t }: 
             </div>}
             <h2>{node.title}</h2>
             <div className="story-text">{text.map((p, i) => <p key={i} style={{ ['--i' as string]: i }}>{p}</p>)}</div>
-            {node.fight && s.story!.fight ? <Fight s={s} />
+            {node.fight && s.story!.fight ? <Fight s={s} f={s.story!.fight} onAct={id => storyFight(id)} free={<FreeAction s={s} />} />
               : <div className="choices">{choices.map(c => {
                 const spec = typeof c.check === 'function' ? c.check(s) : c.check;
                 const detail = typeof c.detail === 'function' ? c.detail(s) : c.detail;
