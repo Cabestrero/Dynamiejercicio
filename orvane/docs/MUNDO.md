@@ -15,6 +15,9 @@ Hace mil años la humanidad mató a sus dioses, y sus restos todavía cuelgan de
 - **Misterio por capas.** Cada verdad revelada cambia el significado de lo que creías saber.
 - **Tragedia con esperanza.** Hay pérdidas reales, pero los vínculos entre personajes son lo que mueve el mundo.
 - **Nadie es solo malo.** Cada antagonista tiene una razón que podrías llegar a compartir.
+- **Seriedad.** La violencia pesa: las heridas duran, matar deja marca y las personas actúan por cosas reales (hambre, deuda, honor, miedo). Hay humor, pero es humano, nunca de payaso.
+- **El ingenio es poder.** Un buen plan, una deducción o un invento pueden vencer donde la fuerza no llega. La inteligencia es un camino completo para ganar, no un adorno (ver §2 · El Ingenio).
+- **Todo personaje importante tiene una ficha de trasfondo** con cinco preguntas: qué quiere, qué teme, cuál es su herida, qué mentira se cuenta a sí mismo y qué secreto guarda.
 
 ---
 
@@ -129,6 +132,16 @@ Un arma vinculada **no la puede usar otra persona** mientras su portador viva. S
 El Artificio es **herejía** porque demuestra que se puede tener poder sin pagar a los Ecos. Esa es una de las bases del orden imperial, y el Imperio lo sabe.
 
 ---
+
+### El Ingenio (la inteligencia como poder)
+
+En Orvane, saber más es una forma de poder tan real como pactar con un Eco. Se nota en cinco cosas:
+
+- **Preparación.** Antes de un combate o un desafío puedes trazar un **plan**. Si el plan se apoya en hechos que tu personaje conoce de verdad (el terreno, la Restricción del enemigo, su horario), el motor concede ventajas concretas. Si se apoya en suposiciones, no concede nada.
+- **Deducción.** Los misterios no se revelan solos. Eres tú, jugador, quien **formula la respuesta**, y el motor comprueba si tienes las pistas que la sostienen. El DM nunca puede dártela.
+- **Análisis de Pactos.** Todo Don tiene una Restricción y un Precio. Observar a un enemigo y **deducir su Restricción** puede bastar para vencer a alguien mucho más fuerte.
+- **Artificio.** El árbol de inventos parte de lo básico (fuego controlado, jabón, filtros, poleas) y llega hasta la pólvora, la medicina o la electricidad. Cada invento abre otros. Con él puedes llegar a vencer a la magia sin pagar su Precio.
+- **Saber del mundo.** Leer, idiomas, historia o química abren rutas que la espada no abre.
 
 ### Rangos oficiales: la Licencia de Portador
 
@@ -286,7 +299,7 @@ Al crear el personaje eliges un origen. Cada uno tiene **un prólogo jugable dis
 **Compañeros reclutables** (cada uno con su arco, su posible tragedia y su ruptura si traicionas sus valores):
 - **Ren Ashka**: espadachín de Kirasame, serio y protector. Perdió a su hermana pequeña y no habla de ello. *Tono: Trueno. Arma: espada que aún no ha despertado.*
 - **Ysolde Varn**: prodigio de Vael, fría y brillante. Su familia es de las más poderosas del Imperio y ella sospecha la verdad. *Tono: Marea. Saber: Trazado.*
-- **Bo «Cucharón» Tellen**: cocinero y artillero de las Mil Velas. Alegre, ruidoso, más valiente de lo que parece. Tiene un Pacto absurdo con un Eco de la sal. *Tono: Marea.*
+- **Bo Tellen**: cocinero y artillero de las Mil Velas. Es el que hace reír a la tripulación porque fue el único que sobrevivió de la suya anterior, y no quiere volver a ver a nadie callado en cubierta. Tiene un Pacto modesto con un Eco de la sal. *Tono: Marea.*
 - **Sigrún Hálfdan**: guerrera del Norte que juró no volver a matar. Lucha con escudo… y el mundo pondrá a prueba su juramento. *Tono: Roca.*
 - **Nix**: niño artífice de doce años, genio de la química, superviviente de la Ceniza. Su sueño es fabricar una medicina para la Fractura. *Sin Tono (no ha pasado el Rito).*
 - **Cael**: un Hueco que conserva parte de su mente. Lo puedes encontrar, temer, cazar… o salvar. *Revelación clave del misterio 1.*
@@ -372,6 +385,8 @@ Se reutiliza la base que ya funciona en Aethoria: dados d20 verificables, «el D
 ---
 
 ## 14. Preguntas para ti (para cerrar la fase 1)
+
+> **Decidido:** se mantiene el nombre *Orvane*. Se refuerzan la seriedad y el trasfondo (Vinland Saga) y el ingenio (Dr. Stone). Se empieza por el **origen del personaje**: ver [ORIGENES.md](ORIGENES.md).
 
 1. **Nombre**: ¿te gusta *Orvane* y *La Era del Anillo Roto*, o prefieres otro?
 2. **Oscuridad**: en una escala del 1 al 5, ¿cuánta tragedia? (Ahora mismo está en 4: muertes permanentes y verdades duras, pero con esperanza.)
