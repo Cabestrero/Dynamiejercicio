@@ -1,0 +1,82 @@
+// Estado global de la aplicación (sin librerías): un objeto + suscriptores.
+import { useSyncExternalStore } from 'react';
+import { createCharacter, type CreationInput } from '../engine/character';
+import { newSeed } from '../engine/rng';
+import { SAVE_VERSION, type CampaignState } from './types';
+import { AUTOSAVE_SLOT, detectStore, exportCampaign, importCampaign, type SaveStore, type SlotInfo } from './persistence';
+
+export type View = 'titulo' | 'creacion' | 'ficha';
+export type SaveStatus = { state: 'idle' | 'saving' | 'ok' | 'error'; message?: string };
+
+interface AppState { view: View; game: CampaignState | null; store: SaveStore | null; slots: SlotInfo[]; save: SaveStatus }
+
+let app: AppState = { view: 'titulo', game: null, store: null, slots: [], save: { state: 'idle' } };
+const subs = new Set<() => void>();
+const emit = () => subs.forEach(f => f());
+export function setApp(p: Partial<AppState>) { app = { ...app, ...p }; emit(); }
+export function useApp(): AppState {
+  return useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f); }, () => app);
+}
+
+export async function initStore() {
+  const store = await detectStore();
+  setApp({ store });
+  await refreshSlots();
+}
+export async function refreshSlots() {
+  if (!app.store) return;
+  try { setApp({ slots: await app.store.list() }); } catch { setApp({ slots: [] }); }
+}
+
+/** Crea la partida a partir de la ficha validada por el motor. */
+export function newCampaign(input: CreationInput, seed = newSeed()): CampaignState {
+  const { character, bonds, knowledge, item } = createCharacter(input);
+  const now = new Date().toISOString();
+  let nextId = 1;
+  return {
+    version: SAVE_VERSION, id: `orv-${(seed >>> 0).toString(36)}`, createdAt: now, updatedAt: now,
+    rng: { seed, counter: 0 }, character, bonds,
+    knowledge: knowledge.map(text => ({ id: nextId++, text, source: 'origen' })),
+    inventory: [item], chapter: { id: `prologo-${input.origin}`, scene: 0 }, nextId,
+  };
+}
+
+export async function startGame(input: CreationInput) {
+  const game = newCampaign(input);
+  setApp({ game, view: 'ficha' });
+  await saveGame(AUTOSAVE_SLOT);
+}
+
+export async function saveGame(slot: string) {
+  if (!app.game || !app.store) return;
+  const game = { ...app.game, updatedAt: new Date().toISOString() };
+  setApp({ game, save: { state: 'saving' } });
+  try {
+    await app.store.save(slot, game);
+    setApp({ save: { state: 'ok', message: `Guardado: ${app.store.label}` } });
+    await refreshSlots();
+  } catch (e) {
+    setApp({ save: { state: 'error', message: `No se pudo guardar: ${(e as Error).message}` } });
+  }
+}
+
+export async function loadGame(slot: string) {
+  if (!app.store) return;
+  const game = await app.store.load(slot);
+  if (game) setApp({ game, view: 'ficha' });
+}
+
+export async function deleteSlot(slot: string) {
+  if (!app.store) return;
+  await app.store.remove(slot); await refreshSlots();
+}
+
+export function exportFile(): { name: string; text: string } | null {
+  if (!app.game) return null;
+  return { name: `orvane-${app.game.character.name.toLowerCase().replace(/[^a-z0-9]+/gi, '-')}.json`, text: exportCampaign(app.game) };
+}
+
+export function importFile(text: string) {
+  const game = importCampaign(text); // lanza un error legible si no es válido
+  setApp({ game, view: 'ficha' });
+}

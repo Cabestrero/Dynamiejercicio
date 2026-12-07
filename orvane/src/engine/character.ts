@@ -1,0 +1,111 @@
+// Reglas de creación del personaje (docs/CREACION.md). Todo número de la ficha sale de aquí.
+import {
+  AGE_MAX, AGE_MIN, ATTR_MAX_CREATION, ATTR_MIN, ATTR_POINTS, ATTRIBUTES, COMMON_TONOS, FREE_SKILLS,
+  originById, skillById, tonoById,
+  type AttrId, type HairStyle, type Mark, type Movement, type OriginId, type SkillId, type TonoId,
+} from '../data/creation';
+
+export type Attributes = Record<AttrId, number>;
+
+export interface Appearance { hair: HairStyle; hairColor: string; eyes: string; skin: string; mark: Mark }
+
+export interface CreationInput {
+  origin: OriginId;
+  name: string;
+  age: number;
+  appearance: Appearance;
+  attributes: Attributes;
+  tono: TonoId;
+  freeSkills: SkillId[];
+  ideal: string;
+}
+
+export type Training = 2 | 4 | 6; // Iniciado, Experto, Maestro
+
+export interface Wound { id: string; name: string; text: string; permanent: boolean }
+
+export interface Character {
+  name: string; age: number; origin: OriginId; appearance: Appearance;
+  attributes: Attributes; tono: TonoId; ideal: string;
+  skills: Partial<Record<SkillId, Training>>;
+  movements: Movement[];
+  hp: number; maxHp: number; breath: number; maxBreath: number;
+  defenseBase: number; preparations: number;
+  wounds: Wound[];
+  pastWound: { name: string; text: string };
+}
+
+export interface Bond { npc: string; role: string; value: number }
+export interface Knowledge { id: number; text: string; source: string }
+
+export const baseAttributes = (): Attributes => ({ fuerza: 1, agilidad: 1, aguante: 1, ingenio: 1, sentidos: 1, temple: 1 });
+export const pointsSpent = (a: Attributes) => ATTRIBUTES.reduce((n, x) => n + (a[x.id] - ATTR_MIN), 0);
+
+// Recursos derivados (tabla de CREACION.md §2)
+export const maxHpFor = (a: Attributes) => 8 + a.aguante * 3;
+export const maxBreathFor = (a: Attributes) => 4 + a.aguante + a.temple;
+export const defenseFor = (a: Attributes, armor = 0) => 10 + a.agilidad + armor;
+export const preparationsFor = (a: Attributes) => a.ingenio;
+
+/** Tono que se puede elegir con un origen: si el origen fuerza uno, solo ese. */
+export function allowedTonos(origin: OriginId): TonoId[] {
+  const o = originById(origin);
+  return o?.forcedTono ? [o.forcedTono] : COMMON_TONOS;
+}
+
+/** Entrenamientos que el personaje recibe sin elegir (origen + Tono). */
+export function grantedSkills(origin: OriginId, tono: TonoId): SkillId[] {
+  const o = originById(origin); const t = tonoById(tono);
+  return [...new Set([...(o?.skills ?? []), ...(t ? [t.skill] : [])])];
+}
+
+/** Valida la entrada completa. Devuelve la lista de problemas (vacía si es válida). */
+export function validateCreation(i: CreationInput): string[] {
+  const errs: string[] = [];
+  const o = originById(i.origin);
+  if (!o) errs.push('Origen desconocido.');
+  else if (!o.playable) errs.push('Ese origen todavía no es jugable.');
+  const name = i.name.trim();
+  if (name.length < 2 || name.length > 24) errs.push('El nombre debe tener entre 2 y 24 caracteres.');
+  if (!Number.isInteger(i.age) || i.age < AGE_MIN || i.age > AGE_MAX) errs.push(`La edad debe estar entre ${AGE_MIN} y ${AGE_MAX}.`);
+  for (const a of ATTRIBUTES) {
+    const v = i.attributes[a.id];
+    if (!Number.isInteger(v) || v < ATTR_MIN || v > ATTR_MAX_CREATION) errs.push(`${a.name} debe estar entre ${ATTR_MIN} y ${ATTR_MAX_CREATION}.`);
+  }
+  const spent = pointsSpent(i.attributes);
+  if (spent !== ATTR_POINTS) errs.push(`Debes repartir exactamente ${ATTR_POINTS} puntos (llevas ${spent}).`);
+  if (!allowedTonos(i.origin).includes(i.tono)) errs.push('Ese Tono no está disponible para este origen.');
+  const granted = grantedSkills(i.origin, i.tono);
+  const free = [...new Set(i.freeSkills)];
+  if (free.length !== FREE_SKILLS) errs.push(`Elige ${FREE_SKILLS} entrenamientos libres.`);
+  if (free.some(s => !skillById(s))) errs.push('Entrenamiento desconocido.');
+  if (free.some(s => granted.includes(s))) errs.push('Un entrenamiento libre repite uno que ya te da el origen o el Tono.');
+  const ideal = i.ideal.trim();
+  if (ideal.length < 4 || ideal.length > 120) errs.push('Escribe o elige un Ideal (de 4 a 120 caracteres).');
+  return errs;
+}
+
+export function createCharacter(i: CreationInput): { character: Character; bonds: Bond[]; knowledge: string[]; item: string } {
+  const errs = validateCreation(i);
+  if (errs.length) throw new Error(errs.join(' '));
+  const o = originById(i.origin)!; const t = tonoById(i.tono)!;
+  const skills: Partial<Record<SkillId, Training>> = {};
+  for (const s of [...grantedSkills(i.origin, i.tono), ...i.freeSkills]) skills[s] = 2;
+  const a = { ...i.attributes };
+  const character: Character = {
+    name: i.name.trim(), age: i.age, origin: i.origin, appearance: { ...i.appearance },
+    attributes: a, tono: i.tono, ideal: i.ideal.trim(), skills,
+    movements: [t.movement, ...(o.extraMovement ? [o.extraMovement] : [])],
+    hp: maxHpFor(a), maxHp: maxHpFor(a), breath: maxBreathFor(a), maxBreath: maxBreathFor(a),
+    defenseBase: defenseFor(a), preparations: preparationsFor(a),
+    wounds: [], pastWound: { ...o.wound },
+  };
+  return { character, bonds: o.bonds.map(b => ({ ...b })), knowledge: [...o.knowledge], item: o.item };
+}
+
+/** Modificador de una prueba: atributo + entrenamiento (si lo tiene). */
+export function checkModifier(c: Character, attr: AttrId, skill?: SkillId): number {
+  return c.attributes[attr] + (skill ? c.skills[skill] ?? 0 : 0);
+}
+
+export const trainingName = (t: Training) => (t === 2 ? 'Iniciado' : t === 4 ? 'Experto' : 'Maestro');

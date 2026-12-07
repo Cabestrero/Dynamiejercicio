@@ -1,0 +1,212 @@
+/*
+VOICE: sobrio, con peso; frases cortas. Nada de exclamaciones decorativas.
+IDEA: tinta nocturna y lluvia; el único brillo del mundo es la estelita, que viene del Anillo roto.
+PICTURE: el Anillo roto en la portada; la vela del Rito como momento central; retratos de estilo anime.
+COLOUR: tinta #10141c · pizarra #1d2431 · papel washi #ece6d8 · sumi #1c1b20 · estelita #8fe0d2. Los colores de Tono solo aparecen al revelarse.
+TYPE: Shippori Mincho (títulos, como pincel) + Zen Kaku Gothic New (texto).
+*/
+:root{color-scheme:dark;
+  --ink:#10141c;--ink2:#161b26;--slate:#1d2431;--slate2:#283041;--line:#343e52;
+  --paper:#ece6d8;--paper2:#e0d8c5;--sumi:#1c1b20;--sumi2:#4a4652;
+  --star:#8fe0d2;--star-deep:#3d8f83;--seal:#a8382b;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --display:'Shippori Mincho','Hiragino Mincho ProN',Georgia,serif;
+  --body:'Zen Kaku Gothic New','Hiragino Sans',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--ink);color:var(--paper);font:16px/1.6 var(--body);overflow-x:clip;
+  background-image:radial-gradient(ellipse 120% 60% at 50% -10%,#1f2a3a 0,transparent 60%)}
+h1,h2,h3,h4{font-family:var(--display);font-weight:700;line-height:1.15;margin:0 0 .5em}
+h2{font-size:clamp(24px,3vw,32px)}h3{font-size:18px;margin-top:1.1em}h4{font-size:15px;margin:0 0 .3em}
+p{margin:0 0 .8em}ul{margin:0 0 .8em;padding-left:1.1em}
+button,input{font:inherit}
+.muted{opacity:.72}.small{font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+:focus-visible{outline:2px solid var(--star);outline-offset:3px}
+
+/* ---------- Botones ---------- */
+button{cursor:pointer;border-radius:10px;min-height:44px;padding:10px 18px;border:1px solid var(--line);background:var(--slate2);color:var(--paper);
+  font-weight:500;transition:transform 140ms var(--ease-out),background-color 160ms ease,border-color 160ms ease}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--star);border-color:var(--star);color:#0d1d1b;font-weight:700}
+button.ghost{background:transparent;border-color:var(--line)}
+button.small{min-height:36px;padding:6px 12px;font-size:14px}
+button.link{background:none;border:none;color:var(--star);padding:6px 4px;min-height:36px;text-decoration:underline;text-underline-offset:4px}
+button.seal{background:var(--seal);border-color:#7d2318;color:#fff}
+@media (hover:hover) and (pointer:fine){
+  button:hover:not(:disabled){border-color:var(--star-deep)}
+  button.primary:hover:not(:disabled){background:#a6ebdf}
+}
+input{width:100%;background:var(--ink2);color:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:16px}
+input::placeholder{color:#8b93a3}
+label,.field-label{display:block;font-weight:700;font-size:14px;margin:18px 0 8px;color:#c9c3b4}
+.error,.errors{color:#ff9d8f}
+
+/* ---------- Portada ---------- */
+.title{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px 28px;position:relative}
+.ring{width:min(760px,96vw);height:auto;margin-bottom:-56px}
+.title-word{font-size:clamp(64px,13vw,150px);font-weight:800;letter-spacing:.06em;margin:0;line-height:1;
+  background:linear-gradient(#f6f1e6,#b9c7c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.title-sub{font-family:var(--display);font-size:clamp(18px,2.6vw,24px);color:var(--star);margin:6px 0 18px}
+.title-quote{max-width:34em;color:#c9c3b4;font-size:16px;margin-bottom:28px}
+.title-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.slots{margin-top:36px;width:min(640px,100%);text-align:left}
+.slots h2{font-size:20px}
+.slots ul{list-style:none;padding:0}
+.slots li{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.store-note{margin-top:28px}
+
+/* ---------- Creación ---------- */
+.creation{max-width:1180px;margin:0 auto;padding:14px clamp(12px,3vw,28px) 40px}
+.creation-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.steps{display:flex;gap:4px;list-style:none;padding:0;margin:0;flex-wrap:wrap}
+.step-btn{display:flex;gap:8px;align-items:center;background:none;border:none;min-height:40px;padding:6px 10px;color:#8b93a3}
+.step-n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);font-size:13px;font-weight:700}
+.steps li.done .step-btn{color:#c9c3b4}.steps li.done .step-n{border-color:var(--star-deep);color:var(--star)}
+.steps li.now .step-btn{color:var(--paper)}.steps li.now .step-n{background:var(--star);border-color:var(--star);color:#0d1d1b}
+@media (max-width:900px){.steps li:not(.now) .step-name{display:none}.steps{flex-wrap:nowrap}.step-btn{padding:6px 5px}}
+
+.creation-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+.creation-main{animation:step-in 220ms var(--ease-out) both}
+@keyframes step-in{from{opacity:0;transform:translateY(6px)}}
+.lede{color:#c9c3b4;max-width:44em}
+.creation-card{position:sticky;top:16px;background:var(--slate);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.portrait{display:block;margin:0 auto}
+.card-name{font-family:var(--display);font-size:26px;font-weight:700;margin-top:6px;overflow-wrap:anywhere}
+.card-sub{color:#c9c3b4;font-size:14px;margin-bottom:12px}
+.derived{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0}
+.derived div{background:var(--ink2);border-radius:10px;padding:8px 6px}
+.derived dt{font-size:12px;color:#a8a294}
+.derived dd{margin:0;font-family:var(--display);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:860px){
+  .creation-body{grid-template-columns:1fr}
+  .creation-card{position:static;order:-1;display:grid;grid-template-columns:110px 1fr;text-align:left;gap:4px 14px;align-items:center}
+  .creation-card .portrait{width:110px;height:132px;grid-row:span 3}
+  .creation-card .derived{grid-template-columns:repeat(2,1fr);gap:4px}
+  .creation-card .derived div{display:flex;justify-content:space-between;align-items:baseline;padding:3px 8px}
+  .creation-card .derived dd{font-size:16px}
+}
+
+.origins{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin:16px 0}
+.origin{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:14px 16px;border-radius:14px;background:var(--slate);min-height:150px}
+.origin.sel{border-color:var(--star);box-shadow:inset 0 0 0 1px var(--star)}
+.origin-title{font-family:var(--display);font-size:20px;font-weight:700}
+.origin-name{font-size:14px;color:var(--star)}
+.origin-place{font-size:13px;color:#a8a294;margin-bottom:6px}
+.origin-pitch{font-size:14px;color:#d8d2c3;line-height:1.5}
+.origin-soon{font-size:13px;color:var(--star);margin-top:auto;padding-top:8px}
+.origin:disabled{opacity:.55}
+
+/* Papel washi: donde se lee la historia */
+.paper{background:var(--paper);color:var(--sumi);border-radius:14px;padding:18px 20px;box-shadow:0 1px 0 #fff8 inset,0 10px 30px -12px #0009}
+.paper h3,.paper h4{color:#2d2a33}
+.paper ul{padding-left:1.1em}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:4px 22px}
+.detail-grid p,.detail-grid ul{font-size:15px}
+
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:40px;padding:6px 14px;border-radius:999px}
+.seg button.on{background:var(--star);border-color:var(--star);color:#0d1d1b;font-weight:700}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatch{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.swatch.on{border-color:var(--paper);box-shadow:0 0 0 3px var(--star)}
+
+.points{font-family:var(--display);font-size:20px;font-weight:700;color:#e6c27a;margin:6px 0 12px}
+.points.ok{color:var(--star)}
+.attrs{display:flex;flex-direction:column;gap:8px}
+.attr{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--slate);border:1px solid var(--line);border-radius:12px;padding:10px 12px;flex-wrap:wrap}
+.attr-text{flex:1 1 260px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:44px;padding:0;font-size:22px;line-height:1}
+.pips{display:flex;gap:5px}
+.pips i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);transition:background-color 160ms ease,border-color 160ms ease}
+.pips i.on{background:var(--star);border-color:var(--star)}
+
+/* ---- El Rito de la Vela: el único momento con libertad de movimiento ---- */
+.rite-stage{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin:8px 0 18px;padding:18px;border-radius:18px;
+  background:radial-gradient(ellipse at 30% 50%,#1b2433,var(--ink) 70%);border:1px solid var(--line)}
+.rite-read{flex:1 1 260px}
+.rite-flame{font-family:var(--display);font-size:20px;color:#d8d2c3}
+.rite-tono{font-family:var(--display);font-size:clamp(40px,6vw,60px);font-weight:800;line-height:1;margin-bottom:10px}
+.tonos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tono{display:flex;align-items:center;gap:8px;border-radius:999px}
+.tono-el{font-size:12px;color:#a8a294}
+.tono-dot{width:12px;height:12px;border-radius:50%;background:var(--tc);display:inline-block;flex:none}
+.tono.on{border-color:var(--tc);box-shadow:inset 0 0 0 1px var(--tc)}
+.candle{overflow:visible;flex:none}
+.candle .flame-wrap{transform-origin:60px 106px;animation:flame-in 320ms var(--ease-out) both}
+@keyframes flame-in{from{opacity:0;transform:scale(.9)}}
+.candle .flame,.candle .flame-wrap,.candle .glow,.candle .drops circle,.candle .smoke{transform-box:view-box}
+.candle .flame{transform-origin:60px 106px}
+.candle .glow{transform-origin:60px 78px;animation:glow 2.8s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.75}to{opacity:1}}
+.candle.tono-none .flame,.candle.tono-marea .flame{animation:flicker 2.2s ease-in-out infinite alternate}
+@keyframes flicker{0%{transform:scale(1,1)}50%{transform:scale(.97,1.03)}100%{transform:scale(1.02,.98)}}
+.candle.tono-ceniza .flame{animation:blaze 1.1s ease-in-out infinite alternate}
+@keyframes blaze{from{transform:scale(1.18,1.22)}to{transform:scale(1.26,1.36)}}
+.candle.tono-cefiro .flame{animation:lean 1.8s ease-in-out infinite alternate}
+@keyframes lean{from{transform:rotate(-14deg) skewX(-6deg)}to{transform:rotate(-24deg) skewX(-10deg)}}
+.candle.tono-roca .flame{transform:scale(1.05)}
+.candle.tono-trueno .flame{animation:jitter 900ms steps(3) infinite}
+@keyframes jitter{0%{transform:translate(0,0)}33%{transform:translate(1.5px,-1px)}66%{transform:translate(-1.5px,1px)}}
+.candle .sparks{animation:spark 900ms steps(2) infinite}
+@keyframes spark{0%{opacity:1}50%{opacity:.15}}
+.candle .drops circle{animation:rise 1.8s var(--ease-out) infinite}
+.candle .drops circle:nth-child(2){animation-delay:.6s}.candle .drops circle:nth-child(3){animation-delay:1.2s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}30%{opacity:1}to{opacity:0;transform:translateY(-14px)}}
+.candle .smoke{animation:smoke 3s ease-in-out infinite}
+@keyframes smoke{from{opacity:.2;transform:translateY(4px)}50%{opacity:.8}to{opacity:0;transform:translateY(-10px)}}
+
+.skill-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.skill-group{display:flex;flex-direction:column;gap:6px}
+.skill-group h3{margin:0 0 4px}
+.skill{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;border-radius:10px;background:var(--slate)}
+.skill-meta{font-size:12px;color:#a8a294}
+.skill.on{border-color:var(--star);box-shadow:inset 0 0 0 1px var(--star)}
+.skill.on .skill-meta{color:var(--star)}
+.skill.granted:disabled{opacity:1;cursor:default;background:#1f3330}
+
+.ideals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
+.ideal{text-align:left;font-family:var(--display);font-size:17px;background:var(--slate);border-radius:12px;padding:12px 16px}
+.ideal.on{border-color:var(--star);box-shadow:inset 0 0 0 1px var(--star)}
+.ideal-quote{font-family:var(--display);font-size:19px;color:inherit;opacity:.9}
+
+.summary-lead{font-size:18px}
+.attr-list{list-style:none;padding:0!important;display:grid;gap:2px}
+.attr-list li{display:flex;justify-content:space-between;border-bottom:1px dotted #0003;padding:3px 0}
+.attr-list b{font-family:var(--display);font-size:18px}
+
+.step-nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+.hint{color:#e6c27a;font-size:14px}
+
+/* ---------- Ficha ---------- */
+.sheet{max-width:1180px;margin:0 auto;padding:14px clamp(12px,3vw,28px) 40px}
+.sheet-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.save-state{font-size:13px;color:#a8a294}.save-state.ok{color:var(--star)}.save-state.error{color:#ff9d8f}
+.sheet-grid{display:grid;grid-template-columns:280px 1fr 1fr;gap:18px;align-items:start}
+@media (max-width:980px){.sheet-grid{grid-template-columns:1fr 1fr}.sheet-id{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;text-align:center}}
+@media (max-width:640px){.sheet-grid{grid-template-columns:1fr}}
+.sheet-id{text-align:center}
+.sheet-name{font-size:clamp(34px,5vw,46px);margin:6px 0 0;overflow-wrap:anywhere}
+.sheet-sub{color:#c9c3b4;margin-bottom:6px}
+.sheet-tono{display:inline-flex;gap:8px;align-items:center;font-weight:700;color:var(--tc);margin-bottom:10px}
+.sheet-stats .derived div{background:#d9d1bd}
+.sheet-stats .derived dt{color:#4a4652}
+.train-list{list-style:none;padding:0!important}
+.train-list li{display:flex;justify-content:space-between;border-bottom:1px dotted #0003;padding:3px 0}
+.bonds{list-style:none;padding:0!important}
+.bonds li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:4px 0}
+.bond{width:80px;height:8px;border-radius:4px;background:#0001;overflow:hidden;flex:none}
+.bond i{display:block;height:100%;transform-origin:left center}
+.bond.pos i{background:var(--star-deep)}.bond.neg i{background:var(--seal)}
+.next-piece{margin-top:18px}
+.next-piece h2{font-size:22px}
+
+@media (prefers-reduced-motion:reduce){
+  .creation-main{animation-name:fade}
+  .candle .flame,.candle .glow,.candle .sparks,.candle .drops circle,.candle .smoke{animation:none!important}
+  .candle .flame-wrap{animation-name:fade}
+}
+@keyframes fade{from{opacity:0}}
