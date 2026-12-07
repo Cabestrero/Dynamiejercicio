@@ -5,10 +5,11 @@ import { validateTechnique, type TechniqueDesign, type TechniqueState } from '..
 import { newSeed } from '../engine/rng';
 import { START_BESTIARY, START_CODEX, START_REGION } from '../data/world';
 import { has } from '../engine/progress';
+import { beginStory, choose, fightAct } from '../engine/story';
 import { SAVE_VERSION, type CampaignState } from './types';
 import { AUTOSAVE_SLOT, detectStore, exportCampaign, importCampaign, type SaveStore, type SlotInfo } from './persistence';
 
-export type View = 'titulo' | 'creacion' | 'ficha' | 'mundo';
+export type View = 'titulo' | 'creacion' | 'historia' | 'ficha' | 'mundo';
 export type SaveStatus = { state: 'idle' | 'saving' | 'ok' | 'error'; message?: string };
 
 interface AppState { view: View; game: CampaignState | null; store: SaveStore | null; slots: SlotInfo[]; save: SaveStatus }
@@ -47,8 +48,8 @@ export function newCampaign(input: CreationInput, seed = newSeed()): CampaignSta
 }
 
 export async function startGame(input: CreationInput) {
-  const game = newCampaign(input);
-  setApp({ game, view: 'ficha' });
+  const game = beginStory(newCampaign(input));
+  setApp({ game, view: 'historia' });
   await saveGame(AUTOSAVE_SLOT);
 }
 
@@ -68,7 +69,7 @@ export async function saveGame(slot: string) {
 export async function loadGame(slot: string) {
   if (!app.store) return;
   const game = await app.store.load(slot);
-  if (game) setApp({ game, view: 'ficha' });
+  if (game) setApp({ game: beginStory(game), view: 'historia' });
 }
 
 export async function deleteSlot(slot: string) {
@@ -83,7 +84,7 @@ export function exportFile(): { name: string; text: string } | null {
 
 export function importFile(text: string) {
   const game = importCampaign(text); // lanza un error legible si no es válido
-  setApp({ game, view: 'ficha' });
+  setApp({ game: beginStory(game), view: 'historia' });
 }
 
 // ---------- Técnicas propias (diseño) ----------
@@ -101,5 +102,18 @@ export async function addTechniqueDesign(d: TechniqueDesign): Promise<string[]> 
 export async function removeTechnique(id: number) {
   const g = app.game; if (!g) return;
   setApp({ game: { ...g, character: { ...g.character, techniques: g.character.techniques.filter(t => t.id !== id) } } });
+  await saveGame(AUTOSAVE_SLOT);
+}
+
+// ---------- Historia ----------
+/** Aplica una decisión del prólogo (el motor tira y valida) y autoguarda. */
+export async function storyChoose(choiceId: string) {
+  const g = app.game; if (!g) return;
+  setApp({ game: choose(g, choiceId) });
+  await saveGame(AUTOSAVE_SLOT);
+}
+export async function storyFight(actionId: string) {
+  const g = app.game; if (!g) return;
+  setApp({ game: fightAct(g, actionId) });
   await saveGame(AUTOSAVE_SLOT);
 }

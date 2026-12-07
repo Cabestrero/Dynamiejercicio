@@ -5,6 +5,7 @@ import { UNLOCKS, unlockById, STARTING_WEAPON_NAME } from '../data/unlocks';
 import { trainingName } from '../engine/character';
 import { bondSlots } from '../engine/technique';
 import { has } from '../engine/progress';
+import { currentNode } from '../engine/story';
 import { exportFile, saveGame, setApp, useApp } from '../state/store';
 import { Portrait } from './Portrait';
 import { TechniqueWorkshop } from './TechniqueWorkshop';
@@ -33,6 +34,7 @@ export function GameNav() {
     <header className="sheet-head">
       <button className="link" onClick={() => setApp({ view: 'titulo' })}>Menú</button>
       <nav className="tabs" aria-label="Secciones">
+        <button className={view === 'historia' ? 'on' : ''} aria-current={view === 'historia' ? 'page' : undefined} onClick={() => setApp({ view: 'historia' })}>Historia</button>
         <button className={view === 'ficha' ? 'on' : ''} aria-current={view === 'ficha' ? 'page' : undefined} onClick={() => setApp({ view: 'ficha' })}>Ficha</button>
         <button className={view === 'mundo' ? 'on' : ''} aria-current={view === 'mundo' ? 'page' : undefined} onClick={() => setApp({ view: 'mundo' })}>Mundo</button>
       </nav>
@@ -104,8 +106,8 @@ export function Sheet() {
           <ul>{game.knowledge.map(k => <li key={k.id}>{k.text}</li>)}</ul>
           <h3>Tu gente</h3>
           <ul className="bonds">{game.bonds.map(b => (
-            <li key={b.npc} title={originById(c.origin)!.bonds.find(x => x.npc === b.npc)?.about}><span><b>{b.npc}</b>, {b.role}</span>
-              <span className={`bond ${b.value >= 0 ? 'pos' : 'neg'}`} aria-label={`Vínculo ${b.value}`}><i style={{ transform: `scaleX(${Math.abs(b.value) / 100})` }} /></span></li>))}</ul>
+            <li key={b.npc} className={b.fallen ? 'fallen' : ''} title={originById(c.origin)!.bonds.find(x => x.npc === b.npc)?.about}><span><b>{b.npc}</b>, {b.role}</span>
+              {b.fallen ? <span className="small muted">murió</span> : <span className={`bond ${b.value >= 0 ? 'pos' : 'neg'}`} aria-label={`Vínculo ${b.value}`}><i style={{ transform: `scaleX(${Math.abs(b.value) / 100})` }} /></span>}</li>))}</ul>
           <h3>Llevas</h3>
           <ul>{game.inventory.map(i => <li key={i}>{i}</li>)}</ul>
           <h3>Herida del pasado</h3>
@@ -148,7 +150,7 @@ export function Sheet() {
         <h2>«{o.title}»</h2>
         <p className="small muted">{o.place}</p>
         <ol className="prologue">{o.prologue.map(p => <li key={p}>{p}</li>)}</ol>
-        <p>Tu personaje está creado y guardado. El prólogo jugable es la siguiente pieza: en él llegarán tu Rito de la Vela y tus primeros desbloqueos.</p>
+        <button className="primary" onClick={() => setApp({ view: 'historia' })}>{game.story && currentNode(game)?.end ? 'Ver el final del prólogo' : 'Continuar el prólogo'}</button>
       </div>
     </div>
   );

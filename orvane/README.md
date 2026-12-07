@@ -2,7 +2,7 @@
 
 Un RPG narrativo nuevo, con un mundo original. Es un proyecto separado de `aethoria/`, aunque reutilizará su motor: dados verificables, validador del DM, memoria y guardado.
 
-**Estado:** mundo y orígenes diseñados; la creación del personaje ya es jugable. Ver [docs/MUNDO.md](docs/MUNDO.md).
+**Estado:** mundo y orígenes diseñados; la creación del personaje y el prólogo de Kirasame ya son jugables. Ver [docs/MUNDO.md](docs/MUNDO.md).
 
 1. Fase 1: documento del mundo ([MUNDO.md](docs/MUNDO.md)) y orígenes del personaje ([ORIGENES.md](docs/ORIGENES.md)), en revisión.
 2. Fase 2: reglas jugables: [creación del personaje](docs/CREACION.md) y [armas, técnicas y lazos](docs/ARMAS_TECNICAS_LAZOS.md), en revisión.
@@ -13,7 +13,8 @@ Un RPG narrativo nuevo, con un mundo original. Es un proyecto separado de `aetho
    - ✅ El mundo dentro del juego: mapa con niebla de guerra, Códice por capas (lo que se cuenta / la verdad) y Bestiario por niveles de estudio.
    - ✅ Los seis orígenes jugables en la creación, cada uno con su paisaje animado, su gente, su Movimiento propio y su parte del mundo.
    - ✅ Rediseño visual: tinta y papel, paisajes de origen con clima, transiciones con dirección y entrada de portada.
-   - ⏭️ Prólogo jugable de Kirasame: «El farol apagado».
+   - ✅ Prólogo jugable de Kirasame: [«El farol apagado»](docs/PROLOGO_KIRASAME.md): cinco escenas, investigación con pistas y deducción, combate por rondas, bandeja de dados y desenlace por niveles.
+   - ⏭️ Prólogos de los otros cinco orígenes y el Acto I (el camino a Amagiri).
 
 ## Desarrollo
 

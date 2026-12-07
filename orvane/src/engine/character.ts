@@ -48,7 +48,7 @@ export interface Character {
   pastWound: { name: string; text: string };
 }
 
-export interface Bond { npc: string; role: string; value: number }
+export interface Bond { npc: string; role: string; value: number; about?: string; fallen?: boolean }
 export interface Knowledge { id: number; text: string; source: string }
 
 export const baseAttributes = (): Attributes => ({ fuerza: 1, agilidad: 1, aguante: 1, ingenio: 1, sentidos: 1, temple: 1 });

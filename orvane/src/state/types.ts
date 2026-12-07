@@ -1,5 +1,6 @@
 import type { RngState } from '../engine/rng';
 import type { Bond, Character, Knowledge } from '../engine/character';
+import type { StoryState } from '../engine/storyTypes';
 
 export const SAVE_VERSION = 1;
 
@@ -27,4 +28,6 @@ export interface CampaignState {
   /** Nivel de estudio de cada criatura (1 vista, 2 estudiada, 3 comprendida). */
   bestiary: Record<string, number>;
   nextId: number;
+  /** Prólogo en curso: escena, marcas y diario. Lo cambia solo engine/story.ts. */
+  story?: StoryState;
 }
