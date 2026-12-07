@@ -1,7 +1,7 @@
 // Motor del modo narrador libre. El narrador (Claude) cuenta y PROPONE; este módulo valida cada propuesta
 // contra la biblia del prólogo, tira los dados, mueve el reloj del mundo y aplica solo lo legal.
 import { ATTRIBUTES, SKILLS, type AttrId, type SkillId } from '../data/creation';
-import { bibleFor } from '../story/libres';
+import { actOf, bibleFor, bibleOf } from '../story/libres';
 import type { CampaignState } from '../state/types';
 import type { Bible, BibleEvent } from './bibleTypes';
 import { rollCheck, type CheckSpec } from './dice';
@@ -39,14 +39,19 @@ export function coerceDm(raw: unknown): DmResponse {
 
 // ------------------------------------------------------------------ Inicio
 
-export function libreAvailable(s: S): boolean { return !!bibleFor(s.character.origin); }
+export function libreAvailable(s: S): boolean { return !!bibleOf(s); }
 
 export function beginLibre(s: S): S {
-  const b = bibleFor(s.character.origin);
+  const b = bibleOf(s);
   if (!b) throw new Error('Este origen aún no tiene prólogo libre.');
   if (s.libre) return { ...s, storyMode: 'libre' };
   const npcs: LibreState['npcs'] = {};
-  for (const n of b.npcs) npcs[n.id] = { attitude: n.bond ? s.bonds.find(x => x.npc === n.bond)?.value ?? 0 : 0, alive: true, where: n.where, memories: [], met: !!n.bond || b.met.includes(n.id) };
+  // En el Acto I, quien ya existía en el prólogo conserva si vive, lo que recuerda y lo que siente.
+  const prev = s.past?.[s.past.length - 1]?.npcs ?? {};
+  for (const n of b.npcs) {
+    const was = prev[n.id]; const bond = n.bond ? s.bonds.find(x => x.npc === n.bond) : undefined;
+    npcs[n.id] = { attitude: bond?.value ?? was?.attitude ?? 0, alive: !(was?.alive === false || bond?.fallen), where: n.startWhere?.(s) ?? n.where, memories: was?.memories.slice(-4) ?? [], met: !!n.bond || !!was?.met || b.met.includes(n.id) };
+  }
   const l: LibreState = {
     day: b.start.day, franja: b.start.franja, place: b.start.place, npcs, flags: {}, clocks: {}, events: [], facts: [], threads: [], cast: [],
     chronicle: [], summary: '', summarizedUpTo: 0, suggestions: b.start.suggestions, nextId: 1, rolls: [], turnsHere: 0, unnarrated: [],
@@ -62,7 +67,7 @@ function push(l: LibreState, e: Omit<ChronicleEntry, 'id' | 'day' | 'franja'>): 
   return entry;
 }
 
-const B = (s: S): Bible => { const b = bibleFor(s.character.origin); if (!b) throw new Error('Sin biblia.'); return b; };
+const B = (s: S): Bible => { const b = bibleOf(s); if (!b) throw new Error('Sin biblia.'); return b; };
 export const placeName = (s: S, id: string) => B(s).places.find(p => p.id === id)?.name ?? id;
 export const timeLabel = (l: LibreState) => `Día ${l.day}, ${l.franja}`;
 
@@ -309,9 +314,9 @@ export function applyProposal(s: S, p: Proposal, ctx: ApplyCtx, events: StoryEve
       fx([{ t: 'study', id, level: num(p.nivel, 1, 3) as 1 | 2 | 3 }]); return { s: n };
     }
     case 'fin': {
-      if (!b.canEnd(n, l)) throw new Error('el prólogo aún no puede cerrarse');
+      if (!b.canEnd(n, l)) throw new Error('el capítulo aún no puede cerrarse');
       l.ended = { text: typeof p.texto === 'string' ? p.texto.slice(0, 400) : '' };
-      return { s: n, text: 'Fin del prólogo' };
+      return { s: n, text: 'Fin del capítulo' };
     }
     default: throw new Error('tipo desconocido');
   }
@@ -361,8 +366,27 @@ export const needsWorldTurn = (s: S) => !!s.libre && !s.libre.fight && !s.libre.
 
 /** Cierra el prólogo con el desenlace que calcula la biblia. */
 export function endLibre(s: S): S {
-  const b = B(s); if (!s.libre || !b.canEnd(s, s.libre)) throw new Error('El prólogo aún no puede cerrarse.');
+  const b = B(s); if (!s.libre || !b.canEnd(s, s.libre)) throw new Error('El capítulo aún no puede cerrarse.');
   const n: S = structuredClone(s);
   if (!n.libre!.ended) n.libre!.ended = { text: '' };
+  return n;
+}
+
+/** ¿Hay un capítulo siguiente escrito para continuar? */
+export const nextActAvailable = (s: S) => !!s.libre?.ended && actOf(s) === 0 && !!bibleFor(s.character.origin, 1);
+
+/** Pasa del prólogo cerrado al Acto I: guarda el prólogo, conserva al personaje y abre el nuevo capítulo. */
+export function beginNextAct(s: S): S {
+  if (!nextActAvailable(s)) throw new Error('No hay un capítulo siguiente que empezar.');
+  const b = B(s); const l = s.libre!;
+  const outcome = b.outcome(s, l);
+  const past = { act: 0, title: b.title, outcome, flags: { ...l.flags }, npcs: structuredClone(l.npcs), summary: l.summary, chronicle: l.chronicle };
+  let n: S = { ...structuredClone(s), chapter: { id: `acto1-${s.character.origin}`, scene: 0 }, past: [...(s.past ?? []), past], libre: undefined, storyMode: 'libre' };
+  // Entre capítulos pasan semanas: el cuerpo se recupera.
+  n.character.hp = n.character.maxHp; n.character.breath = n.character.maxBreath;
+  const ev: StoryEvent[] = [];
+  if (!n.unlocks.includes('rito')) n = applyEffects(n, [{ t: 'unlock', id: 'rito', reason: 'El Rito de la Vela, en el prólogo' }], ev);
+  n = beginLibre(n);
+  n.libre!.summary = `PRÓLOGO «${b.title}»: ${outcome.title} ${outcome.lines.join(' ')}${l.summary ? `\n${l.summary}` : ''}`.slice(0, 2400);
   return n;
 }

@@ -15,6 +15,8 @@ export interface BibleNpc {
   where: string;
   /** Nombre en los vínculos del personaje, si lo hay. */
   bond?: string;
+  /** Dónde empieza según cómo acabó el capítulo anterior (si no, `where`). */
+  startWhere?: (s: S) => string;
 }
 /** Marca del mundo que el narrador puede proponer. El motor la entiende y le da consecuencias. */
 export interface BibleFlag {

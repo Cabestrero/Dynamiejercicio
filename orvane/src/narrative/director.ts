@@ -159,7 +159,7 @@ export async function interpret(s: S, text: string, signal?: AbortSignal): Promi
   try {
     for (let attempt = 0; attempt < 2; attempt++) {
       const input = attempt === 0 ? prompt : [{ role: 'user' as const, content: prompt }, { role: 'assistant' as const, content: last }, { role: 'user' as const, content: `Esa respuesta no vale (${lastError}). Repite SOLO el objeto JSON corregido.` }];
-      const r = await sample(input, { modelTier: 'default', cache: false, signal });
+      const r = await sample(input, { modelTier: 'quick', cache: false, signal });
       last = r.text;
       try { return { it: sanitize(s, extractJson(r.text)), source: 'claude' }; }
       catch (e) { lastError = (e as Error).message; }

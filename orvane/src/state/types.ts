@@ -1,7 +1,13 @@
 import type { RngState } from '../engine/rng';
 import type { Bond, Character, Knowledge } from '../engine/character';
 import type { StoryState } from '../engine/storyTypes';
-import type { LibreState } from '../engine/libreTypes';
+import type { ChronicleEntry, LibreState, NpcState } from '../engine/libreTypes';
+
+/** Un capítulo ya cerrado: lo que el siguiente necesita recordar. */
+export interface PastChapter {
+  act: number; title: string; outcome: { title: string; lines: string[] };
+  flags: Record<string, boolean>; npcs: Record<string, NpcState>; summary: string; chronicle: ChronicleEntry[];
+}
 
 export const SAVE_VERSION = 1;
 
@@ -17,7 +23,7 @@ export interface CampaignState {
   /** Hechos que el personaje SABE. Los planes y preparativos solo pueden apoyarse en estos. */
   knowledge: Knowledge[];
   inventory: string[];
-  /** Capítulo actual. De momento, solo el prólogo del origen. */
+  /** Capítulo actual: prologo-<origen> o acto1-<origen>. */
   chapter: { id: string; scene: number };
   /** Desbloqueos (poderes y armas). Ver data/unlocks.ts. */
   unlocks: string[];
@@ -35,4 +41,6 @@ export interface CampaignState {
   storyMode?: 'guiado' | 'libre';
   /** Prólogo con narrador libre. Lo cambia solo engine/libre.ts. */
   libre?: LibreState;
+  /** Capítulos ya jugados (el prólogo, cuando se pasa al Acto I). */
+  past?: PastChapter[];
 }

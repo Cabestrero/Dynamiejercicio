@@ -718,6 +718,10 @@ button,input,.attr,.weapon,.skill,.ideal,.creation-card,.rite-stage,.builder,.se
 .journal-side li.done{text-decoration:line-through;opacity:.6}
 .j-day h3{font-size:16px;color:var(--seal);margin:16px 0 6px}
 .j-day p{margin:0 0 6px;max-width:72ch}
+.j-past{margin:0 0 12px;border-bottom:1px solid var(--line,rgba(0,0,0,.15));padding-bottom:8px}
+.j-past summary{cursor:pointer;font-weight:600;padding:4px 0}
+.j-past p{margin:0 0 6px;max-width:72ch;font-size:14px}
+.j-act{margin-top:18px}
 .j-jugador{font-style:italic;color:var(--sumi2)}
 .j-motor,.j-evento{font-size:14px;color:var(--sumi2);border-left:3px solid var(--seal);padding-left:8px}
 .settings{max-width:720px}

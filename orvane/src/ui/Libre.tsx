@@ -1,13 +1,13 @@
 // Modo narrador libre: una crónica que se escribe entre el jugador y Claude, con el motor como árbitro.
 import { useEffect, useRef, useState } from 'react';
 import { checkLabel } from '../engine/dice';
-import { libreAvailable, placeName, timeLabel } from '../engine/libre';
+import { libreAvailable, nextActAvailable, placeName, timeLabel } from '../engine/libre';
 import type { ChronicleEntry } from '../engine/libreTypes';
 import { getSample } from '../narrative/director';
-import { bibleFor } from '../story/libres';
+import { actOf, bibleFor, bibleOf } from '../story/libres';
 import { hasStory } from '../story';
 import type { CampaignState } from '../state/types';
-import { chooseMode, libreEnd, libreFightAct, libreFightFree, librePlay, libreRetry, useApp, useLibreStatus } from '../state/store';
+import { chooseMode, continueAct, libreEnd, libreFightAct, libreFightFree, librePlay, libreRetry, useApp, useLibreStatus } from '../state/store';
 import { DiceTray } from './DiceTray';
 import { OriginScene } from './OriginScene';
 import { Fight, UnlockMoment } from './Story';
@@ -19,31 +19,26 @@ function useAi() {
   return ai;
 }
 
-/** Antes del prólogo: elegir cómo se juega. */
+/** Antes del prólogo: se juega con el narrador libre. Sin Claude, Kirasame conserva su versión con escenas escritas. */
 export function ModeChoice() {
   const { game: s } = useApp();
   const ai = useAi();
+  const started = useRef(false);
+  useEffect(() => {
+    if (s && ai === true && libreAvailable(s) && !started.current) { started.current = true; void chooseMode('libre'); }
+  }, [s, ai]);
   if (!s) return null;
-  const libreOk = libreAvailable(s) && ai === true;
-  const why = !libreAvailable(s) ? 'Este origen aún no tiene mundo libre escrito.'
-    : ai === null ? 'Comprobando si Claude está disponible…'
-    : ai === false ? 'Necesita a Claude, y esta página no puede hablar con él ahora.' : null;
+  if (ai !== false) return <div className="sheet story-view"><div className="mode-choice"><p className="muted" role="status">Preparando al narrador…</p></div></div>;
+  const guided = hasStory(s.character.origin);
   return (
     <div className="sheet story-view">
       <div className="mode-choice">
-        <h2>¿Cómo quieres vivir el prólogo?</h2>
-        <div className="mode-cards">
-          <button className="mode-card lead" disabled={!libreOk} onClick={() => chooseMode('libre')}>
-            <span className="mode-name">Narrador libre</span>
-            <span className="mode-desc">Escribes lo que haces y Claude narra. El mundo sigue su propio calendario: lo que prepares, a quién avises o si te marchas cambia cómo acaba. El juego tira los dados y decide qué es posible.</span>
-            {why && <span className="mode-why">{why}</span>}
-          </button>
-          <button className="mode-card" disabled={!hasStory(s.character.origin)} onClick={() => chooseMode('guiado')}>
-            <span className="mode-name">Historia guiada</span>
-            <span className="mode-desc">Escenas escritas con opciones y la posibilidad de escribir tus propias acciones. Funciona sin conexión.</span>
-            {!hasStory(s.character.origin) && <span className="mode-why">De momento solo el prólogo de Kirasame tiene versión guiada.</span>}
-          </button>
-        </div>
+        <h2>El narrador no está disponible</h2>
+        <p>Orvane se juega escribiendo lo que haces, y lo narra Claude. Esta página no puede hablar con Claude ahora mismo: prueba a recargarla más tarde.</p>
+        {guided && <>
+          <p className="small muted">Mientras tanto, el prólogo de Kirasame tiene una versión con escenas escritas que funciona sin conexión.</p>
+          <button className="ghost" onClick={() => chooseMode('guiado')}>Jugar el prólogo con escenas escritas</button>
+        </>}
       </div>
     </div>
   );
@@ -55,7 +50,8 @@ export function Libre() {
   const { game: s } = useApp();
   if (!s?.libre) return null;
   const l = s.libre;
-  const bible = bibleFor(s.character.origin)!;
+  const bible = bibleOf(s)!;
+  const chapter = actOf(s) ? 'el Acto I' : 'el prólogo';
   const canEnd = !l.ended && bible.canEnd(s, l);
   return (
     <div className="sheet story-view libre-view">
@@ -73,8 +69,8 @@ export function Libre() {
               : l.ended ? <LibreEnding s={s} />
               : <LibreInput s={s} />}
             {canEnd && !l.fight && <div className="libre-close">
-              <p className="small muted">El prólogo puede terminar aquí, o puedes seguir un poco más.</p>
-              <button className="primary" onClick={() => libreEnd()}>Cerrar el prólogo</button>
+              <p className="small muted">{actOf(s) ? 'El Acto I' : 'El prólogo'} puede terminar aquí, o puedes seguir un poco más.</p>
+              <button className="primary" onClick={() => libreEnd()}>Cerrar {chapter}</button>
             </div>}
           </article>
         </main>
@@ -144,7 +140,7 @@ function LibreInput({ s, fight = false }: { s: CampaignState; fight?: boolean })
         <button type="button" key={x} className="sug" disabled={!!busy} onClick={() => { setText(x); drafts[key] = x; submit(x); }}>{x}</button>))}</div>}
       <div className="free-row">
         <textarea id="libre-text" rows={2} maxLength={400} value={text} readOnly={!!busy}
-          placeholder={fight ? 'Aprovecho el terreno: le tiro tierra a los ojos al más cercano' : bibleFor(s.character.origin)?.start.suggestions[0] ?? 'Escribe lo que haces'}
+          placeholder={fight ? 'Aprovecho el terreno: le tiro tierra a los ojos al más cercano' : bibleOf(s)?.start.suggestions[0] ?? 'Escribe lo que haces'}
           onChange={e => { setText(e.target.value); drafts[key] = e.target.value; }}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} />
         <button type="submit" className="primary" disabled={!!busy || !text.trim()}>{busy ? 'Espera…' : 'Hacerlo'}</button>
@@ -158,13 +154,17 @@ function LibreInput({ s, fight = false }: { s: CampaignState; fight?: boolean })
 
 function LibreEnding({ s }: { s: CampaignState }) {
   const l = s.libre!;
-  const o = bibleFor(s.character.origin)!.outcome(s, l);
+  const o = bibleOf(s)!.outcome(s, l);
+  const next = nextActAvailable(s);
   return (
     <section className="ending">
       <h3>{o.title}</h3>
       {l.ended!.text && <p>{l.ended!.text}</p>}
       {o.lines.map((x, i) => <p key={i}>{x}</p>)}
-      <p className="small muted">El prólogo ha terminado. Tu ficha guarda lo aprendido, los vínculos y las pérdidas.</p>
+      {next ? <>
+        <p className="small muted">El prólogo ha terminado. Tu ficha guarda lo aprendido, los vínculos y las pérdidas, y el Acto I parte de aquí.</p>
+        <button className="primary" onClick={() => continueAct()}>Empezar el Acto I: «{bibleFor(s.character.origin, 1)!.title}»</button>
+      </> : <p className="small muted">{actOf(s) ? 'Fin del Acto I. El Acto II todavía no está escrito: tu partida queda guardada para cuando lo esté.' : 'El prólogo ha terminado. Tu ficha guarda lo aprendido, los vínculos y las pérdidas.'}</p>}
     </section>
   );
 }

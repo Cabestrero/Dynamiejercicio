@@ -1,9 +1,10 @@
 # Narrador libre — los seis prólogos sin guion
 
-Al empezar el prólogo se elige el modo (la versión guiada, de momento, solo existe para Kirasame):
+El prólogo empieza directamente con el narrador libre: no hay escenas fijas. Escribes lo que haces, dices o intentas, y Claude hace de narrador.
 
-- **Narrador libre** (necesita Claude): no hay escenas fijas. Escribes lo que haces, dices o intentas, y Claude hace de narrador.
-- **Historia guiada**: las seis escenas escritas, con opciones y acciones libres. Funciona sin conexión.
+Solo si la página no puede hablar con Claude, Kirasame ofrece su versión con escenas escritas, que funciona sin conexión. Los demás orígenes no tienen versión guiada.
+
+Al cerrar el prólogo se puede seguir con el [Acto I](ACTO1.md).
 
 ## Quién decide qué
 

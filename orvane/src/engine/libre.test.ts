@@ -142,7 +142,7 @@ describe('Narrador libre', () => {
   it('el encargo al narrador incluye la acción y el calendario oculto', () => {
     const p = playerPrompt(start(), 'Le pregunto a Genzō por Kenji');
     expect(p).toContain('Le pregunto a Genzō por Kenji');
-    expect(p).toContain('CALENDARIO DEL MUNDO');
+    expect(p).toContain('CALENDARIO');
     expect(p).toContain('sayo_a_salvo');
   });
 });

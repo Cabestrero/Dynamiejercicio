@@ -5,7 +5,7 @@ import { unlockById } from '../data/unlocks';
 import { placeName, timeLabel } from '../engine/libre';
 import { currentNode, } from '../engine/story';
 import { has } from '../engine/progress';
-import { bibleFor } from '../story/libres';
+import { actOf, bibleOf } from '../story/libres';
 import { storyFor } from '../story';
 import type { CampaignState } from '../state/types';
 import { exportFile, librePlay, saveGame, setApp, useApp, useLibreStatus, type View } from '../state/store';
@@ -85,7 +85,7 @@ function LeftPanel({ s }: { s: CampaignState }) {
 function RightPanel({ s }: { s: CampaignState }) {
   const { busy } = useLibreStatus();
   const l = s.libre;
-  const b = l ? bibleFor(s.character.origin) : null;
+  const b = l ? bibleOf(s) : null;
   const talk = (text: string) => { setApp({ view: 'historia' }); void librePlay(text); };
   const blocked = !!busy || !!l?.fight || !!l?.pending || !!l?.ended;
   const here = b && l ? b.npcs.filter(n => l.npcs[n.id]?.alive && l.npcs[n.id]?.where === l.place) : [];
@@ -110,7 +110,7 @@ function RightPanel({ s }: { s: CampaignState }) {
       </section> : node ? <section className="ctx">
         <h3>{node.title}</h3>
         <p className="small muted">«{storyFor(s.character.origin).title}», escena {node.scene}</p>
-      </section> : <section className="ctx"><h3>{originById(s.character.origin)!.title}</h3><p className="small muted">El prólogo aún no ha empezado.</p></section>}
+      </section> : <section className="ctx"><h3>{originById(s.character.origin)!.title}</h3><p className="small muted">{actOf(s) ? 'El Acto I aún no ha empezado.' : 'El prólogo aún no ha empezado.'}</p></section>}
       <section className="ctx">
         <h4>Tu gente</h4>
         <ul className="ctx-bonds">{s.bonds.map(x => (
@@ -130,6 +130,12 @@ function Journal({ s }: { s: CampaignState }) {
     <div className="journal">
       <section className="paper">
         <h2>Diario</h2>
+        {(s.past ?? []).map(p => (
+          <details key={p.title} className="j-past">
+            <summary>{p.act === 0 ? 'Prólogo' : `Acto ${p.act}`}: «{p.title}». {p.outcome.title}</summary>
+            {p.chronicle.filter(e => e.role === 'jugador' || e.role === 'narrador').map(e => <p key={e.id} className={`j-${e.role}`}>{e.role === 'jugador' ? `Tú: ${e.text}` : e.text.split(/\n+/)[0]}</p>)}
+          </details>))}
+        {s.past?.length ? <h3 className="j-act">Acto I: «{bibleOf(s)?.title}»</h3> : null}
         {l ? days.map(d => (
           <div key={d} className="j-day">
             <h3>Día {d}</h3>

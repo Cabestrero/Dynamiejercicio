@@ -377,4 +377,4 @@ Cada origen empieza además con su región visitada en el mapa, sus entradas del
 
 ## Pendiente
 
-- Los seis prólogos se juegan con narrador libre (ver [PROLOGO_LIBRE.md](PROLOGO_LIBRE.md)). Falta la versión guiada de los cinco últimos.
+- Los seis prólogos y su Acto I se juegan con narrador libre (ver [PROLOGO_LIBRE.md](PROLOGO_LIBRE.md) y [ACTO1.md](ACTO1.md)). Falta el Acto II.

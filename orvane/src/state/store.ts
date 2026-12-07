@@ -8,7 +8,7 @@ import { has } from '../engine/progress';
 import { beginStory, choose, fightAct } from '../engine/story';
 import { applyFree } from '../engine/free';
 import { interpret } from '../narrative/director';
-import { applyResponse, beginLibre, endLibre, libreFight, needsWorldTurn, rollPending } from '../engine/libre';
+import { applyResponse, beginLibre, beginNextAct, endLibre, libreFight, needsWorldTurn, rollPending } from '../engine/libre';
 import { askFightMove, askFollowup, askPlayer, askWorld, needsSummary, summarize } from '../narrative/libreDirector';
 import { SAVE_VERSION, type CampaignState } from './types';
 import { AUTOSAVE_SLOT, detectStore, exportCampaign, importCampaign, type SaveStore, type SlotInfo } from './persistence';
@@ -203,7 +203,7 @@ async function resolveCheck(s: CampaignState): Promise<CampaignState> {
 
 /** Después de cada turno: si el mundo tiene algo que contar (un suceso, el final de un combate), lo cuenta. */
 async function afterTurn() {
-  for (let guard = 0; guard < 3; guard++) {
+  for (let guard = 0; guard < 2; guard++) {
     const g = app.game;
     if (!g || !needsWorldTurn(g)) break;
     setLibre('mundo');
@@ -262,6 +262,14 @@ export async function libreFightFree(text: string): Promise<string | null> {
 async function afterFight() {
   await saveGame(AUTOSAVE_SLOT);
   if (!app.game!.libre!.fight) { await afterTurn(); setLibre(null); }
+}
+
+/** Del prólogo cerrado al Acto I. */
+export async function continueAct() {
+  const g = app.game; if (!g || libreBusy) return;
+  setApp({ game: beginNextAct(g) });
+  window.scrollTo?.(0, 0);
+  await saveGame(AUTOSAVE_SLOT);
 }
 
 export async function libreEnd() {
