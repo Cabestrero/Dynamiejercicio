@@ -41,6 +41,7 @@ const prepNames: Record<string, string> = {
   prep_genzo: 'Genzō sabe la hora exacta y estará despierto.',
   prep_campana: 'Mio vigila desde el campanario.',
   prep_trampa: 'Hay una trampa en el patio de tu casa: el farol tapado y una cuerda.',
+  prep_ventaja: 'Tienes un plan propio para el primer momento de la pelea.',
 };
 const preps = (s: S) => Object.keys(prepNames).filter(k => on(s, k)).map(k => prepNames[k]);
 const sayoSalva = (s: S) => on(s, 'prep_sayo') || flag(s, 'kenji') === 'huida';
@@ -352,6 +353,7 @@ const N: StoryNode[] = [
       },
       ally: s => ({ name: 'Genzō', dmg: '1d6', from: on(s, 'prep_genzo') ? 1 : 2 }),
       firstRoundAdvantage: s => on(s, 'prep_campana') ? 'Mio dio el aviso a tiempo: tienes ventaja en la primera ronda.'
+        : on(s, 'prep_ventaja') ? 'Tu plan funciona: los pillas desprevenidos. Tienes ventaja en la primera ronda.'
         : num(s, 'zorro') >= 2 ? 'El zorro de lluvia gruñe en la oscuridad y te avisa: tienes ventaja en la primera ronda.' : null,
       win: 'k4-voz', lose: 'k4-voz',
     },
@@ -463,7 +465,62 @@ const N: StoryNode[] = [
   },
 ];
 
-export const KIRASAME: Story = { id: 'kirasame', title: 'El farol apagado', start: 'k1-lluvia', nodes: Object.fromEntries(N.map(n => [n.id, n])) };
+// ---------------------------------------------------------------- Acciones libres
+// Qué puede conseguir el jugador escribiendo lo que hace, escena por escena. El motor lo hace cumplir.
+const PISTA_GRANTS: { id: string; key: string; value: string | boolean; text: string; when?: (s: S) => boolean }[] = [
+  { id: 'casas', key: 'pista_casas', value: true, text: 'Qué casas tienen los faroles marcados: los Oda, el molinero Ishikawa y la viuda Haru.' },
+  { id: 'cristal', key: 'pista_cristal', value: true, text: 'Que los faroles marcados tienen el cristal agrietado (hay que mirarlos de cerca).' },
+  { id: 'vigias', key: 'pista_vigias', value: true, text: 'Que esas familias (y la tuya) mandaron un hijo al Examen de Vigía y no volvió.' },
+  { id: 'hora', key: 'pista_hora', value: 'exacta', text: 'La hora exacta: justo después de la segunda campana de Tobei.', when: s => flag(s, 'pista_hora') !== 'exacta' },
+  { id: 'vuelven', key: 'pista_vuelven', value: true, text: 'Que los Huecos vuelven a los mismos sitios, como si buscaran algo (lo sabe un antiguo Vigía).' },
+  { id: 'voz', key: 'pista_voz', value: true, text: 'Que el Hueco murmura «casa» delante de los faroles (hay que verlo de noche).' },
+  { id: 'propio', key: 'pista_propio', value: true, text: 'Que el farol de tu casa también tiene el cristal agrietado.', when: s => on(s, 'pista_cristal') },
+  { id: 'sota', key: 'pista_sota', value: true, text: 'Que Sota Oda y Kenji fueron juntos al Examen el mismo año.' },
+];
+const PREP_GRANTS: { id: string; key: string; text: string; when: (s: S) => boolean }[] = [
+  { id: 'sayo', key: 'prep_sayo', text: 'Sayo queda a salvo esta noche, lejos de casa.', when: s => flag(s, 'deduccion') === 'completa' },
+  { id: 'templo', key: 'prep_templo', text: 'Las familias marcadas (Oda, Ishikawa, Haru) pasan la noche protegidas.', when: s => ['completa', 'tirada'].includes(String(flag(s, 'deduccion'))) },
+  { id: 'faroles', key: 'prep_faroles', text: 'Los faroles débiles quedan arreglados: un Hueco menos esta noche.', when: s => flag(s, 'deduccion') !== 'errada' },
+  { id: 'genzo', key: 'prep_genzo', text: 'Genzō está despierto y listo a la hora justa: pelea desde la primera ronda.', when: s => flag(s, 'pista_hora') === 'exacta' },
+  { id: 'trampa', key: 'prep_trampa', text: 'Una trampa en el patio: el primer Hueco llega herido.', when: s => flag(s, 'deduccion') === 'completa' },
+  { id: 'ventaja', key: 'prep_ventaja', text: 'Un plan propio para sorprenderlos: ventaja en la primera ronda.', when: () => true },
+];
+
+const LIBRE: Record<string, StoryNode['libre']> = {
+  'k1-lluvia': { max: 2, hint: 'Una tarde tranquila antes de todo. Acciones pequeñas: hablar, ayudar, mirar.' },
+  'k1-cena': { max: 2, hint: 'La cena familiar. Lo que digas puede acercarte o alejarte de Genzō y de Sayo.' },
+  'k2-rito': { onlyChoices: true },
+  'k2-llama': { max: 1 },
+  'k3-garras': { max: 1 },
+  'k3-hub': {
+    max: 99, when: libre, cost: [{ t: 'add', key: 'momentos', by: 1 }],
+    hint: 'Cada acción libre gasta un momento, igual que las opciones. Una idea propia buena puede descubrir una de las pistas por otro camino.',
+    grants: s => PISTA_GRANTS.filter(g => (g.when ? g.when(s) : !on(s, g.key))).map(({ id, key, value, text }) => ({ id, key, value, text })),
+  },
+  'k3-deducir': { onlyChoices: true, hint: 'El jugador expone su propia deducción. Si dice en esencia una de las tres hipótesis, usa esa opción (familias, cristales o genzo). Si es vaga, mezcla varias o no concluye nada, usa "tirada".' },
+  'k3-prep': {
+    max: 99, when: s => num(s, 'prep') > 0, cost: [{ t: 'add', key: 'prep', by: -1 }],
+    hint: 'Cada acción libre gasta un preparativo. Un plan propio razonable puede conseguir UNO de los logros de la lista; si no encaja con ninguno, solo efectos pequeños.',
+    grants: s => PREP_GRANTS.filter(g => g.when(s) && !on(s, g.key)).map(({ id, key, text }) => ({ id, key, value: true, text })),
+  },
+  'k4-noche': { max: 1 },
+  'k4-voz': { onlyChoices: true },
+  'k5-decision': { onlyChoices: true, hint: 'Decisión irreversible. Atacar, golpear o aprovechar su duda → "atacar". Hablarle, llamarlo, bajar el arma → "nombre". Huir, proteger a Genzō, llevarse a la gente → "huir".' },
+  'k5-alba': { onlyChoices: true },
+};
+for (const n of N) if (LIBRE[n.id]) n.libre = LIBRE[n.id];
+
+const CONTEXT = `Orvane es un mundo de fantasía de inspiración japonesa y nórdica, en la Era del Anillo Roto: un anillo en el cielo se partió y sus fragmentos, la estelita, dan luz y poder. Las personas despiertan su Tono en el Rito de la Vela y usan el Aliento para técnicas. Los Huecos son criaturas de sombra con una grieta de luz en el pecho; temen la luz de estelita. La Orden de los Vigías los caza; para entrar hay que pasar el Examen de Vigía, del que muchos no vuelven.
+Tsuyuno es una aldea de té en la montaña de Kirasame, donde llueve casi siempre. Faroles de estelita protegen las casas. Gente:
+- Genzō: el abuelo del personaje, antiguo Vigía, manco, parco y duro; enseñó al personaje la forma «Lluvia quieta».
+- Sayo: la abuela, curandera, tierna y terca; no quiere dejar su casa.
+- Kenji: hermano mayor del personaje; fue al Examen hace tres años y no volvió. Su plato sigue en la mesa.
+- Mio: amiga del personaje, hija del alfarero Oda; su hermano Sota tampoco volvió del Examen.
+- Tobei: el vigilante gruñón que toca las campanas de noche. Ren: el monje del templo, que lleva el libro de la aldea.
+- También: el molinero Ishikawa, la viuda Haru y el viejo Daisuke.
+Verdad que el jugador aún no sabe (no la reveles): el Hueco grande es lo que queda de Kenji y busca las casas de las familias que perdieron a un hijo en el Examen; esta noche irá a la del personaje.`;
+
+export const KIRASAME: Story = { id: 'kirasame', title: 'El farol apagado', start: 'k1-lluvia', context: CONTEXT, nodes: Object.fromEntries(N.map(n => [n.id, n])) };
 /** Resumen del desenlace para la pantalla final y las pruebas. */
 export function desenlace(s: S): { sayo: boolean; oda: boolean; nivel: 'completo' | 'mitigado' | 'peor' } {
   const sayo = sayoSalva(s), oda = odaSalvos(s);

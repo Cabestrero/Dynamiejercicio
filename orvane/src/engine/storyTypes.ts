@@ -62,10 +62,32 @@ export interface StoryNode {
   choices?: Choice[];
   fight?: FightDef;
   onEnter?: Effect[] | ((s: S) => Effect[]);
+  /** Qué permite aquí una acción escrita por el jugador. Sin esto: solo efectos narrativos pequeños. */
+  libre?: FreeSpec;
   end?: boolean;
 }
 
-export interface Story { id: string; title: string; start: string; nodes: Record<string, StoryNode> }
+/** Algo que una acción libre puede conseguir en esta escena (una pista, un preparativo…). */
+export interface FreeGrant { id: string; key: string; value: Flag; text: string }
+export interface FreeSpec {
+  /** La acción solo puede reinterpretarse como una de las opciones (deducciones, decisiones irreversibles). */
+  onlyChoices?: boolean;
+  /** Si ahora mismo se puede hacer algo libre aquí. */
+  when?: (s: S) => boolean;
+  grants?: (s: S) => FreeGrant[];
+  /** Lo que cuesta cada acción libre (un momento, un preparativo…). */
+  cost?: Effect[] | ((s: S) => Effect[]);
+  /** Acciones libres por visita (por defecto 2). */
+  max?: number;
+  /** Lo que se le explica al jugador y al narrador sobre esta escena. */
+  hint?: string;
+}
+
+export interface Story {
+  id: string; title: string; start: string; nodes: Record<string, StoryNode>;
+  /** Resumen del mundo y la gente para el narrador de acciones libres. */
+  context?: string;
+}
 
 export interface StoryEvent {
   kind: 'roll' | 'unlock' | 'bond' | 'know' | 'item' | 'drop' | 'codex' | 'study' | 'hp' | 'lazo' | 'wound' | 'fallen';
@@ -87,4 +109,6 @@ export interface StoryState {
   fight?: FightState;
   /** Últimas tiradas, para la bandeja de dados y el diario. */
   rolls: RollRecord[];
+  /** Acciones escritas por el jugador, para que el narrador las recuerde. */
+  libres?: { node: string; text: string; summary: string }[];
 }

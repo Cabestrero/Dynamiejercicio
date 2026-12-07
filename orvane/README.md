@@ -14,6 +14,7 @@ Un RPG narrativo nuevo, con un mundo original. Es un proyecto separado de `aetho
    - ✅ Los seis orígenes jugables en la creación, cada uno con su paisaje animado, su gente, su Movimiento propio y su parte del mundo.
    - ✅ Rediseño visual: tinta y papel, paisajes de origen con clima, transiciones con dirección y entrada de portada.
    - ✅ Prólogo jugable de Kirasame: [«El farol apagado»](docs/PROLOGO_KIRASAME.md): cinco escenas, investigación con pistas y deducción, combate por rondas, bandeja de dados y desenlace por niveles.
+   - ✅ Acciones libres: escribes lo que haces, Claude lo interpreta y el motor valida, tira los dados y aplica solo lo permitido.
    - ⏭️ Prólogos de los otros cinco orígenes y el Acto I (el camino a Amagiri).
 
 ## Desarrollo

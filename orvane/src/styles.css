@@ -584,3 +584,23 @@ button,input,.attr,.weapon,.skill,.ideal,.creation-card,.rite-stage,.builder,.se
   .bar b{transition:none}
 }
 @keyframes fade-out{to{opacity:0}}
+
+/* Acción libre: escribir lo que haces, bajo las opciones, como una nota a mano en el margen */
+.free{margin-top:20px;padding-top:16px;border-top:1px dashed #b9ae96}
+.free-label{display:block;font-family:var(--display);font-weight:700;font-size:17px;color:var(--sumi)}
+.free-note{font-size:14px;color:var(--sumi2);margin:2px 0 8px;max-width:66ch}
+.free-row{display:flex;gap:8px;align-items:stretch}
+.free textarea{flex:1;resize:vertical;min-height:52px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.5;color:var(--sumi);
+  background:#fffaf0;border:1px solid #c9bea6;border-radius:var(--r);transition:border-color 160ms ease}
+.free textarea:focus{outline:none;border-color:var(--seal)}
+.free textarea:focus-visible{outline:2px solid var(--star-deep);outline-offset:2px}
+.free textarea::placeholder{color:#9a917f}
+.free.busy textarea{opacity:.7}
+.free .primary{align-self:flex-end;background:var(--sumi);border-color:var(--sumi);color:var(--paper)}
+.free .primary:disabled{opacity:.45;cursor:not-allowed}
+.free-status{font-size:13px;color:#2c6b61;margin:6px 0 0;min-height:1.4em}
+.free.busy .free-status{animation:pulse-text 1.4s ease-in-out infinite}
+@keyframes pulse-text{50%{opacity:.45}}
+@media (hover:hover) and (pointer:fine){.free .primary:hover:not(:disabled){background:#33313a}}
+@media (max-width:560px){.free-row{flex-direction:column}.free .primary{align-self:stretch}}
+@media (prefers-reduced-motion:reduce){.free.busy .free-status{animation:none}}

@@ -6,6 +6,8 @@ import { newSeed } from '../engine/rng';
 import { START_BESTIARY, START_CODEX, START_REGION } from '../data/world';
 import { has } from '../engine/progress';
 import { beginStory, choose, fightAct } from '../engine/story';
+import { applyFree } from '../engine/free';
+import { interpret } from '../narrative/director';
 import { SAVE_VERSION, type CampaignState } from './types';
 import { AUTOSAVE_SLOT, detectStore, exportCampaign, importCampaign, type SaveStore, type SlotInfo } from './persistence';
 
@@ -116,4 +118,19 @@ export async function storyFight(actionId: string) {
   const g = app.game; if (!g) return;
   setApp({ game: fightAct(g, actionId) });
   await saveGame(AUTOSAVE_SLOT);
+}
+
+/** Acción escrita por el jugador: el narrador la interpreta, el motor la valida y la resuelve. */
+export async function storyFree(text: string, signal?: AbortSignal): Promise<{ ok: boolean; message?: string; source?: 'claude' | 'local' }> {
+  const g = app.game; if (!g || !text.trim()) return { ok: false };
+  try {
+    const r = await interpret(g, text.trim(), signal);
+    if (app.game !== g) return { ok: false, message: 'La partida cambió mientras se pensaba la acción. Vuelve a escribirla.' };
+    setApp({ game: applyFree(g, r.it, text.trim()) });
+    await saveGame(AUTOSAVE_SLOT);
+    return { ok: r.it.tipo !== 'imposible', message: r.warning, source: r.source };
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') return { ok: false };
+    return { ok: false, message: `No se pudo resolver la acción: ${(e as Error).message}` };
+  }
 }

@@ -4,7 +4,7 @@ import { creatureById } from '../data/world';
 import { unlockById } from '../data/unlocks';
 import { storyFor } from '../story';
 import type { CampaignState } from '../state/types';
-import { rollAmount, rollCheck, rollD20 } from './dice';
+import { rollAmount, rollCheck, rollD20, type CheckSpec } from './dice';
 import { canUnlock, discover, study, unlock, visitRegion } from './progress';
 import { Rng, type RollRecord } from './rng';
 import type { Choice, Effect, FightState, LogEntry, StoryEvent, StoryNode } from './storyTypes';
@@ -180,9 +180,16 @@ export function fightActions(s: S): FightAction[] {
   return acts;
 }
 
-export function fightAct(s: S, actionId: string): S {
+export interface FightExtra {
+  /** Lo que escribió el jugador y cómo lo cuenta el narrador; va al principio de la ronda. */
+  intro?: string[];
+  /** Maniobra libre ya validada (engine/free.ts). */
+  maneuver?: { resumen: string; prueba: CheckSpec; efecto: 'ventaja' | 'aturdir' | 'dano' | 'defensa'; exito: string; fallo: string };
+}
+
+export function fightAct(s: S, actionId: string, extra: FightExtra = {}): S {
   const node = currentNode(s);
-  const a = fightActions(s).find(x => x.id === actionId);
+  const a = actionId === 'maniobra' && extra.maneuver ? { disabled: undefined } : fightActions(s).find(x => x.id === actionId);
   if (!node?.fight || !s.story?.fight || !a || a.disabled) throw new Error('Esa acción no está disponible.');
   const n: S = structuredClone(s);
   const f = n.story!.fight!; const c = n.character;
@@ -215,7 +222,19 @@ export function fightAct(s: S, actionId: string): S {
     return hitAny;
   };
 
-  if (actionId === 'atacar') attack({ label: 'Atacas' });
+  if (extra.intro?.length) lines.push(...extra.intro);
+  if (actionId === 'maniobra' && extra.maneuver) {
+    const m = extra.maneuver;
+    const r = rollCheck(rng, c, m.prueba); pushRoll(n, r);
+    lines.push(`${m.resumen}: ${r.kept}${r.modifier >= 0 ? '+' : ''}${r.modifier} = ${r.total} contra ${m.prueba.dc}. ${r.success ? m.exito : m.fallo}`);
+    if (r.success) {
+      const t = living()[0];
+      if (m.efecto === 'ventaja') attack({ label: 'Atacas', advantage: true });
+      else if (m.efecto === 'aturdir' && t) f.used.push(`aturdido:${f.round}:${t.id}`);
+      else if (m.efecto === 'dano' && t) { const d = rollAmount(rng, '1d6', 'Daño de la maniobra').total; t.hp = Math.max(0, t.hp - d); lines.push(`${t.name} recibe ${d} de daño${t.hp === 0 ? ' y se deshace en humo.' : '.'}`); }
+      else if (m.efecto === 'defensa') defBonus += 4;
+    }
+  } else if (actionId === 'atacar') attack({ label: 'Atacas' });
   else if (actionId.startsWith('mov:')) {
     const id = actionId.slice(4); c.breath -= 1;
     const name = MOVE_FX[id].label;

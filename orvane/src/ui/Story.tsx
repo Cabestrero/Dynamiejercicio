@@ -10,7 +10,9 @@ import type { Choice, LogEntry, Story as StoryDef, StoryEvent, StoryNode } from 
 import { desenlace } from '../story/kirasame';
 import { storyFor } from '../story';
 import type { CampaignState } from '../state/types';
-import { setApp, storyChoose, storyFight, useApp } from '../state/store';
+import { setApp, storyChoose, storyFight, storyFree, useApp } from '../state/store';
+import { freeContext } from '../engine/free';
+import { getSample } from '../narrative/director';
 import { Candle } from './Candle';
 import { DiceTray } from './DiceTray';
 import { OriginScene, SealMark } from './OriginScene';
@@ -95,7 +97,52 @@ function Fight({ s }: { s: CampaignState }) {
         <button key={a.id} className="choice" disabled={!!a.disabled} onClick={() => storyFight(a.id)}>
           <span className="choice-text">{a.label}</span><span className="choice-detail">{a.disabled ?? a.detail}</span>
         </button>))}</div>
+      <FreeAction s={s} />
     </div>
+  );
+}
+
+let draft = '';
+let aiAvailable: boolean | null = null;
+
+/** Escribir lo que haces. Claude lo interpreta; el motor decide qué se puede y tira los dados. */
+function FreeAction({ s }: { s: CampaignState }) {
+  const ctx = freeContext(s);
+  const [text, setText] = useState(draft);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [ai, setAi] = useState(aiAvailable);
+  const abort = useRef<AbortController | null>(null);
+  useEffect(() => { if (ai === null) getSample().then(f => { aiAvailable = !!f; setAi(aiAvailable); }); }, [ai]);
+  useEffect(() => () => abort.current?.abort(), []);
+  if (!ctx.mode) return null;
+  const submit = async () => {
+    const t = text.trim(); if (!t || busy) return;
+    setBusy(true); setMsg(null); draft = t;
+    abort.current = new AbortController();
+    const r = await storyFree(t, abort.current.signal);
+    if (r.ok) { draft = ''; setText(''); }
+    setBusy(false); if (r.message) setMsg(r.message);
+  };
+  const note = ctx.mode === 'combate' ? 'Describe una maniobra (usar el barro, el farol, el terreno…) o di cómo atacas. Ocupa tu turno.'
+    : ctx.onlyChoices ? (ctx.reason ?? 'Lo que escribas se interpretará como una de las opciones.')
+    : ctx.hint ?? 'Puedes hacer otra cosa que no esté en la lista.';
+  return (
+    <form className={`free ${busy ? 'busy' : ''}`} onSubmit={e => { e.preventDefault(); submit(); }}>
+      <label htmlFor="free-text" className="free-label">O escribe lo que haces</label>
+      <p className="free-note">{note}{ctx.mode === 'historia' && !ctx.onlyChoices && ctx.left < 50 ? ` Te quedan ${ctx.left} aquí.` : ''}</p>
+      <div className="free-row">
+        <textarea id="free-text" rows={2} maxLength={280} value={text} readOnly={busy}
+          placeholder={ctx.mode === 'combate' ? 'Le tiro barro a los ojos al más cercano' : 'Voy a casa de Tobei con una jarra de sake…'}
+          onChange={e => { setText(e.target.value); draft = e.target.value; }}
+          onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} />
+        <button type="submit" className="primary" disabled={busy || !text.trim()}>{busy ? 'Pensando…' : 'Hacerlo'}</button>
+      </div>
+      <p className="free-status" aria-live="polite">
+        {busy ? (ai ? 'Claude está decidiendo cómo se resuelve. Los dados los tira el juego.' : 'Buscando la opción que más se parece…')
+          : msg ?? (ai === false ? 'Sin conexión con Claude: solo se reconocen acciones parecidas a las opciones.' : ai ? 'Claude interpreta lo que escribas; el juego decide qué es posible y tira los dados.' : '')}
+      </p>
+    </form>
   );
 }
 
@@ -191,6 +238,7 @@ function StoryBody({ s, node, story, last, showLast, text, aside, choices, t }: 
                     {spec && <CheckHint s={s} spec={spec} />}
                   </button>);
               })}</div>}
+            {!node.fight && !node.end && <FreeAction s={s} />}
             {node.end && s.character.origin === 'kirasame' && <Ending s={s} />}
           </article>
         </main>
