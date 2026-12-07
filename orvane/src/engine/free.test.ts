@@ -20,7 +20,8 @@ describe('Acciones libres', () => {
   it('en la investigación una idea propia gasta un momento y puede dar una pista', () => {
     const s = toHub();
     const ctx = freeContext(s);
-    expect(ctx.onlyChoices).toBe(false);
+    expect(ctx.canStay).toBe(true);
+    expect(ctx.exits.map(e => e.id)).toContain('pensar');
     expect(ctx.grants.map(g => g.id)).toContain('vigias');
     const it = sanitize(s, {
       tipo: 'accion', resumen: 'Preguntar a la viuda Haru por su hijo',
@@ -59,17 +60,50 @@ describe('Acciones libres', () => {
     expect(() => sanitize(s, { foo: 1 })).toThrow();
   });
 
-  it('en una decisión irreversible solo vale reinterpretarla como una opción', () => {
+  it('donde hay que decidir, una acción libre avanza por la salida que encaja, con el texto del jugador', () => {
     const s = go(toHub(), 'pensar');
     expect(s.story!.node).toBe('k3-deducir');
-    expect(freeContext(s).onlyChoices).toBe(true);
-    expect(() => sanitize(s, { tipo: 'accion', exito: { texto: ['x'] } })).toThrow();
-    const it = sanitize(s, { tipo: 'opcion', id: 'familias', texto: ['Lo dices despacio, contando las casas con los dedos.'] });
-    const n = applyFree(s, it, 'Creo que va a por las familias de los que no volvieron, y nos toca a nosotros');
+    expect(freeContext(s).mustAdvance).toBe(true);
+    expect(() => sanitize(s, { tipo: 'accion', exito: { texto: ['x'] } })).toThrow(/salidas/);
+    expect(() => sanitize(s, { tipo: 'accion', exito: { texto: ['x'], sigue: { opcion: 'k5-alba' } } })).toThrow(/Salida desconocida/);
+    const it = sanitize(s, { tipo: 'accion', resumen: 'Dibujar el mapa de las casas marcadas',
+      exito: { texto: ['Dibujas la aldea en el barro con un palo. Tres casas marcadas, tres hijos perdidos. Falta una.'], efectos: [{ t: 'vinculo', npc: 'Sayo', delta: 3 }], sigue: { opcion: 'familias' } } });
+    const n = applyFree(s, it, 'Dibujo en el barro un mapa con las casas marcadas y busco qué tienen en común');
     expect(n.story!.node).toBe('k3-prep');
+    expect(n.story!.flags.deduccion).toBe('completa');
+    expect(num(n, 'prep')).toBeGreaterThan(0);
     const e = n.story!.log[n.story!.log.length - 1];
-    expect(e.choice).toMatch(/^«Creo que va/);
-    expect(e.result[0]).toBe('Lo dices despacio, contando las casas con los dedos.');
+    expect(e.choice).toMatch(/^«Dibujo en el barro/);
+    expect(e.result[0]).toMatch(/Dibujas la aldea/);
+    expect(n.story!.libres![0].summary).toMatch(/→/);
+  });
+
+  it('en la decisión final, la prueba propia decide qué consecuencia se aplica', () => {
+    let s = go(toHub(), 'faroles', 'registro', 'tobei', 'genzo', 'pensar', 'familias');
+    while (num(s, 'prep') > 0) s = choose(s, choicesFor(s).find(c => c.id !== 'noche')!.id);
+    s = go(s, 'noche', 'luchar');
+    let guard = 0;
+    while (s.story!.fight && guard++ < 40) s = applyFree(s, sanitize(s, { tipo: 'opcion', id: 'atacar' }), 'Disparo');
+    s = go(s, 'mirar');
+    expect(s.story!.node).toBe('k5-decision');
+    const raw = { tipo: 'accion', resumen: 'Abrazarlo', prueba: { attr: 'temple', dc: 12 },
+      exito: { texto: ['Lo abrazas. Por un instante, es Kenji.'], efectos: [], sigue: { opcion: 'nombre', resultado: true } },
+      fallo: { texto: ['Te atraviesa como humo frío y se va.'], efectos: [], sigue: { opcion: 'nombre', resultado: false } } };
+    const n = applyFree(s, sanitize(s, raw), 'Suelto el arco y lo abrazo');
+    expect(n.story!.node).toBe('k5-alba');
+    expect(['recuerda', 'duda']).toContain(n.story!.flags.kenji);
+    const ok = n.story!.log.find(e => e.choice === '«Suelto el arco y lo abrazo»')!.events[0].good;
+    expect(n.story!.flags.kenji).toBe(ok ? 'recuerda' : 'duda');
+  });
+
+  it('en la investigación, una acción puede quedarse o avanzar', () => {
+    const s = toHub();
+    const it = sanitize(s, { tipo: 'accion', resumen: 'Revisar los faroles con Mio', prueba: { attr: 'sentidos', dc: 10 },
+      exito: { texto: ['Los recorres con una lámpara.'], efectos: [], sigue: { opcion: 'faroles', resultado: true } },
+      fallo: { texto: ['Llueve demasiado para ver nada.'], efectos: [] } });
+    const n = applyFree(s, it, 'Reviso los faroles con una lámpara');
+    expect(num(n, 'momentos')).toBe(1); // se gasta un momento por una vía o por la otra
+    expect(n.story!.node).toBe('k3-hub');
   });
 
   it('el intérprete local reconoce acciones parecidas a las opciones', () => {

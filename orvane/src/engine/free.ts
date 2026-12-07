@@ -5,7 +5,7 @@ import { ATTRIBUTES, SKILLS, type AttrId, type SkillId } from '../data/creation'
 import type { CampaignState } from '../state/types';
 import { rollCheck } from './dice';
 import { Rng } from './rng';
-import { applyEffects, choicesFor, choose, currentNode, fightAct, fightActions } from './story';
+import { applyChoice, applyEffects, choicesFor, choose, currentNode, fightAct, fightActions } from './story';
 import type { Effect, FreeGrant, FreeSpec, StoryEvent, StoryNode } from './storyTypes';
 
 type S = CampaignState;
@@ -20,9 +20,12 @@ export type FreeEffect =
 export interface FreeCheck { attr: AttrId; skill?: SkillId; dc: number }
 export type Maneuver = 'ventaja' | 'aturdir' | 'dano' | 'defensa';
 
+/** Hacia dónde lleva la acción: una salida de la escena (sus consecuencias reales) con el resultado que corresponda. */
+export interface FreeNext { opcion: string; resultado?: boolean }
+export interface FreeBranch { texto: string[]; efectos: FreeEffect[]; sigue?: FreeNext }
 export type Interpretation =
   | { tipo: 'opcion'; id: string; texto: string[] }
-  | { tipo: 'accion'; resumen: string; prueba?: FreeCheck; exito: { texto: string[]; efectos: FreeEffect[] }; fallo: { texto: string[]; efectos: FreeEffect[] } }
+  | { tipo: 'accion'; resumen: string; prueba?: FreeCheck; exito: FreeBranch; fallo: FreeBranch }
   | { tipo: 'maniobra'; resumen: string; prueba: FreeCheck; efecto: Maneuver; exito: string; fallo: string }
   | { tipo: 'imposible'; texto: string[] };
 
@@ -40,11 +43,16 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, M
 export interface FreeContext {
   /** 'historia', 'combate' o null si aquí no se puede escribir nada. */
   mode: 'historia' | 'combate' | null;
-  onlyChoices: boolean;
+  /** Si se puede actuar sin avanzar (quedándose en la escena). */
+  canStay: boolean;
+  /** Toda acción debe acabar en una salida de la escena. */
+  mustAdvance: boolean;
+  /** Salidas disponibles (las opciones de la escena): por ahí avanza la historia. */
+  exits: { id: string; text: string }[];
   grants: FreeGrant[];
+  /** Acciones sin avanzar que quedan aquí. */
   left: number;
   hint?: string;
-  reason?: string;
 }
 
 const specOf = (node: StoryNode): FreeSpec => node.libre ?? {};
@@ -53,18 +61,15 @@ const usedHere = (s: S, node: StoryNode) => Number(s.story?.flags[`libre:${node.
 /** Qué admite la escena actual. La interfaz y el narrador lo leen; el motor lo vuelve a comprobar al aplicar. */
 export function freeContext(s: S): FreeContext {
   const node = currentNode(s);
-  if (!node || node.end) return { mode: null, onlyChoices: true, grants: [], left: 0, reason: 'Aquí ya no hay nada que hacer.' };
-  if (node.fight && s.story?.fight) return { mode: 'combate', onlyChoices: false, grants: [], left: Infinity, hint: 'En combate, una acción libre ocupa tu turno.' };
+  const none: FreeContext = { mode: null, canStay: false, mustAdvance: true, exits: [], grants: [], left: 0 };
+  if (!node || node.end) return none;
+  if (node.fight && s.story?.fight) return { ...none, mode: 'combate', canStay: true, mustAdvance: false, left: Infinity, hint: 'En combate, una acción libre ocupa tu turno.' };
   const sp = specOf(node);
   const max = sp.max ?? DEFAULT_MAX;
   const left = Math.max(0, max - usedHere(s, node));
-  const allowed = !sp.onlyChoices && left > 0 && (!sp.when || sp.when(s));
-  return {
-    mode: 'historia', onlyChoices: !allowed, left: allowed ? left : 0, hint: sp.hint,
-    grants: allowed ? (sp.grants?.(s) ?? []) : [],
-    reason: sp.onlyChoices ? 'Este momento se decide entre las opciones: lo que escribas se interpretará como una de ellas.'
-      : left === 0 || (sp.when && !sp.when(s)) ? 'Aquí ya no puedes hacer nada más por tu cuenta: lo que escribas se interpretará como una de las opciones.' : undefined,
-  };
+  const canStay = !sp.mustAdvance && left > 0 && (!sp.when || sp.when(s));
+  const exits = choicesFor(s).map(c => ({ id: c.id, text: c.text }));
+  return { mode: 'historia', canStay, mustAdvance: !canStay, exits, left: canStay ? left : 0, hint: sp.hint, grants: sp.grants?.(s) ?? [] };
 }
 
 /** Convierte lo que propone el narrador en algo que el motor acepta, o lanza un error explicando qué no vale. */
@@ -101,8 +106,9 @@ export function sanitize(s: S, raw: unknown): Interpretation {
   }
 
   if (tipo === 'accion') {
-    if (ctx.mode !== 'historia' || ctx.onlyChoices) throw new Error(ctx.reason ?? 'Aquí no se puede hacer una acción libre.');
+    if (ctx.mode !== 'historia') throw new Error('Aquí no se puede hacer una acción libre.');
     const grantIds = new Set(ctx.grants.map(g => g.id));
+    const exitIds = new Set(ctx.exits.map(e => e.id));
     const effects = (x: unknown): FreeEffect[] => {
       const out: FreeEffect[] = []; let pistas = 0, saber = 0, objeto = 0;
       for (const e of Array.isArray(x) ? x : []) {
@@ -115,11 +121,22 @@ export function sanitize(s: S, raw: unknown): Interpretation {
       }
       return out;
     };
+    const next = (x: unknown, ok: boolean): FreeNext | undefined => {
+      if (!x) return undefined;
+      const o = (typeof x === 'string' ? { opcion: x } : x) as Record<string, unknown>;
+      const id = String(o.opcion ?? o.id ?? '');
+      if (!exitIds.has(id)) throw new Error(`Salida desconocida: ${id}. Las salidas son: ${[...exitIds].join(', ')}`);
+      return { opcion: id, resultado: typeof o.resultado === 'boolean' ? o.resultado : ok };
+    };
     const ex = (r.exito ?? {}) as Record<string, unknown>, fa = (r.fallo ?? {}) as Record<string, unknown>;
     const prueba = check(r.prueba, false);
-    const exito = { texto: texts(ex.texto), efectos: effects(ex.efectos) };
+    const exito: FreeBranch = { texto: texts(ex.texto), efectos: effects(ex.efectos), sigue: next(ex.sigue, true) };
     if (!exito.texto.length) throw new Error('El narrador no escribió qué pasa.');
-    const fallo = prueba ? { texto: texts(fa.texto).length ? texts(fa.texto) : ['No sale como esperabas.'], efectos: effects(fa.efectos).filter(e => e.t !== 'pista') } : { texto: [], efectos: [] };
+    const fallo: FreeBranch = prueba
+      ? { texto: texts(fa.texto).length ? texts(fa.texto) : ['No sale como esperabas.'], efectos: effects(fa.efectos).filter(e => e.t !== 'pista'), sigue: next(fa.sigue, false) }
+      : { texto: [], efectos: [] };
+    const branches = prueba ? [exito, fallo] : [exito];
+    if (!ctx.canStay && branches.some(b => !b.sigue)) throw new Error('Aquí la acción tiene que llevar a una de las salidas de la escena ("sigue"), salga bien o mal.');
     return { tipo, resumen: texts(r.resumen, 1)[0] ?? 'Acción libre', prueba, exito, fallo };
   }
   throw new Error('El narrador devolvió una respuesta sin tipo válido.');
@@ -163,7 +180,7 @@ export function applyFree(s: S, it: Interpretation, playerText: string): S {
 
   // Acción libre en la historia
   const ctx = freeContext(s);
-  if (ctx.mode !== 'historia' || ctx.onlyChoices) throw new Error(ctx.reason ?? 'Aquí no se puede hacer una acción libre.');
+  if (ctx.mode !== 'historia') throw new Error('Aquí no se puede hacer una acción libre.');
   let n: S = structuredClone(s);
   const events: StoryEvent[] = [];
   let ok = true;
@@ -175,11 +192,18 @@ export function applyFree(s: S, it: Interpretation, playerText: string): S {
     events.push({ kind: 'roll', text: rec.purpose, roll: rec, good: ok });
   }
   const branch = ok ? it.exito : it.fallo;
-  // Las pistas se resuelven contra la escena ANTES de pagar el coste (el coste puede cerrar la escena).
+  const summary = it.resumen + (it.prueba ? (ok ? ' (salió bien)' : ' (salió mal)') : '');
+  // Las pistas se resuelven contra la escena antes de moverse.
   const fx = toEffects(n, branch.efectos);
+  if (branch.sigue) {
+    // Avanza: las consecuencias reales de esa salida, con la narración y la tirada de la acción libre.
+    const to = applyChoice(n, branch.sigue.opcion, { ok: branch.sigue.resultado ?? ok, label: said, result: branch.texto, extra: fx, events });
+    return remember(to, node.id, playerText, `${summary} → ${ctx.exits.find(e => e.id === branch.sigue!.opcion)?.text ?? branch.sigue.opcion}`);
+  }
+  if (!ctx.canStay) throw new Error('Aquí la acción tiene que llevar a una de las salidas de la escena.');
   n = applyEffects(n, [...(val(specOf(node).cost, n) ?? []), { t: 'add', key: `libre:${node.id}`, by: 1 }, ...fx], events);
   n.story!.log.push({ node: node.id, choice: said, result: branch.texto, events });
-  return remember(n, node.id, playerText, it.resumen + (it.prueba ? (ok ? ' (salió bien)' : ' (salió mal)') : ''));
+  return remember(n, node.id, playerText, summary);
 }
 
 function remember(s: S, node: string, text: string, summary: string): S {

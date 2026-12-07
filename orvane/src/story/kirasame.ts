@@ -489,24 +489,24 @@ const PREP_GRANTS: { id: string; key: string; text: string; when: (s: S) => bool
 const LIBRE: Record<string, StoryNode['libre']> = {
   'k1-lluvia': { max: 2, hint: 'Una tarde tranquila antes de todo. Acciones pequeñas: hablar, ayudar, mirar.' },
   'k1-cena': { max: 2, hint: 'La cena familiar. Lo que digas puede acercarte o alejarte de Genzō y de Sayo.' },
-  'k2-rito': { onlyChoices: true },
+  'k2-rito': { mustAdvance: true },
   'k2-llama': { max: 1 },
   'k3-garras': { max: 1 },
   'k3-hub': {
     max: 99, when: libre, cost: [{ t: 'add', key: 'momentos', by: 1 }],
-    hint: 'Cada acción libre gasta un momento, igual que las opciones. Una idea propia buena puede descubrir una de las pistas por otro camino.',
+    hint: 'Cada acción libre que se queda en la investigación gasta un momento, igual que las opciones. Una idea propia buena puede descubrir una de las pistas por otro camino. Si el jugador se pone a razonar o da la investigación por terminada, sigue por "pensar".',
     grants: s => PISTA_GRANTS.filter(g => (g.when ? g.when(s) : !on(s, g.key))).map(({ id, key, value, text }) => ({ id, key, value, text })),
   },
-  'k3-deducir': { onlyChoices: true, hint: 'El jugador expone su propia deducción. Si dice en esencia una de las tres hipótesis, usa esa opción (familias, cristales o genzo). Si es vaga, mezcla varias o no concluye nada, usa "tirada".' },
+  'k3-deducir': { mustAdvance: true, hint: 'El jugador expone su propia deducción o hace algo para averiguarlo. Avanza por la salida cuya conclusión coincide con lo que concluye: "familias", "cristales" o "genzo" (sin prueba: acertar razonando es lo que se premia). Si es vaga o no concluye nada, pon una prueba de Ingenio y sigue por "tirada" con resultado igual al de la prueba.' },
   'k3-prep': {
     max: 99, when: s => num(s, 'prep') > 0, cost: [{ t: 'add', key: 'prep', by: -1 }],
-    hint: 'Cada acción libre gasta un preparativo. Un plan propio razonable puede conseguir UNO de los logros de la lista; si no encaja con ninguno, solo efectos pequeños.',
+    hint: 'Cada acción libre que se queda aquí gasta un preparativo. Un plan propio razonable puede conseguir UNO de los logros de la lista; si no encaja con ninguno, solo efectos pequeños. Si el jugador sale a esperar o enfrentar la noche, sigue por "noche".',
     grants: s => PREP_GRANTS.filter(g => g.when(s) && !on(s, g.key)).map(({ id, key, text }) => ({ id, key, value: true, text })),
   },
   'k4-noche': { max: 1 },
-  'k4-voz': { onlyChoices: true },
-  'k5-decision': { onlyChoices: true, hint: 'Decisión irreversible. Atacar, golpear o aprovechar su duda → "atacar". Hablarle, llamarlo, bajar el arma → "nombre". Huir, proteger a Genzō, llevarse a la gente → "huir".' },
-  'k5-alba': { onlyChoices: true },
+  'k4-voz': { mustAdvance: true },
+  'k5-decision': { mustAdvance: true, hint: 'Decisión irreversible: el jugador puede hacer lo que quiera, pero sus consecuencias son las de una salida. Si lo hiere o lo hace huir herido → "atacar" (resultado true); si su golpe falla o la cosa escapa ilesa → "atacar" (false); si logra que recuerde quién era → "nombre" (true); si le habla y no logra nada → "nombre" (false); si se marcha con Genzō y la gente → "huir".' },
+  'k5-alba': { mustAdvance: true },
 };
 for (const n of N) if (LIBRE[n.id]) n.libre = LIBRE[n.id];
 

@@ -4,7 +4,7 @@
 //  - Local: sin IA, reconoce acciones parecidas a las opciones de la escena.
 import { ATTRIBUTES, SKILLS, tonoById } from '../data/creation';
 import { freeContext, MANEUVERS, sanitize, type Interpretation } from '../engine/free';
-import { choicesFor, currentNode, fightActions } from '../engine/story';
+import { choiceOutcomes, choicesFor, currentNode, fightActions } from '../engine/story';
 import { storyFor } from '../story';
 import type { CampaignState } from '../state/types';
 
@@ -86,9 +86,11 @@ export function buildPrompt(s: S, text: string): string {
   const aside = node.aside?.(s);
   const recent = s.story!.log.slice(-4).map(e => `- ${e.choice ?? ''} ${e.result.join(' ')}`.trim()).join('\n');
   const libres = (s.story!.libres ?? []).slice(-8).map(l => `- «${l.text}» → ${l.summary}`).join('\n');
+  const outcome = (o: ReturnType<typeof choiceOutcomes>) =>
+    o.plain ? `\n    Lo que pasa: ${o.plain.join(' ')}` : o.ok ? `\n    Si sale bien: ${o.ok.join(' ')}\n    Si sale mal: ${o.ko?.join(' ')}` : '';
   const options = ctx.mode === 'combate'
     ? fightActions(s).filter(a => !a.disabled).map(a => `- id "${a.id}": ${a.label}. ${a.detail}`).join('\n')
-    : choicesFor(s).map(c => `- id "${c.id}": ${c.text}${c.detail ? `. ${typeof c.detail === 'function' ? c.detail(s) : c.detail}` : ''}`).join('\n');
+    : choicesFor(s).map(c => `- id "${c.id}": ${c.text}${c.detail ? `. ${typeof c.detail === 'function' ? c.detail(s) : c.detail}` : ''}${outcome(choiceOutcomes(s, c))}`).join('\n');
   const f = s.story!.fight;
   const fight = f ? `Combate, ronda ${f.round}. Enemigos: ${f.enemies.map(e => `${e.name} (${e.hp}/${e.max} de vida${e.hp === 0 ? ', caído' : ''})`).join(', ')}.` : '';
 
@@ -96,10 +98,11 @@ export function buildPrompt(s: S, text: string): string {
     ? `Tipos permitidos: "opcion", "maniobra", "imposible".
 Maniobra: algo ingenioso con el entorno o el cuerpo que no es un ataque normal (lanzar barro a los ojos, derribar un farol, usar la trampa…). Ocupa el turno. Elige UN efecto si sale bien:
 ${Object.entries(MANEUVERS).map(([k, v]) => `  "${k}": ${v}`).join('\n')}`
-    : ctx.onlyChoices
-      ? `Tipos permitidos: "opcion" o "imposible". ${ctx.reason ?? ''} Elige la opción que mejor encaje con lo que escribió el jugador; si no encaja ninguna, "imposible" explicando qué puede hacer.`
-      : `Tipos permitidos: "opcion", "accion", "imposible". Quedan ${ctx.left === Infinity ? 'varias' : ctx.left} acciones libres en esta escena.${node.libre?.hint ? ` ${node.libre.hint}` : ''}
-Pistas o logros que una acción libre puede conseguir aquí (como mucho UNO, y solo si la acción lo justifica de verdad):
+    : `Tipos permitidos: "opcion", "accion", "imposible".${node.libre?.hint ? ` ${node.libre.hint}` : ''}
+${ctx.canStay
+    ? `Una "accion" puede quedarse en esta escena (quedan ${ctx.left > 50 ? 'varias' : ctx.left} acciones así) o AVANZAR por una de las salidas con "sigue".`
+    : 'Aquí toda "accion" tiene que AVANZAR: pon "sigue" en éxito y en fallo.'}
+Pistas o logros que una acción puede conseguir aquí (como mucho UNO, y solo si la acción lo justifica de verdad):
 ${ctx.grants.length ? ctx.grants.map(g => `  "${g.id}": ${g.text}`).join('\n') : '  (ninguno: solo efectos pequeños)'}`;
 
   return `Eres el narrador de Orvane, un RPG narrativo en español con tono serio y humano (como Vinland Saga) y donde pensar bien se premia (como Dr. Stone). El jugador ha escrito lo que hace su personaje. Tú NO decides si sale bien: propones una prueba y escribes el texto de éxito y el de fallo; el juego tira los dados.
@@ -119,7 +122,7 @@ ${fight}
 ${recent || '(nada aún)'}
 ${libres ? `\n## Acciones libres anteriores del jugador\n${libres}` : ''}
 
-## Opciones de la escena
+## ${ctx.mode === 'combate' ? 'Acciones de combate' : 'Salidas de la escena (opciones y sus consecuencias)'}
 ${options || '(ninguna)'}
 
 ## Lo que escribe el jugador
@@ -129,16 +132,18 @@ ${options || '(ninguna)'}
 ${allowed}
 
 Reglas:
-1. Si lo escrito equivale a una opción (aunque lo diga con otras palabras o añada detalles), usa "opcion" con su id. En "texto" pon como mucho UNA frase que recoja el matiz del jugador; el juego añade después el texto de la opción.
-2. "accion": algo distinto de las opciones pero posible en este momento y lugar. Si hay riesgo o duda, pon una prueba: atributo (${ATTRIBUTES.map(a => a.id).join(', ')}), habilidad opcional (${SKILLS.map(k => k.id).join(', ')}) y dificultad: 9 fácil, 12 moderada, 15 difícil, 18 muy difícil. Sin prueba solo para lo trivial.
-3. Efectos de "accion" (en "efectos" de exito o fallo): {"t":"pista","id":...} (solo de la lista y solo en éxito), {"t":"vinculo","npc":nombre exacto,"delta":-8..8}, {"t":"saber","text":...}, {"t":"objeto","text":...} (algo corriente), {"t":"vida","delta":-4..2}. Nada más: no hay desbloqueos, ni poderes, ni muertes, ni saltos de escena.
-4. "imposible": si rompe el mundo, está fuera de lugar o de tiempo, o el personaje no podría hacerlo. Explica por qué en una o dos frases, sin sermonear, y sugiere algo que sí podría hacer.
-5. Escribe en segunda persona, presente, 2–4 frases por texto, concreto y sobrio. No decidas lo que siente el jugador ni hables por él más allá de lo que escribió. Los demás personajes actúan según su carácter. No reveles verdades que el personaje no puede saber.
-6. No avances la trama más allá de esta escena ni contradigas lo que ya pasó.
+1. El jugador manda en lo que hace su personaje. Respeta su idea aunque no sea ninguna opción: cuéntala tal como la hace y resuélvela con justicia.
+2. "opcion": solo si lo escrito es en esencia una opción tal cual. En "texto" pon como mucho UNA frase con el matiz del jugador; el juego añade el texto de la opción.
+3. "accion": todo lo demás que sea posible en este momento y lugar. Si hay riesgo o duda, pon una prueba: atributo (${ATTRIBUTES.map(a => a.id).join(', ')}), habilidad opcional (${SKILLS.map(k => k.id).join(', ')}) y dificultad: 9 fácil, 12 moderada, 15 difícil, 18 muy difícil. Sin prueba solo para lo trivial.
+4. Avanzar: si la acción del jugador cierra la escena o lleva la historia hacia delante, pon en la rama "sigue": {"opcion": id de la salida cuyas CONSECUENCIAS encajan, "resultado": true o false}. El juego aplicará los efectos reales de esa salida (y su rama de éxito o fallo según "resultado") y pasará a la escena siguiente, pero con TU texto. Por eso tu texto debe contar la acción del jugador y llegar a los mismos hechos que esa salida (lo que se descubre, quién está a salvo, qué ocurre). Cada rama puede ir a una salida distinta (por ejemplo, si sale mal, la salida con peor consecuencia).
+5. Efectos extra en "efectos": {"t":"pista","id":...} (solo de la lista y solo en éxito), {"t":"vinculo","npc":nombre exacto,"delta":-8..8}, {"t":"saber","text":...}, {"t":"objeto","text":...} (algo corriente), {"t":"vida","delta":-4..2}. Nada más: los desbloqueos, las muertes y los saltos de escena solo llegan a través de "sigue".
+6. "imposible": solo si rompe el mundo, está fuera de lugar o de tiempo, o el personaje no podría hacerlo de ninguna manera. Explica por qué en una o dos frases, sin sermonear, y sugiere algo que sí podría hacer.
+7. Escribe en segunda persona, presente, 2–4 frases por texto, concreto y sobrio. No decidas lo que siente el jugador ni hables por él más allá de lo que escribió. Los demás personajes actúan según su carácter. No reveles verdades que el personaje no puede saber ni contradigas lo que ya pasó.
 
 Responde SOLO con un objeto JSON, sin nada más:
 {"tipo":"opcion","id":"...","texto":["..."]}
-{"tipo":"accion","resumen":"...","prueba":{"attr":"...","skill":"...","dc":12},"exito":{"texto":["..."],"efectos":[...]},"fallo":{"texto":["..."],"efectos":[...]}}
+{"tipo":"accion","resumen":"...","prueba":{"attr":"...","skill":"...","dc":12},"exito":{"texto":["..."],"efectos":[...],"sigue":{"opcion":"...","resultado":true}},"fallo":{"texto":["..."],"efectos":[...],"sigue":{"opcion":"...","resultado":false}}}
+("sigue" es opcional donde se puede quedar en la escena; quítalo para quedarse.)
 {"tipo":"maniobra","resumen":"...","prueba":{"attr":"...","skill":"...","dc":12},"efecto":"aturdir","exito":"...","fallo":"..."}
 {"tipo":"imposible","texto":["..."]}`;
 }

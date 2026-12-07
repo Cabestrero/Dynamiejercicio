@@ -70,14 +70,14 @@ export interface StoryNode {
 /** Algo que una acción libre puede conseguir en esta escena (una pista, un preparativo…). */
 export interface FreeGrant { id: string; key: string; value: Flag; text: string }
 export interface FreeSpec {
-  /** La acción solo puede reinterpretarse como una de las opciones (deducciones, decisiones irreversibles). */
-  onlyChoices?: boolean;
-  /** Si ahora mismo se puede hacer algo libre aquí. */
+  /** Toda acción libre debe hacer avanzar la escena por una de sus salidas (decisiones que no admiten rodeos). */
+  mustAdvance?: boolean;
+  /** Si ahora mismo se puede hacer algo libre SIN avanzar (avanzar siempre se puede). */
   when?: (s: S) => boolean;
   grants?: (s: S) => FreeGrant[];
   /** Lo que cuesta cada acción libre (un momento, un preparativo…). */
   cost?: Effect[] | ((s: S) => Effect[]);
-  /** Acciones libres por visita (por defecto 2). */
+  /** Acciones libres sin avanzar por visita (por defecto 2). */
   max?: number;
   /** Lo que se le explica al jugador y al narrador sobre esta escena. */
   hint?: string;

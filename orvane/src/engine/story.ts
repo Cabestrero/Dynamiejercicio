@@ -35,28 +35,52 @@ export function choicesFor(s: S): Choice[] {
 }
 
 /** Aplica una decisión. Lanza un error si no está disponible ahora mismo. */
-export function choose(s: S, choiceId: string): S {
+export function choose(s: S, choiceId: string): S { return applyChoice(s, choiceId); }
+
+export interface ChoiceOverride {
+  /** Resultado ya decidido por otra tirada (una acción libre). Si falta y la opción tiene prueba, se tira. */
+  ok?: boolean;
+  /** Cómo se anota en el diario (lo que escribió el jugador). */
+  label?: string;
+  /** Texto que sustituye al de la opción (la narración de la acción libre). */
+  result?: string[];
+  /** Efectos extra de la acción libre, ya validados. */
+  extra?: Effect[];
+  /** Eventos ya producidos (la tirada de la acción libre). */
+  events?: StoryEvent[];
+}
+
+/** Aplica las consecuencias de una opción: sus efectos, su rama de éxito o fallo y el salto de escena. */
+export function applyChoice(s: S, choiceId: string, o: ChoiceOverride = {}): S {
   const node = currentNode(s);
   if (!node) throw new Error('No hay historia en curso.');
   const c = choicesFor(s).find(x => x.id === choiceId);
   if (!c) throw new Error('Esa decisión no está disponible.');
   let n: S = structuredClone(s);
-  const events: StoryEvent[] = [];
+  const events: StoryEvent[] = [...(o.events ?? [])];
   let ok: boolean | undefined;
   const spec = val(c.check, n);
-  if (spec) {
+  if (spec && o.ok === undefined) {
     const rng = new Rng(n.rng);
     const rec = rollCheck(rng, n.character, spec);
     n.rng = rng.state(); ok = !!rec.success;
     pushRoll(n, rec); events.push({ kind: 'roll', text: rec.purpose, roll: rec, good: ok });
-  }
+  } else if (spec) ok = o.ok;
   n = applyEffects(n, val(c.effects, n) ?? [], events);
   if (spec) n = applyEffects(n, (ok ? val(c.onSuccess, n) : val(c.onFailure, n)) ?? [], events);
-  const result = typeof c.result === 'function' ? c.result(n, ok) : c.result ?? [];
+  if (o.extra?.length) n = applyEffects(n, o.extra, events);
+  const result = o.result ?? (typeof c.result === 'function' ? c.result(n, ok) : c.result ?? []);
   const next = typeof c.next === 'function' ? c.next(n, ok) : c.next;
   n.story!.taken.push(`${node.id}:${c.id}`);
-  n.story!.log.push({ node: node.id, choice: c.text, result, events });
+  n.story!.log.push({ node: node.id, choice: o.label ?? c.text, result, events });
   return enter(n, next);
+}
+
+/** Lo que diría la opción si saliera bien y si saliera mal (para que el narrador conserve los hechos). */
+export function choiceOutcomes(s: S, c: Choice): { ok?: string[]; ko?: string[]; plain?: string[] } {
+  const spec = val(c.check, s);
+  const r = (ok?: boolean) => (typeof c.result === 'function' ? c.result(s, ok) : c.result ?? []);
+  try { return spec ? { ok: r(true), ko: r(false) } : { plain: r(undefined) }; } catch { return {}; }
 }
 
 function enter(s: S, nodeId: string): S {

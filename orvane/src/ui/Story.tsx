@@ -125,12 +125,12 @@ function FreeAction({ s }: { s: CampaignState }) {
     setBusy(false); if (r.message) setMsg(r.message);
   };
   const note = ctx.mode === 'combate' ? 'Describe una maniobra (usar el barro, el farol, el terreno…) o di cómo atacas. Ocupa tu turno.'
-    : ctx.onlyChoices ? (ctx.reason ?? 'Lo que escribas se interpretará como una de las opciones.')
-    : ctx.hint ?? 'Puedes hacer otra cosa que no esté en la lista.';
+    : ctx.mustAdvance ? 'Haz lo que quieras: tu acción decidirá cómo sigue la historia desde aquí.'
+    : `${ctx.hint ?? 'Haz lo que quieras, aunque no esté en la lista.'} Si tu acción cierra la escena, la historia avanza.`;
   return (
     <form className={`free ${busy ? 'busy' : ''}`} onSubmit={e => { e.preventDefault(); submit(); }}>
       <label htmlFor="free-text" className="free-label">O escribe lo que haces</label>
-      <p className="free-note">{note}{ctx.mode === 'historia' && !ctx.onlyChoices && ctx.left < 50 ? ` Te quedan ${ctx.left} aquí.` : ''}</p>
+      <p className="free-note">{note}</p>
       <div className="free-row">
         <textarea id="free-text" rows={2} maxLength={280} value={text} readOnly={busy}
           placeholder={ctx.mode === 'combate' ? 'Le tiro barro a los ojos al más cercano' : 'Voy a casa de Tobei con una jarra de sake…'}
