@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 import type { CampaignState } from './types';
 import { GameAction, reduce } from './game';
 import { AUTOSAVE_SLOT, detectStore, SaveStore } from './persistence';
+import { needsSummary, summarize } from '../narrative/memory';
 import { DEFAULT_SETTINGS, dmFollowup, dmTurn, DmSettings, resolveProvider } from '../narrative/providers';
 
 export type View = 'juego' | 'personaje' | 'mundo' | 'inventario' | 'misiones' | 'diario' | 'compañeros' | 'combate' | 'config';
@@ -90,15 +91,28 @@ export async function playerTurn(text: string) {
     const g = state.game!;
     if (g.pendingCheck) {
       setApp({ busy: 'Los dados ruedan…' });
-      await new Promise(r => setTimeout(r, 450));
       dispatch({ type: 'request-check', request: g.pendingCheck });
       setApp({ busy: 'El Dungeon Master narra el desenlace…' });
-      const r2 = await dmFollowup(state.game!, action, state.settings);
+      // El desenlace se pide en paralelo, pero no se muestra antes de que el dado termine de rodar.
+      const [r2] = await Promise.all([dmFollowup(state.game!, action, state.settings), new Promise(r => setTimeout(r, 1300))]);
       if (r2.warning) dispatch({ type: 'dm-error', message: r2.warning });
       dispatch({ type: 'dm-response', response: r2.response, followup: true, playerAction: action, source: r2.source });
     }
     setApp({ activeProvider: r1.source });
+    void maybeSummarize();
   } catch (e) {
     dispatch({ type: 'dm-error', message: `Error del DM: ${(e as Error).message}` });
   } finally { setApp({ busy: null }); }
+}
+
+let summarizing = false;
+/** Resumen en segundo plano: no bloquea el juego. Si falla, se reintenta en el siguiente turno. */
+export async function maybeSummarize(force = false) {
+  const g = state.game;
+  if (!g || summarizing || (!force && !needsSummary(g))) return;
+  summarizing = true;
+  try {
+    const r = await summarize(g, state.settings);
+    if (r) dispatch({ type: 'memory-update', ...r });
+  } catch { /* se reintentará */ } finally { summarizing = false; }
 }

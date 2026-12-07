@@ -12,6 +12,22 @@ export function CombatView({ g }: { g: CampaignState }) {
   const cs = g.combat;
   const [target, setTarget] = useState<string | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
+  // Números flotantes de daño/curación: se calculan comparando la vida anterior de cada combatiente.
+  const prevHp = useRef<Record<string, number>>({});
+  const [floats, setFloats] = useState<{ key: number; uid: string; delta: number }[]>([]);
+  const floatKey = useRef(0);
+  useEffect(() => {
+    if (!cs) { prevHp.current = {}; return; }
+    const fresh: { key: number; uid: string; delta: number }[] = [];
+    for (const c of cs.combatants) {
+      const before = prevHp.current[c.uid];
+      if (before !== undefined && before !== c.hp) fresh.push({ key: ++floatKey.current, uid: c.uid, delta: c.hp - before });
+      prevHp.current[c.uid] = c.hp;
+    }
+    if (!fresh.length) return;
+    setFloats(f => [...f, ...fresh]);
+    window.setTimeout(() => setFloats(f => f.filter(x => !fresh.includes(x))), 1100);
+  }, [cs]);
   useEffect(() => { logRef.current?.scrollTo({ top: logRef.current.scrollHeight }); }, [cs?.log.length]);
 
   if (!cs) return (
@@ -35,9 +51,13 @@ export function CombatView({ g }: { g: CampaignState }) {
   const unit = (c: Combatant) => {
     const down = c.hp <= 0 || c.fled;
     const cr = c.kind === 'creature' ? creatureById(c.refId) : undefined;
+    const myFloats = floats.filter(f => f.uid === c.uid);
+    const hit = myFloats.some(f => f.delta < 0);
     return (
-      <div key={c.uid} className={`unit ${c.side === 'enemigo' ? 'enemy' : ''} ${c.uid === cur.uid ? 'turn' : ''} ${tgt?.uid === c.uid && c.side === 'enemigo' ? 'sel' : ''} ${down ? 'down' : ''}`}
+      <div key={c.uid} className={`unit ${hit ? 'hit' : ''} ${c.side === 'enemigo' ? 'enemy' : ''} ${c.uid === cur.uid ? 'turn' : ''} ${tgt?.uid === c.uid && c.side === 'enemigo' ? 'sel' : ''} ${down ? 'down' : ''}`}
         onClick={() => !down && setTarget(c.uid)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') setTarget(c.uid); }} aria-label={`${c.name}, ${c.hp} de ${c.maxHp} PV`}>
+        <Token c={c} />
+        {myFloats.map(f => <span key={f.key} className={`float ${f.delta < 0 ? 'dmg' : 'heal'}`} aria-hidden="true">{f.delta > 0 ? '+' : ''}{f.delta}</span>)}
         <div style={{ flex: 1 }}>
           <div className="small"><b>{c.name}</b> <span className="tiny muted">DEF {effectiveDef(c)} · Ini {c.initiative}{c.cover ? ' · cubierto' : ''}{c.fled ? ' · huyó' : ''}</span></div>
           <Bar kind="hp" value={c.hp} max={c.maxHp} label="PV" />
@@ -90,4 +110,19 @@ export function CombatView({ g }: { g: CampaignState }) {
       <div className="clog" ref={logRef} aria-live="polite">{cs.log.map((l, i) => <div key={i}>{l}</div>)}</div>
     </>
   );
+}
+
+const CAT_COLOR: Record<string, string> = { bestia: '#6b8a3a', monstruo: '#7a5a2a', 'no-muerto': '#5a6a7a', magica: '#4a5aa0', legendaria: '#a0302a', humanoide: '#8a6a4a' };
+const CAT_GLYPH: Record<string, string> = { bestia: 'M30 62 Q34 40 50 38 Q66 40 70 62 L62 56 L58 66 L50 58 L42 66 L38 56Z', monstruo: 'M32 66 L36 40 L44 50 L50 34 L56 50 L64 40 L68 66Z',
+  'no-muerto': 'M36 40 Q50 24 64 40 L64 56 L58 56 L58 66 L42 66 L42 56 L36 56Z M43 44 a3 3 0 1 0 0.1 0 M57 44 a3 3 0 1 0 0.1 0', magica: 'M50 30 L56 46 L72 50 L56 54 L50 70 L44 54 L28 50 L44 46Z',
+  legendaria: 'M26 60 Q40 30 50 44 Q60 30 74 60 Q62 50 50 66 Q38 50 26 60Z', humanoide: 'M50 32 a8 8 0 1 0 0.1 0 M36 68 Q38 48 50 48 Q62 48 64 68Z' };
+function Token({ c }: { c: Combatant }) {
+  const cr = c.kind === 'creature' || c.kind === 'summon' ? creatureById(c.refId) : undefined;
+  const cat = cr?.category ?? 'humanoide';
+  const ally = c.side === 'aliado';
+  return <svg viewBox="0 0 100 100" width="40" height="40" className="token" aria-hidden="true">
+    <circle cx="50" cy="50" r="46" fill={ally ? '#2f4f7a' : CAT_COLOR[cat]} stroke={ally ? '#e2c27d' : '#2a1d12'} strokeWidth="6" />
+    {ally ? <text x="50" y="62" textAnchor="middle" fontFamily="Cinzel, serif" fontWeight="700" fontSize="36" fill="#f3e8cf">{c.name.charAt(0)}</text>
+      : <path d={CAT_GLYPH[cat]} fill="#f3e8cf" fillRule="evenodd" />}
+  </svg>;
 }

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { D20, DiceTray } from './DiceTray';
 import { classById } from '../data/classes';
 import { itemById } from '../data/items';
 import { COMPANIONS, questById } from '../data/quests';
@@ -9,7 +10,7 @@ import { mod, xpForNext, XP_TABLE, defense } from '../engine/character';
 import { approvalLabel } from '../engine/companions';
 import { timeLabel, travelOptions } from '../engine/travel';
 import { dispatch, playerTurn, setApp, useApp, View } from '../state/store';
-import type { CampaignState } from '../state/types';
+import type { CampaignState, NarrativeEntry } from '../state/types';
 import { Portrait, SceneArt } from './art';
 import { Bar, Coins, Section, Statuses, sign } from './common';
 import { CombatView } from './CombatView';
@@ -20,8 +21,16 @@ const NAV: [View, string][] = [['juego', 'Aventura'], ['personaje', 'Personaje']
 export function GameLayout({ game }: { game: CampaignState }) {
   const view = useApp(s => s.view);
   const saveStatus = useApp(s => s.saveStatus);
+  const [banner, setBanner] = useState<number | null>(null);
+  const prevLevel = useRef(game.character.level);
+  useEffect(() => {
+    if (game.character.level > prevLevel.current) { setBanner(game.character.level); const t = window.setTimeout(() => setBanner(null), 3200); prevLevel.current = game.character.level; return () => clearTimeout(t); }
+    prevLevel.current = game.character.level;
+  }, [game.character.level]);
   return (
     <div className="app">
+      <DiceTray rolls={game.rollLog} compact={!!game.combat && !game.combat.over} />
+      {banner && <div className="levelup" role="status" onClick={() => setBanner(null)}><div className="ribbon"><small>{game.character.name} alcanza el</small>Nivel {banner}</div></div>}
       <header className="topbar">
         <div className="brand">AETHORIA<small>Las Crónicas de los Cinco Continentes</small></div>
         <nav className="nav" aria-label="Secciones">
@@ -118,6 +127,8 @@ function SceneView({ g }: { g: CampaignState }) {
   const [text, setText] = useState('');
   const logRef = useRef<HTMLDivElement>(null);
   const last = g.narrative[g.narrative.length - 1];
+  const firstId = useRef(last?.id ?? 0); // las entradas anteriores al montaje no se animan
+  const lastNarr = [...g.narrative].reverse().find(n => n.role === 'dm' || n.role === 'npc');
   useEffect(() => { logRef.current?.scrollTo({ top: logRef.current.scrollHeight }); }, [g.narrative.length, busy]);
   const send = (t: string) => { if (!t.trim() || busy) return; void playerTurn(t); setText(''); };
   const travel = travelOptions(g);
@@ -127,7 +138,7 @@ function SceneView({ g }: { g: CampaignState }) {
   return (
     <>
       <div className="scene">
-        <SceneArt biome={loc.type} hour={g.world.hour} seed={loc.map[0]} />
+        <div className="scene-layer" key={loc.id}><SceneArt biome={loc.type} hour={g.world.hour} seed={loc.map[0]} /></div>
         <div className="caption"><div><h2>{loc.name}</h2><div className="tiny">{loc.population ?? 'Despoblado'} · Peligro {'◆'.repeat(loc.danger)}{'◇'.repeat(5 - loc.danger)}</div></div></div>
       </div>
       {g.pendingEncounter && <div className="encounter" role="alert">
@@ -141,14 +152,7 @@ function SceneView({ g }: { g: CampaignState }) {
       {inCombat && <div className="encounter">⚔ Estás en combate. <button onClick={() => setApp({ view: 'combate' })}>Ir al combate</button></div>}
       <div className="parch">
         <div className="chronicle" ref={logRef} aria-live="polite">
-          {g.narrative.slice(-80).map(n => (
-            <p key={n.id} className={`entry ${n.role}`}>
-              {n.role === 'npc' && <b>{n.speaker}: </b>}
-              {n.role === 'player' && <span className="day">Tú:</span>}
-              {n.text}
-              {n.role === 'roll' && n.rollId !== undefined && <span className="tiny" style={{ opacity: .6 }}> · semilla {g.rng.seed} #{n.rollId}</span>}
-            </p>
-          ))}
+          {g.narrative.slice(-80).map(n => <Entry key={n.id} n={n} g={g} fresh={n.id > firstId.current} latest={n.id === lastNarr?.id} />)}
           {busy && <div className="busy">{busy}</div>}
           {!g.narrative.some(n => n.role === 'dm') && !busy && <p className="entry system">Escribe lo que quieres hacer, con tus palabras. Por ejemplo: «Entro en El Cuervo Tuerto y pido una sidra mientras escucho los rumores». El Dungeon Master narrará y, si hay riesgo, el motor tirará los dados.</p>}
         </div>
@@ -178,3 +182,36 @@ function SceneView({ g }: { g: CampaignState }) {
   );
 }
 
+
+/** Revela la narración más reciente palabra a palabra (pulsar = mostrar todo). */
+function Reveal({ text }: { text: string }) {
+  const words = useMemo(() => text.split(/(\s+)/), [text]);
+  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const [n, setN] = useState(reduce ? words.length : 0);
+  useEffect(() => {
+    if (n >= words.length) return;
+    const id = window.setTimeout(() => setN(x => Math.min(words.length, x + 2)), 22);
+    return () => clearTimeout(id);
+  }, [n, words.length]);
+  const done = n >= words.length;
+  return <span onClick={() => setN(words.length)} style={{ cursor: done ? undefined : 'pointer' }} title={done ? undefined : 'Pulsa para mostrar todo'}>
+    {words.slice(0, n).join('')}{!done && <span className="caret" aria-hidden="true" />}<span className="sr-only">{done ? '' : text}</span></span>;
+}
+
+function Entry({ n, g, fresh, latest }: { n: NarrativeEntry; g: CampaignState; fresh: boolean; latest: boolean }) {
+  const cls = `entry ${n.role} ${fresh ? 'fresh' : ''}`;
+  if (n.role === 'roll') {
+    const r = g.rollLog.find(x => x.id === n.rollId && x.actor === 'pc');
+    return (
+      <div className={cls}>
+        {r && <span className={`mini-die ${r.crit === 'exito' ? 'crit' : r.crit === 'fracaso' ? 'pifia' : r.success ? 'ok' : 'ko'}`}><D20 value={r.kept ?? r.dice[0]} size={40} /></span>}
+        <span className="roll-text">{n.text}{n.rollId !== undefined && <span className="tiny roll-seed"> · tirada #{n.rollId}, verificable en el Diario</span>}</span>
+      </div>);
+  }
+  return (
+    <p className={cls}>
+      {n.role === 'npc' && <b>{n.speaker}: </b>}
+      {n.role === 'player' && <span className="day">Tú: </span>}
+      {latest && fresh ? <Reveal text={n.text} /> : n.text}
+    </p>);
+}

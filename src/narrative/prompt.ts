@@ -30,6 +30,8 @@ REGLAS INQUEBRANTABLES
 6. Toda misión admite varias soluciones (combate, diálogo, sigilo, engaño, comercio, ignorarla). El fracaso tiene consecuencias y abre oportunidades.
 7. Los compañeros opinan y pueden discrepar; inclúyelos en la escena cuando sea natural.
 8. Mantén el misterio del Primer Silencio y de Vhal'Tharen: pistas sí, respuestas no.
+10. MEMORIA Y CONTINUIDAD: antes de narrar, relee "MEMORIA DE LA CAMPAÑA" y "ÚLTIMOS MENSAJES". Continúa exactamente donde quedó la escena (lugar, personajes presentes, hora, lo que se estaba haciendo). No contradigas los hechos establecidos ni cambies nombres o personalidades. Los personajes del reparto conservan su nombre y papel.
+11. Registra la memoria: cada personaje con nombre que inventes → "character"; cada revelación, acuerdo, nombre o detalle que deba recordarse → "fact"; cada promesa, plan, deuda o cita → "thread" (y ciérralo con "close" cuando se resuelva). Sin esto, lo olvidarás.
 9. El jugador puede escribir cualquier acción; las "suggestions" son sólo ideas (2–4, breves) y nunca limitan.
 
 FORMATO: responde ÚNICAMENTE con un objeto JSON válido:
@@ -49,8 +51,13 @@ export function buildContext(s: CampaignState): string {
   const hereComp = COMPANIONS.filter(c => c.locationId === s.locationId && !s.companions[c.id]?.recruited && s.companions[c.id]?.alive);
   const quests = QUESTS.filter(q => s.quests[q.id]);
   const available = QUESTS.filter(q => !s.quests[q.id] && !q.personal && (q.locationId === s.locationId));
-  const known = s.journal.slice(-14).map(j => `(día ${j.day}) ${j.text}`);
-  const recent = s.narrative.slice(-10).map(n => `${n.role === 'player' ? 'JUGADOR' : n.role === 'roll' ? 'TIRADA' : n.role === 'system' ? 'MOTOR' : (n.speaker ?? 'DM')}: ${n.text.slice(0, 400)}`);
+  const known = s.journal.slice(-20).map(j => `(día ${j.day}) ${j.text}`);
+  // Ventana reciente: todo lo posterior al último resumen (máx. 18 entradas), con más texto en las últimas.
+  const sinceSummary = s.narrative.filter(n => n.id > s.memory.summarizedUpTo);
+  const window = (sinceSummary.length >= 8 ? sinceSummary : s.narrative).slice(-18);
+  const recent = window.map((n, i) => `[día ${n.day}] ${n.role === 'player' ? 'JUGADOR' : n.role === 'roll' ? 'TIRADA' : n.role === 'system' ? 'MOTOR' : (n.speaker ?? 'DM')}: ${n.text.slice(0, i >= window.length - 6 ? 1200 : 450)}`);
+  const m = s.memory;
+  const absent = NPCS.filter(n => n.locationId !== s.locationId && s.npcs[n.id]?.met);
   const inv = s.inventory.map(e => `${e.itemId}${e.qty > 1 ? '×' + e.qty : ''}`);
   const rep = Object.entries(s.reputation).filter(([, v]) => v !== 0).map(([k, v]) => `${factionName(k)} ${v}`);
 
@@ -82,6 +89,14 @@ ${quests.map(q => { const st = s.quests[q.id]; const stage = q.stages.find(x => 
   [SÓLO DM] ${q.dmNotes}`; }).join('\n') || '—'}
 Misiones disponibles aquí (iniciar con stage "inicio" si surge de forma natural): ${list(available.map(q => `${q.id}: ${q.summary}${q.giver ? ' (la ofrece ' + q.giver + ')' : ''} [SÓLO DM] ${q.dmNotes}`))}
 
+=== MEMORIA DE LA CAMPAÑA (continuidad: no contradecir) ===
+Crónica hasta ahora: ${m.summary || '(aún no hay resumen; la historia acaba de empezar)'}
+Hechos establecidos: ${list(m.facts.slice(-40).map(f => `${f.text}${f.about ? ' [' + f.about + ']' : ''}`))}
+Reparto (personajes inventados en escena): ${list(m.cast.map(c => `${c.name} — ${c.role}${c.locationId ? ', en ' + c.locationId : ''}${c.note ? ': ' + c.note : ''}`))}
+Hilos abiertos (cerrar con {"type":"thread","close":ID}): ${list(m.threads.filter(t => t.open).map(t => `#${t.id} (día ${t.day}) ${t.text}`))}
+NPC conocidos que no están aquí: ${list(absent.map(n => `${n.name} [${n.id}] en ${n.locationId}, actitud ${s.npcs[n.id].attitude}${s.npcs[n.id].memories.length ? '; recuerda: ' + s.npcs[n.id].memories.slice(-2).map(x => x.text).join(' | ') : ''}`))}
+Compañeros (recuerdos): ${list(COMPANIONS.filter(c => s.companions[c.id]?.recruited).map(c => `${c.name}: ${s.companions[c.id].memories.slice(-3).map(x => x.text + ' (' + (x.delta > 0 ? '+' : '') + x.delta + ')').join(' | ') || 'sin recuerdos aún'}${s.companions[c.id].alive ? '' : ' (MUERTO)'}${s.companions[c.id].left ? ' (TE ABANDONÓ)' : ''}`))}
+
 === CONOCIDO POR EL PROTAGONISTA (diario reciente) ===
 ${known.join('\n') || '—'}
 Lugares conocidos: ${Object.entries(s.discovered).map(([k, v]) => `${k} (${v})`).join(', ')}.
@@ -90,7 +105,7 @@ Decisiones recientes: ${list(s.decisions.slice(-5).map(d => d.summary))}.
 === CATÁLOGO DE OBJETOS (IDs válidos para "item") ===
 ${['pocion-curacion', 'antidoto', 'racion', 'vendas', 'hierba-plata', 'raiz-amarga', 'piel', 'cristal-eco', 'anillo-sello', 'llave-almacen', 'runa-paso', 'semilla-madre', 'carta-moss', 'daga', 'antorcha', 'cuerda', 'frasco'].map(id => `${id} (${itemById(id)?.name})`).join(', ')}
 
-=== ÚLTIMOS MENSAJES ===
+=== ÚLTIMOS MENSAJES (la escena continúa desde el último) ===
 ${recent.join('\n')}`;
 }
 

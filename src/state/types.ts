@@ -69,6 +69,17 @@ export interface WorldState {
   priceShifts: { locationId: string; key: string; mult: number }[];
 }
 
+/** Memoria a largo plazo del DM: sobrevive a que los mensajes antiguos salgan del contexto. */
+export interface CampaignMemory {
+  summary: string;                    // crónica resumida (la reescribe Claude periódicamente)
+  summarizedUpTo: number;             // id de la última entrada de narrativa incluida en el resumen
+  facts: { id: number; day: number; text: string; about?: string }[];          // hechos establecidos: no contradecir
+  cast: { name: string; role: string; locationId?: string; note: string; day: number }[]; // personajes inventados en escena
+  threads: { id: number; day: number; text: string; open: boolean }[];         // promesas, planes, cabos sueltos
+}
+
+export const emptyMemory = (): CampaignMemory => ({ summary: '', summarizedUpTo: 0, facts: [], cast: [], threads: [] });
+
 export interface CampaignState {
   version: number; id: string; createdAt: string; updatedAt: string;
   rng: RngState;
@@ -85,6 +96,7 @@ export interface CampaignState {
   lastCheck?: CheckResult;
   combat?: CombatState;
   suggestions?: string[];
+  memory: CampaignMemory;
   pendingEncounter?: { creatures: string[]; text: string };
   combatHistory: { day: number; summary: string }[];
   rollLog: RollRecord[];

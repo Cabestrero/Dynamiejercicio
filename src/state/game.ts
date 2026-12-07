@@ -14,7 +14,7 @@ import { newSeed, Rng } from '../engine/rng';
 import { advanceTime, encounterChance, routesFrom, travelOptions } from '../engine/travel';
 import { applyProposal, ensureNpc, sanitizeCheck, TurnContext, validateProposal } from '../engine/validate';
 import type { DmResponse } from '../narrative/protocol';
-import { CampaignState, CheckRequest, NarrativeEntry, SAVE_VERSION } from './types';
+import { CampaignState, CheckRequest, NarrativeEntry, SAVE_VERSION, emptyMemory } from './types';
 
 export type GameAction =
   | { type: 'player-say'; text: string }
@@ -38,6 +38,7 @@ export type GameAction =
   | { type: 'encounter'; choice: 'luchar' | 'evitar' | 'parlamentar' }
   | { type: 'specialize'; id: string }
   | { type: 'note'; text: string }
+  | { type: 'memory-update'; summary: string; upTo: number; closeThreads: number[] }
   | { type: 'start-combat-debug'; enemies: string[] };
 
 // ---------- Creación ----------
@@ -50,7 +51,7 @@ export function newCampaign(input: CreationInput, seed = newSeed()): CampaignSta
     locationId: 'ravenbrook', discovered: {}, secretsFound: [], quests: {}, npcs: {}, companions: {},
     reputation: { valdoria: 0, gremio: 0, circulo: 0, alba: 0, velo: 0, liga: 0, valtherion: 0, arvandor: 0, ironhold: 0, drakmor: 0, liria: 0 },
     decisions: [], journal: [], narrative: [], world: { day: 1, hour: 9, firedEvents: [], priceShifts: [] },
-    combatHistory: [], rollLog: [], defeated: {}, rejected: [], nextId: 1,
+    combatHistory: [], rollLog: [], defeated: {}, rejected: [], nextId: 1, memory: emptyMemory(),
   };
   for (const l of LOCATIONS) if (l.startDiscovered) s.discovered[l.id] = 'visitado';
   for (const r of routesFrom('ravenbrook')) if (!LOCATIONS.find(l => l.id === r.dest)?.id.match(/guarida|claro|galeria/)) s.discovered[r.dest] ??= 'rumor';
@@ -403,6 +404,12 @@ export function reduce(prev: CampaignState, action: GameAction): CampaignState {
       const cls = classById(s.character.classId)!; const sp = cls.specializations.find(x => x.id === action.id);
       if (!sp || s.character.level < sp.level || s.character.specialization) return err('No puedes elegir esa especialización.');
       s.character.specialization = sp.id; push(s, 'system', `Especialización elegida: ${sp.name}.`); return s;
+    }
+    case 'memory-update': {
+      if (action.upTo <= s.memory.summarizedUpTo) return s;
+      s.memory.summary = action.summary.slice(0, 3000); s.memory.summarizedUpTo = action.upTo;
+      for (const id of action.closeThreads) { const t = s.memory.threads.find(x => x.id === id); if (t) t.open = false; }
+      return s;
     }
     case 'note': s.journal.push({ day: s.world.day, kind: 'nota', text: action.text.slice(0, 500) }); return s;
     case 'start-combat-debug': beginCombat(s, action.enemies); return s;

@@ -38,25 +38,28 @@ export const providerLabel = (p: ProviderId) => ({
   auto: 'Automático', 'claude-artifact': 'Claude (claude.ai)', 'anthropic-api': 'Claude (API con tu clave)', local: 'DM local sin IA',
 }[p]);
 
-async function callClaude(provider: 'claude-artifact' | 'anthropic-api', settings: DmSettings, userMsg: string): Promise<DmResponse> {
-  const sys = systemPrompt();
-  let text: string;
+/** Llamada de bajo nivel a Claude: devuelve el texto. */
+export async function callClaudeRaw(provider: 'claude-artifact' | 'anthropic-api', settings: DmSettings, sys: string, userMsg: string, tier: 'quick' | 'default' = 'default'): Promise<string> {
   if (provider === 'claude-artifact') {
     const sample = await getSample();
     if (!sample) throw new Error('La capacidad de Claude no está disponible en esta vista.');
-    const r = await sample([{ role: 'user', content: `${sys}\n\n${userMsg}` }], { modelTier: 'default', cache: false });
-    text = r.text;
-  } else {
-    if (!settings.apiKey) throw new Error('Falta la clave de la API de Anthropic (Configuración).');
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': settings.apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-      body: JSON.stringify({ model: settings.model, max_tokens: 1600, system: sys, messages: [{ role: 'user', content: userMsg }] }),
-    });
-    if (!res.ok) throw new Error(`API de Anthropic: ${res.status} ${(await res.text()).slice(0, 200)}`);
-    const j = await res.json() as { content?: { type: string; text?: string }[] };
-    text = (j.content ?? []).filter(c => c.type === 'text').map(c => c.text).join('');
+    const r = await sample([{ role: 'user', content: `${sys}\n\n${userMsg}` }], { modelTier: tier, cache: false });
+    return r.text;
   }
+  if (!settings.apiKey) throw new Error('Falta la clave de la API de Anthropic (Configuración).');
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': settings.apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify({ model: settings.model, max_tokens: 1800, system: sys, messages: [{ role: 'user', content: userMsg }] }),
+  });
+  if (!res.ok) throw new Error(`API de Anthropic: ${res.status} ${(await res.text()).slice(0, 200)}`);
+  const j = await res.json() as { content?: { type: string; text?: string }[] };
+  return (j.content ?? []).filter(c => c.type === 'text').map(c => c.text).join('');
+}
+
+async function callClaude(provider: 'claude-artifact' | 'anthropic-api', settings: DmSettings, userMsg: string): Promise<DmResponse> {
+  const sys = systemPrompt();
+  const text = await callClaudeRaw(provider, settings, sys, userMsg);
   try { return coerceResponse(extractJson(text)); }
   catch {
     // Un reintento pidiendo sólo JSON

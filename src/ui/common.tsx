@@ -5,7 +5,9 @@ import type { ActiveStatus } from '../state/types';
 
 export function Bar({ kind, value, max, label }: { kind: 'hp' | 'st' | 'mp' | 'xp'; value: number; max: number; label: string }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
-  return <div className={`bar ${kind}`} role="meter" aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} aria-label={label}><i style={{ width: `${pct}%` }} /><span>{label}: {value}/{max}</span></div>;
+  // La «estela» clara se queda atrás un instante: deja ver cuánto se perdió o ganó.
+  return <div className={`bar ${kind}`} role="meter" aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} aria-label={label}>
+    <i className="ghost" style={{ transform: `scaleX(${pct / 100})` }} /><i className="fill" style={{ transform: `scaleX(${pct / 100})` }} /><span>{label}: {value}/{max}</span></div>;
 }
 
 export function Coins({ copper }: { copper: number }) {

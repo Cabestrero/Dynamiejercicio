@@ -155,10 +155,11 @@ function performAttack(cs: CombatState, state: CampaignState, rng: Rng, att: Com
   if (ranged && att.zone === 'vanguardia' && opponents(cs, att).some(o => o.zone === 'vanguardia')) dis = true;
   if (adv && dis) { adv = false; dis = false; }
   const bonus = spec.bonus + (has(att, 'bendecido') ? 2 : 0);
-  const { rec, natural } = rollD20(rng, bonus, `${att.name}: ${spec.name} contra ${tgt.name}`, { advantage: adv, disadvantage: dis, lucky: att.kind === 'pc' && state.character.raceId === 'mediano' });
+  const { rec, natural } = rollD20(rng, bonus, `${att.name}: ${spec.name} contra ${tgt.name}`, { advantage: adv, disadvantage: dis, lucky: att.kind === 'pc' && state.character.raceId === 'mediano', pc: att.kind === 'pc' });
   att.statuses = att.statuses.filter(s => s.id !== 'oculto');
   const def = effectiveDef(tgt, ranged);
   const crit = natural >= (spec.critRange ?? 20);
+  rec.target = def; rec.success = natural !== 1 && (crit || rec.total >= def); rec.crit = crit ? 'exito' : natural === 1 ? 'fracaso' : null;
   if (natural === 1 || (!crit && rec.total < def)) {
     cs.log.push(`${att.name} usa ${spec.name} contra ${tgt.name}: ${rec.kept}${bonus >= 0 ? '+' : ''}${bonus}=${rec.total} vs DEF ${def} → falla${natural === 1 ? ' (pifia)' : ''}.`);
     return false;
@@ -277,7 +278,8 @@ export function playerAction(state: CampaignState, rng: Rng, action: CombatActio
     case 'flee': {
       const engaged = opponents(cs, pc).filter(o => o.zone === 'vanguardia').length;
       const dc = 10 + engaged * 2;
-      const r = rollD20(rng, mod(ch.abilities.DES), 'Huida (DES)', {});
+      const r = rollD20(rng, mod(ch.abilities.DES), 'Huida (DES)', { pc: true });
+      r.rec.target = dc; r.rec.success = r.rec.total >= dc;
       if (r.rec.total >= dc) { cs.over = 'huida'; cs.log.push(`${pc.name} logra huir (${r.rec.total} vs CD ${dc}).`); }
       else cs.log.push(`${pc.name} intenta huir pero no lo consigue (${r.rec.total} vs CD ${dc}).`);
       break;
@@ -289,7 +291,8 @@ export function playerAction(state: CampaignState, rng: Rng, action: CombatActio
       const wounded = opponents(cs, pc).reduce((a, e) => a + e.hp, 0) / opponents(cs, pc).reduce((a, e) => a + e.maxHp, 0);
       const dc = wounded <= 0.5 ? 13 : cr.behavior === 'cobarde' ? 13 : 16;
       const best = Math.max(...(['persuasion', 'intimidacion'] as const).map(s => mod(ch.abilities.CAR) + (ch.skills.includes(s) ? proficiency(ch.level) : 0)));
-      const r = rollD20(rng, best, `Negociar con ${target.name}`);
+      const r = rollD20(rng, best, `Negociar con ${target.name}`, { pc: true });
+      r.rec.target = dc; r.rec.success = r.rec.total >= dc;
       if (r.rec.total >= dc) { cs.over = 'pacto'; cs.log.push(`${target.name} acepta parlamentar (${r.rec.total} vs CD ${dc}). El combate se detiene.`); }
       else cs.log.push(`${target.name} rechaza tus palabras (${r.rec.total} vs CD ${dc}).`);
       break;
@@ -328,8 +331,9 @@ function castSpell(cs: CombatState, state: CampaignState, rng: Rng, caster: Comb
         dealt += applyDamage(cs, state, t, saved ? Math.floor(dmg.total / 2) : dmg.total, eff.type);
         if (!saved && eff.status && t.hp > 0) { addStatus(t, eff.status, 2, caster.name); cs.log.push(`${t.name} queda ${eff.status}.`); }
       } else {
-        const r = rollD20(rng, atk, `Ataque mágico contra ${t.name}`);
+        const r = rollD20(rng, atk, `Ataque mágico contra ${t.name}`, { pc: caster.kind === 'pc' });
         const d = effectiveDef(t, sp.range !== 'cuerpo');
+        r.rec.target = d; r.rec.success = r.natural === 20 || (r.natural !== 1 && r.rec.total >= d);
         if (r.natural === 20 || (r.natural !== 1 && r.rec.total >= d)) dealt += applyDamage(cs, state, t, r.natural === 20 ? dmg.total * 2 : dmg.total, eff.type);
         else cs.log.push(`El hechizo falla (${r.rec.total} vs DEF ${d}).`);
       }

@@ -129,3 +129,16 @@ Si Claude falla o devuelve algo que no es JSON, se reintenta una vez y después 
 - Las relaciones entre compañeros son descriptivas (no hay aún escenas automáticas entre ellos).
 - Los hechizos de nivel alto (Esfera de Llamas, Alzar Esqueleto) se desbloquean al subir de nivel; los rituales y consecuencias mayores aún son narrativos.
 - La coherencia narrativa fina (p.ej. que Claude no conceda una recompensa tras un fallo) depende del prompt; el motor sólo impide lo que viola reglas numéricas.
+
+## Memoria del DM (continuidad en campañas largas)
+
+Claude solo ve una ventana de la crónica. Para que no pierda el hilo:
+
+1. **Crónica resumida** (`src/narrative/memory.ts`): cada `SUMMARY_EVERY` (6) respuestas del DM se lanza en segundo plano una llamada de «archivero». Esa llamada reescribe un resumen de 350 palabras como máximo, que termina con «Situación actual:», e indica qué hilos se cerraron. El reductor `memory-update` sólo acepta resúmenes más nuevos que el último. Con el DM local no hay resumen: sólo se usa la memoria estructurada.
+2. **Memoria estructurada** (`state.memory`): Claude puede proponer `fact`, `character` y `thread`. Pasan por el validador como cualquier otra propuesta, y el motor deduplica y limita su tamaño (80 hechos, 40 personajes, 25 hilos abiertos). No tocan estado numérico.
+3. **Prompt** (`buildContext`): incluye la sección «MEMORIA DE LA CAMPAÑA». Contiene el resumen, los hechos, el reparto, los hilos abiertos con su #id, los PNJ ausentes ya conocidos y lo que recuerdan, y los recuerdos de los compañeros. Después van las entradas posteriores al resumen (hasta 18; las 6 últimas, casi completas). Las reglas 10–11 del sistema obligan a respetar esa memoria y a registrar hechos nuevos.
+4. **Interfaz**: Diario → «Memoria del DM» muestra todo lo anterior y permite forzar un resumen.
+
+## Bandeja de dados
+
+`src/ui/DiceTray.tsx` observa `rollLog` y anima cada d20 del protagonista (`actor: 'pc'`). Primero el dado rueda (950 ms, con caras decorativas aleatorias) y luego se detiene en el valor que **ya calculó el motor**. Debajo muestra la suma, la CD o defensa y un sello Éxito/Fallo/Crítico/Pifia. Fuera de combate es modal y se cierra con un clic o Esc. En combate es compacta, va en una esquina y no bloquea los botones. El turno en dos fases espera a que el dado se detenga antes de mostrar la narración. Respeta `prefers-reduced-motion`.

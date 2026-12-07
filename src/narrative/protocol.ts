@@ -21,7 +21,10 @@ export type Proposal =
   | { type: 'journal'; text: string; kind?: 'nota' | 'rumor' | 'descubrimiento' }
   | { type: 'time'; hours: number }
   | { type: 'recruit'; companion: string }
-  | { type: 'npcDeath'; npc: string; reason?: string };
+  | { type: 'npcDeath'; npc: string; reason?: string }
+  | { type: 'fact'; text: string; about?: string }
+  | { type: 'character'; name: string; role: string; location?: string; note?: string }
+  | { type: 'thread'; text: string; close?: number };
 
 export interface DmCheck { skill?: SkillId; ability?: Ability; dc: number; reason: string; advantage?: boolean; disadvantage?: boolean; save?: boolean; opponent?: string }
 
@@ -53,6 +56,11 @@ Tipos de "proposals" permitidos (el motor valida y puede rechazar):
 - {"type":"time","hours":N}                           (0–72)
 - {"type":"recruit","companion":"id"}                 (sólo si el compañero está aquí y se superó una prueba)
 - {"type":"npcDeath","npc":"id"}                      (sólo NPC presentes)
+MEMORIA (úsala siempre que ocurra algo que deba recordarse más adelante):
+- {"type":"fact","text":"...","about":"id o nombre"}   (hecho establecido en la historia: nombres, lugares, revelaciones, acuerdos)
+- {"type":"character","name":"...","role":"...","location":"id","note":"..."} (personaje con nombre que INVENTAS en escena)
+- {"type":"thread","text":"..."}                      (promesa, plan, deuda, cita o cabo suelto abierto)
+- {"type":"thread","close":ID}                        (cerrar un hilo abierto por su ID cuando se resuelva)
 `;
 
 /** Extrae el primer objeto JSON de un texto (la IA a veces envuelve con ```json). */
@@ -87,5 +95,5 @@ export function coerceResponse(raw: unknown): DmResponse {
         advantage: !!c.advantage, disadvantage: !!c.disadvantage, save: !!c.save, opponent: typeof c.opponent === 'string' ? c.opponent : undefined };
     }
   }
-  return { narration, speaker: typeof o.speaker === 'string' ? o.speaker : undefined, check, proposals: proposals.slice(0, 12), suggestions };
+  return { narration, speaker: typeof o.speaker === 'string' ? o.speaker : undefined, check, proposals: proposals.slice(0, 16), suggestions };
 }

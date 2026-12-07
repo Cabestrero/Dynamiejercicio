@@ -13,6 +13,8 @@ export interface RollRecord {
   total: number;
   purpose: string;
   day?: number;
+  /** Metadatos para la interfaz (bandeja de dados): tiradas del protagonista. */
+  actor?: 'pc'; target?: number; success?: boolean; crit?: 'exito' | 'fracaso' | null;
 }
 
 export function splitmix32(seed: number, n: number): number {

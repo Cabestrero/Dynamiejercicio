@@ -128,6 +128,14 @@ export function validateProposal(s: CampaignState, p: Proposal, ctx: TurnContext
       if (!n || n.locationId !== s.locationId) return { ok: false, reason: 'NPC no presente' };
       return { ok: true };
     }
+    case 'fact': return typeof p.text === 'string' && p.text.trim().length > 3 ? { ok: true } : { ok: false, reason: 'Hecho vacío' };
+    case 'character': {
+      if (typeof p.name !== 'string' || !p.name.trim() || typeof p.role !== 'string') return { ok: false, reason: 'Personaje mal formado' };
+      return { ok: true };
+    }
+    case 'thread':
+      if (p.close !== undefined) return s.memory.threads.some(t => t.id === p.close && t.open) ? { ok: true } : { ok: false, reason: 'Hilo inexistente o ya cerrado' };
+      return typeof p.text === 'string' && p.text.trim().length > 3 ? { ok: true } : { ok: false, reason: 'Hilo vacío' };
     default: return { ok: false, reason: `Tipo de propuesta desconocido` };
   }
 }
@@ -184,6 +192,29 @@ export function applyProposal(s: CampaignState, p: Proposal, ctx: TurnContext): 
     case 'time': advanceTime(s, Math.trunc(p.hours)); return null;
     case 'recruit': { const st = s.companions[p.companion]; st.recruited = true; st.inParty = true; st.approval = Math.max(st.approval, 10); return `${companionById(p.companion)!.name} se une al grupo`; }
     case 'npcDeath': { const n = ensureNpc(s, p.npc); n.alive = false; s.journal.push({ day, kind: 'evento', text: `${npcById(p.npc)!.name} ha muerto.` }); return `${npcById(p.npc)!.name} ha muerto`; }
+    case 'fact': {
+      const m = s.memory; const text = p.text.trim().slice(0, 260);
+      if (!m.facts.some(f => f.text === text)) m.facts.push({ id: s.nextId++, day, text, about: p.about ? String(p.about).slice(0, 60) : undefined });
+      if (m.facts.length > 80) m.facts.splice(0, m.facts.length - 80);
+      return null;
+    }
+    case 'character': {
+      const m = s.memory; const name = p.name.trim().slice(0, 60);
+      const loc = p.location && locationById(p.location) ? p.location : s.locationId;
+      const ex = m.cast.find(c => c.name.toLowerCase() === name.toLowerCase());
+      if (ex) { ex.role = p.role.slice(0, 80) || ex.role; if (p.note) ex.note = String(p.note).slice(0, 240); ex.locationId = loc; }
+      else m.cast.push({ name, role: p.role.slice(0, 80), locationId: loc, note: String(p.note ?? '').slice(0, 240), day });
+      if (m.cast.length > 40) m.cast.splice(0, m.cast.length - 40);
+      return ex ? null : `Nuevo personaje: ${name}`;
+    }
+    case 'thread': {
+      const m = s.memory;
+      if (p.close !== undefined) { const t = m.threads.find(x => x.id === p.close); if (t) t.open = false; return null; }
+      m.threads.push({ id: s.nextId++, day, text: p.text.trim().slice(0, 240), open: true });
+      const open = m.threads.filter(t => t.open); if (open.length > 25) open[0].open = false;
+      if (m.threads.length > 60) m.threads.splice(0, m.threads.length - 60);
+      return null;
+    }
     default: return null;
   }
 }

@@ -1,6 +1,6 @@
 // Persistencia: exportación/importación JSON y almacenes de guardado.
 // Cada guardado se VERIFICA leyéndolo de vuelta; si falla, se informa del error (nunca se simula).
-import { SAVE_VERSION, type CampaignState } from './types';
+import { SAVE_VERSION, emptyMemory, type CampaignState } from './types';
 
 const FORMAT = 'aethoria-save';
 
@@ -18,6 +18,7 @@ export function migrate(state: CampaignState): CampaignState {
   // v1 es la versión actual. Futuras migraciones: if (state.version < 2) {...}
   state.rejected ??= []; state.combatHistory ??= []; state.rollLog ??= []; state.defeated ??= {};
   if (Array.isArray(state.defeated)) state.defeated = {};
+  state.memory ??= emptyMemory();
   state.secretsFound ??= []; state.nextId ??= (state.narrative?.length ?? 0) + 1;
   return state;
 }

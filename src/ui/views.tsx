@@ -17,7 +17,7 @@ import { verifyDice } from '../engine/rng';
 import { parseDice } from '../engine/dice';
 import { travelOptions } from '../engine/travel';
 import { exportCampaign, importCampaign } from '../state/persistence';
-import { dispatch, getState, saveTo, setApp, setGame, updateSettings, useApp } from '../state/store';
+import { dispatch, getState, maybeSummarize, saveTo, setApp, setGame, updateSettings, useApp } from '../state/store';
 import type { CampaignState } from '../state/types';
 import { MODELS, providerLabel, type ProviderId } from '../narrative/providers';
 import { Portrait, RegionMap, WorldMap } from './art';
@@ -177,15 +177,27 @@ export function QuestsView({ g }: { g: CampaignState }) {
 
 // ---------------- Diario ----------------
 export function JournalView({ g }: { g: CampaignState }) {
-  const [tab, setTab] = useState<'diario' | 'decisiones' | 'tiradas' | 'rechazos'>('diario');
+  const [tab, setTab] = useState<'diario' | 'memoria' | 'decisiones' | 'tiradas' | 'rechazos'>('diario');
+  const busy = useApp(s => s.busy);
   const [note, setNote] = useState('');
   return (
     <div className="parch stack-page">
-      <div className="tabs">{(['diario', 'decisiones', 'tiradas', 'rechazos'] as const).map(t => <button key={t} className={`small ${tab === t ? '' : 'dark'}`} onClick={() => setTab(t)}>{{ diario: 'Diario', decisiones: 'Decisiones', tiradas: 'Tiradas verificables', rechazos: 'Propuestas rechazadas' }[t]}</button>)}</div>
+      <div className="tabs">{(['diario', 'memoria', 'decisiones', 'tiradas', 'rechazos'] as const).map(t => <button key={t} className={`small ${tab === t ? '' : 'dark'}`} onClick={() => setTab(t)}>{{ diario: 'Diario', memoria: 'Memoria del DM', decisiones: 'Decisiones', tiradas: 'Tiradas verificables', rechazos: 'Propuestas rechazadas' }[t]}</button>)}</div>
       {tab === 'diario' && <>
         <form className="row" onSubmit={e => { e.preventDefault(); if (note.trim()) { dispatch({ type: 'note', text: note }); setNote(''); } }}>
           <input value={note} onChange={e => setNote(e.target.value)} placeholder="Añade una nota personal…" style={{ flex: 1 }} /><button type="submit">Anotar</button></form>
         <ul className="list small">{[...g.journal].reverse().map((j, i) => <li key={i}><span className="tag">{j.kind}</span> Día {j.day}: {j.text}</li>)}</ul>
+      </>}
+      {tab === 'memoria' && <>
+        <p className="small">Lo que el Dungeon Master recuerda aunque los mensajes antiguos ya no quepan en su contexto. Claude reescribe la crónica cada pocos turnos y anota hechos, personajes e hilos mientras narra.</p>
+        <div className="card"><h3>Crónica resumida</h3><p className="small" style={{ whiteSpace: 'pre-wrap' }}>{g.memory.summary || 'Aún no hay resumen: se crea tras unas cuantas escenas narradas por Claude.'}</p>
+          <button className="small dark" disabled={!!busy} onClick={() => void maybeSummarize(true)}>Actualizar resumen ahora</button></div>
+        <div className="grid2" style={{ marginTop: 10 }}>
+          <div className="card"><h3>Hilos abiertos</h3><ul className="list small">{g.memory.threads.filter(t => t.open).map(t => <li key={t.id}>Día {t.day}: {t.text}</li>)}{!g.memory.threads.some(t => t.open) && <li>Ninguno.</li>}</ul>
+            {g.memory.threads.some(t => !t.open) && <details className="small"><summary>Resueltos</summary><ul>{g.memory.threads.filter(t => !t.open).map(t => <li key={t.id}><s>{t.text}</s></li>)}</ul></details>}</div>
+          <div className="card"><h3>Personajes conocidos</h3><ul className="list small">{g.memory.cast.map(c => <li key={c.name}><b>{c.name}</b>, {c.role}{c.note ? ` — ${c.note}` : ''}</li>)}{!g.memory.cast.length && <li>Nadie aún, aparte de los personajes del reino.</li>}</ul></div>
+        </div>
+        <div className="card" style={{ marginTop: 10 }}><h3>Hechos establecidos</h3><ul className="list small">{[...g.memory.facts].reverse().map(f => <li key={f.id}>Día {f.day}: {f.text}</li>)}{!g.memory.facts.length && <li>Ninguno todavía.</li>}</ul></div>
       </>}
       {tab === 'decisiones' && <ul className="list small">{g.decisions.length ? [...g.decisions].reverse().map((d, i) => <li key={i}>Día {d.day}: {d.summary} {d.tags.map(t => <span key={t} className="tag">{t}</span>)}</li>) : <li>Aún no has tomado decisiones de peso.</li>}</ul>}
       {tab === 'tiradas' && <>

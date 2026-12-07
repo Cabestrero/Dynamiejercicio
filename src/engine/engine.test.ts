@@ -192,3 +192,50 @@ describe('Integridad del canon', () => {
     for (const b of BESTIARY) for (const l of b.loot ?? []) expect(itemIds.has(l.itemId)).toBe(true);
   });
 });
+
+describe('Memoria de la campaña', () => {
+  it('registra hechos, personajes e hilos sin duplicar y cierra hilos existentes', async () => {
+    const { applyProposal } = await import('./validate');
+    const s = newCampaign(baseInput(), 7);
+    const ctx = { xpGiven: 0, coinsGiven: 0 };
+    const fact = { type: 'fact' as const, text: 'El molinero debe 5 oros a Aren', about: 'molinero' };
+    expect(validateProposal(s, fact, ctx).ok).toBe(true);
+    applyProposal(s, fact, ctx); applyProposal(s, fact, ctx);
+    expect(s.memory.facts.length).toBe(1);
+    expect(validateProposal(s, { type: 'fact', text: '' }, ctx).ok).toBe(false);
+
+    applyProposal(s, { type: 'character', name: 'Mirel', role: 'contrabandista' }, ctx);
+    applyProposal(s, { type: 'character', name: 'mirel', role: 'informante', note: 'traicionó a la guardia' }, ctx);
+    expect(s.memory.cast.length).toBe(1);
+    expect(s.memory.cast[0].role).toBe('informante');
+
+    applyProposal(s, { type: 'thread', text: '¿Quién envenenó el pozo?' }, ctx);
+    const id = s.memory.threads[0].id;
+    expect(validateProposal(s, { type: 'thread', text: '', close: id }, ctx).ok).toBe(true);
+    applyProposal(s, { type: 'thread', text: '', close: id }, ctx);
+    expect(s.memory.threads[0].open).toBe(false);
+    expect(validateProposal(s, { type: 'thread', text: '', close: id }, ctx).ok).toBe(false);
+    expect(validateProposal(s, { type: 'thread', text: '', close: 99999 }, ctx).ok).toBe(false);
+  });
+
+  it('el resumen sólo avanza y la memoria aparece en el contexto del DM', async () => {
+    const { buildContext } = await import('../narrative/prompt');
+    const { needsSummary, SUMMARY_EVERY } = await import('../narrative/memory');
+    let s = newCampaign(baseInput(), 9);
+    for (let i = 0; i < SUMMARY_EVERY; i++) s.narrative.push({ id: s.nextId++, day: 1, role: 'dm', text: `escena ${i}` } as never);
+    expect(needsSummary(s)).toBe(true);
+    s.memory.threads.push({ id: 500, day: 1, text: 'Encontrar al hermano perdido', open: true });
+    const upTo = s.narrative[s.narrative.length - 1].id;
+    s = reduce(s, { type: 'memory-update', summary: 'Aren llegó a Valdoria. Situación actual: en la posada.', upTo, closeThreads: [500] });
+    expect(s.memory.summary).toContain('Situación actual');
+    expect(s.memory.threads[0].open).toBe(false);
+    expect(needsSummary(s)).toBe(false);
+    const stale = reduce(s, { type: 'memory-update', summary: 'viejo', upTo: upTo - 1, closeThreads: [] });
+    expect(stale.memory.summary).toContain('Situación actual');
+    s.memory.facts.push({ id: 900, day: 1, text: 'La llave de plata abre la cripta' });
+    const ctxText = buildContext(s);
+    expect(ctxText).toContain('MEMORIA DE LA CAMPAÑA');
+    expect(ctxText).toContain('La llave de plata abre la cripta');
+    expect(ctxText).toContain('Situación actual');
+  });
+});
