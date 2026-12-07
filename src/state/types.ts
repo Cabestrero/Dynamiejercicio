@@ -84,6 +84,7 @@ export interface CampaignState {
   pendingCheck?: CheckRequest;
   lastCheck?: CheckResult;
   combat?: CombatState;
+  suggestions?: string[];
   pendingEncounter?: { creatures: string[]; text: string };
   combatHistory: { day: number; summary: string }[];
   rollLog: RollRecord[];

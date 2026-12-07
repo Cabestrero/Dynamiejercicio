@@ -100,10 +100,16 @@ function collectionDocs(snap: unknown): { id: string; data: Record<string, unkno
 class ClaudeDbStore implements SaveStore {
   kind = 'claude-db' as const; label = 'Claude (almacenamiento del artefacto, privado)'; persistent = true;
   constructor(private db: DbApi, private uid: string) {}
-  private path = (slot: string) => `data/users/${this.uid}/saves/${slot}`;
+  // data/users/<uid> es una colección privada del usuario; cada partida es un documento "save-<ranura>".
+  private path = (slot: string) => `data/users/${this.uid}/save-${slot}`;
+  async probe() {
+    const d = this.db.doc(`data/users/${this.uid}/probe`); const t = new Date().toISOString();
+    await d.set({ t }); const back = docData(await d.get());
+    if (!back || back.t !== t) throw new Error('probe');
+  }
   async list() {
-    const snap = await this.db.collection(`data/users/${this.uid}/saves`).get();
-    return collectionDocs(snap).flatMap(d => { try { return [info(d.id || String(d.data.slot), importCampaign(String(d.data.json)))]; } catch { return []; } })
+    const snap = await this.db.collection(`data/users/${this.uid}`).get();
+    return collectionDocs(snap).filter(d => String(d.data.slot ?? '') !== '' && d.data.json).flatMap(d => { try { return [info(String(d.data.slot), importCampaign(String(d.data.json)))]; } catch { return []; } })
       .sort((a, b) => b.savedAt.localeCompare(a.savedAt));
   }
   async save(slot: string, s: CampaignState) {
@@ -127,7 +133,7 @@ export async function detectStore(): Promise<SaveStore> {
       const timeout = new Promise<null>(r => setTimeout(() => r(null), 6000));
       const db = await Promise.race([window.claude.use('db'), timeout]) as DbApi | null;
       const user = await Promise.race([window.claude.use('user'), timeout]) as { id(): Promise<string> } | null;
-      if (db && user) { const uid = await user.id(); if (uid) return new ClaudeDbStore(db, uid); }
+      if (db && user) { const uid = await user.id(); if (uid) { const st = new ClaudeDbStore(db, uid); await Promise.race([st.probe(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))]); return st; } }
     }
   } catch { /* sigue con el siguiente */ }
   if (typeof window !== 'undefined' && localStorageWorks()) return new LocalStore();

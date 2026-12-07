@@ -49,7 +49,7 @@ export function localDm(s: CampaignState, text: string): DmResponse {
   if (/\b(atac|mat[oa]r?|golpe|pele|lucha|desenvain)/i.test(text)) {
     const target = npc ? null : loc.encounters.map(creatureById).find(c => c && c.category !== 'legendaria' && !c.phases);
     if (npc) return { narration: `Llevas la mano al arma. ${npc.name} retrocede y varios testigos te miran horrorizados. Atacar a alguien a plena luz tendría consecuencias graves en ${loc.name}; el DM local no resuelve agresiones contra personajes con nombre. Usa el DM de Claude para ese tipo de escenas, o elige otra acción.`, proposals: [{ type: 'attitude', npc: npc.id, delta: -15 }, { type: 'decision', summary: `Amenazaste con violencia a ${npc.name}`, tags: ['crueldad'] }], suggestions: suggestionsFor(s) };
-    if (target) return { narration: `Rastreas la zona en busca de pelea. No tardas en encontrarla: ${target.name.toLowerCase()} ${target.description.toLowerCase()}`, proposals: [{ type: 'combat', enemies: [target.id], surprise: 'jugador' }], suggestions: [] };
+    if (target) return { narration: `Rastreas la zona en busca de pelea. No tardas en encontrarla: ${target.name}. ${target.description}`, proposals: [{ type: 'combat', enemies: [target.id], surprise: 'jugador' }], suggestions: [] };
     return { narration: `En ${loc.name} no hay nada contra lo que luchar ahora mismo. El mundo no fabrica enemigos para mantenerte ocupado.`, proposals: [], suggestions: suggestionsFor(s) };
   }
 

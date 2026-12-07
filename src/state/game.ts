@@ -199,6 +199,7 @@ export function reduce(prev: CampaignState, action: GameAction): CampaignState {
     case 'dm-response': {
       const r = action.response;
       push(s, r.speaker ? 'npc' : 'dm', r.narration, r.speaker ? { speaker: r.speaker } : {});
+      s.suggestions = r.suggestions.map(x => String(x).slice(0, 120));
       const ctx: TurnContext = { xpGiven: 0, coinsGiven: 0 };
       if (action.followup && s.lastCheck) { ctx.checkSucceeded = s.lastCheck.success; ctx.checkFailed = !s.lastCheck.success; ctx.checkSkill = s.lastCheck.request.skill; }
       if (!action.followup && r.check) {
