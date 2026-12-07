@@ -1,6 +1,7 @@
 // Persistencia: exportación/importación JSON y almacenes de guardado.
 // Cada guardado se VERIFICA leyéndolo de vuelta; si falla, se informa del error (nunca se simula).
 import { SAVE_VERSION, type CampaignState } from './types';
+import { START_BESTIARY, START_CODEX, START_REGION } from '../data/world';
 
 const FORMAT = 'orvane-save';
 
@@ -19,6 +20,10 @@ export function migrate(state: CampaignState): CampaignState {
   // Partidas creadas antes de armas, técnicas y lazos
   state.character.weapon ??= { family: 'espada', material: 'comun', mastery: 1, cracks: 0 };
   state.character.arrows ??= 0; state.character.techniques ??= []; state.character.lazos ??= [];
+  // Partidas creadas antes del desbloqueo progresivo y del mundo
+  state.unlocks ??= [`arma:${state.character.weapon.family}`]; state.unlockLog ??= [];
+  state.codex ??= [...(START_CODEX[state.character.origin] ?? [])]; state.visited ??= [START_REGION[state.character.origin] ?? 'aurelia'];
+  state.bestiary ??= { ...(START_BESTIARY[state.character.origin] ?? {}) };
   return state;
 }
 

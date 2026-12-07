@@ -3,10 +3,12 @@ import { useSyncExternalStore } from 'react';
 import { createCharacter, type CreationInput } from '../engine/character';
 import { validateTechnique, type TechniqueDesign, type TechniqueState } from '../engine/technique';
 import { newSeed } from '../engine/rng';
+import { START_BESTIARY, START_CODEX, START_REGION } from '../data/world';
+import { has } from '../engine/progress';
 import { SAVE_VERSION, type CampaignState } from './types';
 import { AUTOSAVE_SLOT, detectStore, exportCampaign, importCampaign, type SaveStore, type SlotInfo } from './persistence';
 
-export type View = 'titulo' | 'creacion' | 'ficha';
+export type View = 'titulo' | 'creacion' | 'ficha' | 'mundo';
 export type SaveStatus = { state: 'idle' | 'saving' | 'ok' | 'error'; message?: string };
 
 interface AppState { view: View; game: CampaignState | null; store: SaveStore | null; slots: SlotInfo[]; save: SaveStatus }
@@ -39,6 +41,8 @@ export function newCampaign(input: CreationInput, seed = newSeed()): CampaignSta
     rng: { seed, counter: 0 }, character, bonds,
     knowledge: knowledge.map(text => ({ id: nextId++, text, source: 'origen' })),
     inventory: [item], chapter: { id: `prologo-${input.origin}`, scene: 0 }, nextId,
+    unlocks: [`arma:${input.weapon}`], unlockLog: [{ id: `arma:${input.weapon}`, reason: 'Arma inicial de tu origen', at: now }],
+    codex: [...START_CODEX[input.origin]], visited: [START_REGION[input.origin]], bestiary: { ...START_BESTIARY[input.origin] },
   };
 }
 
@@ -86,6 +90,7 @@ export function importFile(text: string) {
 // Diseñar es libre; APRENDER requiere entrenar en la historia (tirada del motor), por eso nace con learned=false.
 export async function addTechniqueDesign(d: TechniqueDesign): Promise<string[]> {
   const g = app.game; if (!g) return ['No hay partida.'];
+  if (!has(g, 'tecnicas')) return ['Las técnicas propias aún están selladas.'];
   const errs = validateTechnique(g.character, d, g.character.techniques.length);
   if (errs.length) return errs;
   const t: TechniqueState = { ...d, name: d.name.trim(), restrictionText: d.restrictionText.trim(), id: g.nextId, learned: false, uses: 0 };

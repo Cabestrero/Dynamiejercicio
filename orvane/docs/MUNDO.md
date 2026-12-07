@@ -53,7 +53,7 @@ Los grandes poderes de la historia se pagaron con Huella. Por eso los héroes le
 
 Todo ser vivo tiene **Aliento**. Se entrena con **Formas**: escuelas de respiración, postura y movimiento. Cada Forma tiene **Movimientos numerados** (por ejemplo, *«Forma de la Marea, Cuarto Movimiento: Resaca»*) que se aprenden uno a uno, con un maestro o descubriéndolos en combate.
 
-Al cumplir los doce años, cada persona pasa **el Rito de la Vela**: se sostiene una vela de estelita sobre la palma y la llama revela el **Tono**, la naturaleza del Aliento de esa persona.
+Al cumplir los quince años, cada persona pasa **el Rito de la Vela**: se sostiene una vela de estelita sobre la palma y la llama revela el **Tono**, la naturaleza del Aliento de esa persona.
 
 **Los cinco Tonos comunes** forman un ciclo. Cada uno domina al siguiente:
 
@@ -379,7 +379,7 @@ Se reutiliza la base que ya funciona en Aethoria: dados d20 verificables, «el D
 | Kimetsu no Yaiba | Respiraciones con movimientos numerados; armas que cambian de color; cazadores nocturnos; el monstruo que fue familia |
 | El Archivo de las Tormentas | Juramentos que suben de nivel; caballeros que abandonaron sus votos; tormentas que cargan poder; espíritus vinculados a armas |
 | Harry Potter | La Academia, las Casas, la biblioteca prohibida, el mundo escondido dentro del mundo |
-| El Nombre del Viento | El estudiante pobre y brillante; la magia académica con fórmulas; los nombres verdaderos |
+| La leyenda del hechicero (Taran Matharu) | Contratos con criaturas que se llaman con un círculo dibujado; la marca en la palma; ver a través de tu criatura; la criatura que crece y te hace crecer; el plebeyo en una academia de nobles con torneo |
 | Los Juegos del Hambre | Tributos por región, retransmisión, capital opulenta, un sistema que se alimenta de jóvenes |
 
 ---

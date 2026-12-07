@@ -9,6 +9,8 @@ Un RPG narrativo nuevo, con un mundo original. Es un proyecto separado de `aetho
 3. Fase 3: implementación, por piezas:
    - ✅ Creación del personaje (7 pasos), ficha y guardado verificado (Claude, localStorage o memoria), con exportar e importar JSON.
    - ✅ Armas e Infusión en la creación; cuaderno de técnicas propias (diseño validado por el motor); huecos de Lazos en la ficha.
+   - ✅ Desbloqueo progresivo: Rito, Infusión, Técnicas, Lazos, Fusión y cada familia de armas empiezan sellados y se abren en la historia (con registro del motivo).
+   - ✅ El mundo dentro del juego: mapa con niebla de guerra, Códice por capas (lo que se cuenta / la verdad) y Bestiario por niveles de estudio.
    - ⏭️ Prólogo jugable de Kirasame: «El farol apagado».
 
 ## Desarrollo

@@ -1,12 +1,14 @@
-import { ATTRIBUTES, originById, skillById, tonoById, type SkillId } from '../data/creation';
-import { trainingName } from '../engine/character';
-import { RANGE_NAME, infusionFor, weaponById, INFUSION_COST } from '../data/combat';
-import { bondSlots } from '../engine/technique';
-import { TechniqueWorkshop } from './TechniqueWorkshop';
-import { WeaponIcon } from './WeaponIcon';
 import { useState } from 'react';
+import { ATTRIBUTES, originById, skillById, tonoById, type SkillId } from '../data/creation';
+import { RANGE_NAME, infusionFor, weaponById, INFUSION_COST, WEAPONS } from '../data/combat';
+import { UNLOCKS, unlockById, STARTING_WEAPON_NAME } from '../data/unlocks';
+import { trainingName } from '../engine/character';
+import { bondSlots } from '../engine/technique';
+import { has } from '../engine/progress';
 import { exportFile, saveGame, setApp, useApp } from '../state/store';
 import { Portrait } from './Portrait';
+import { TechniqueWorkshop } from './TechniqueWorkshop';
+import { WeaponIcon } from './WeaponIcon';
 
 /** Ofrece el JSON para descargar: capacidad «downloads» del artefacto; si no existe, enlace local. */
 async function download(filename: string, text: string): Promise<string> {
@@ -22,29 +24,48 @@ async function download(filename: string, text: string): Promise<string> {
   } catch { return 'Este entorno no permite descargas.'; }
 }
 
-/** Ficha del personaje. Por ahora es el final del recorrido: el prólogo es la siguiente pieza. */
-export function Sheet() {
-  const { game, save } = useApp();
+/** Barra superior común a la Ficha y al Mundo. */
+export function GameNav() {
+  const { view, save } = useApp();
   const [dlMsg, setDlMsg] = useState('');
+  return (
+    <header className="sheet-head">
+      <button className="link" onClick={() => setApp({ view: 'titulo' })}>Menú</button>
+      <nav className="tabs" aria-label="Secciones">
+        <button className={view === 'ficha' ? 'on' : ''} aria-current={view === 'ficha' ? 'page' : undefined} onClick={() => setApp({ view: 'ficha' })}>Ficha</button>
+        <button className={view === 'mundo' ? 'on' : ''} aria-current={view === 'mundo' ? 'page' : undefined} onClick={() => setApp({ view: 'mundo' })}>Mundo</button>
+      </nav>
+      <span className="spacer" />
+      <span className={`save-state ${save.state}`} role="status">{dlMsg || (save.state === 'saving' ? 'Guardando…' : save.message ?? '')}</span>
+      <button className="small ghost" onClick={() => saveGame('manual')}>Guardar</button>
+      <button className="small ghost" onClick={async () => { const f = exportFile(); if (f) setDlMsg(await download(f.name, f.text)); }}>Exportar JSON</button>
+    </header>
+  );
+}
+
+/** Bloque sellado: muestra qué es y cómo se desbloquea, nunca su contenido. */
+function Sealed({ id, children }: { id: string; children?: React.ReactNode }) {
+  const u = unlockById(id)!;
+  return <div className="sealed-box"><span className="seal-mark" aria-hidden="true" /><div><b>{u.name}</b> · sellado<div className="small">{u.how}</div>{children}</div></div>;
+}
+
+export function Sheet() {
+  const { game } = useApp();
   if (!game) return null;
   const c = game.character; const o = originById(c.origin)!; const t = tonoById(c.tono)!;
   const w = weaponById(c.weapon.family)!; const inf = infusionFor(c.tono, c.weapon.family);
+  const weaponName = STARTING_WEAPON_NAME[c.origin]?.[c.weapon.family] ?? w.name;
+  const rite = has(game, 'rito');
   return (
     <div className="sheet">
-      <header className="sheet-head">
-        <button className="link" onClick={() => setApp({ view: 'titulo' })}>Menú</button>
-        <span className="spacer" />
-        <span className={`save-state ${save.state}`} role="status">{dlMsg || (save.state === 'saving' ? 'Guardando…' : save.message ?? '')}</span>
-        <button className="small ghost" onClick={() => saveGame('manual')}>Guardar</button>
-        <button className="small ghost" onClick={async () => { const f = exportFile(); if (f) setDlMsg(await download(f.name, f.text)); }}>Exportar JSON</button>
-      </header>
-
+      <GameNav />
       <div className="sheet-grid">
         <section className="sheet-id">
-          <Portrait a={c.appearance} tono={c.tono} size={230} title={`Retrato de ${c.name}`} />
+          <Portrait a={c.appearance} tono={rite ? c.tono : null} size={230} title={`Retrato de ${c.name}`} />
           <h1 className="sheet-name">{c.name}</h1>
           <p className="sheet-sub">{c.age} años · {o.name}</p>
-          <p className="sheet-tono" style={{ ['--tc' as string]: t.color }}><span className="tono-dot" />Tono {t.name}</p>
+          {rite ? <p className="sheet-tono" style={{ ['--tc' as string]: t.color }}><span className="tono-dot" />Tono {t.name}</p>
+            : <p className="sheet-tono pending">Tono por revelar en el Rito</p>}
           <p className="ideal-quote">«{c.ideal}»</p>
         </section>
 
@@ -62,13 +83,16 @@ export function Sheet() {
           <ul className="train-list">{(Object.entries(c.skills) as [SkillId, 2 | 4 | 6][]).map(([s, v]) =>
             <li key={s}><span>{skillById(s)!.name}</span><span className="muted small">{trainingName(v)} +{v}</span></li>)}</ul>
           <h3>Movimientos</h3>
-          <ul>{c.movements.map(m => <li key={m.id}><b>{m.name}</b>: {m.text}</li>)}</ul>
+          <ul>{c.movements.map(m => <li key={m.id}><b>{m.name}</b>: {m.text}</li>)}
+            {!rite && <li className="sealed-li"><b>{t.movement.name}</b>: se aprende en el Rito de la Vela.</li>}</ul>
           <h3>Arma</h3>
           <div className="weapon-card">
             <WeaponIcon family={c.weapon.family} size={44} />
-            <div><b>{w.name}</b> de {c.weapon.material === 'estelita' ? 'estelita' : 'acero común'} · {w.damage} · {RANGE_NAME[w.range]}
+            <div><b>{weaponName}</b> · {w.damage} · {RANGE_NAME[w.range]}
               <div className="small">Maestría {c.weapon.mastery}/3 · maniobra: {w.maneuvers.slice(0, c.weapon.mastery).join(', ')}{c.weapon.cracks ? ` · ${c.weapon.cracks} grieta${c.weapon.cracks > 1 ? 's' : ''}` : ''}{c.weapon.family === 'arco' ? ` · ${c.arrows} flechas` : ''}</div>
-              <div className="small inf-line" style={{ ['--tc' as string]: t.color }}><b>Infusión: {inf.name}</b> ({INFUSION_COST.breve} Aliento por golpe). {inf.text}{c.weapon.material === 'comun' ? ' El acero común puede agrietarse cada vez que lo infundes.' : ''}</div></div>
+              {has(game, 'infusion')
+                ? <div className="small inf-line" style={{ ['--tc' as string]: t.color }}><b>Infusión: {inf.name}</b> ({INFUSION_COST.breve} Aliento por golpe). {inf.text}{c.weapon.material === 'comun' ? ' El acero común puede agrietarse cada vez que lo infundes.' : ''}</div>
+                : <div className="small sealed-li">Infusión sellada.</div>}</div>
           </div>
         </section>
 
@@ -82,10 +106,6 @@ export function Sheet() {
               <span className={`bond ${b.value >= 0 ? 'pos' : 'neg'}`} aria-label={`Vínculo ${b.value}`}><i style={{ transform: `scaleX(${Math.abs(b.value) / 100})` }} /></span></li>))}</ul>
           <h3>Llevas</h3>
           <ul>{game.inventory.map(i => <li key={i}>{i}</li>)}</ul>
-          <h3>Lazos</h3>
-          <p className="small">Puedes sostener <b>{bondSlots(c)}</b> Lazo{bondSlots(c) === 1 ? '' : 's'} (tu Temple). {c.lazos.length === 0 ? 'Aún no tienes ninguno: un Lazo se forja en la historia, venciendo, ganándote o entendiendo a una criatura.' : ''}</p>
-          <div className="lazo-slots" aria-hidden={c.lazos.length === 0}>{Array.from({ length: bondSlots(c) }, (_, i) => { const l = c.lazos[i]; return (
-            <span key={i} className={`lazo-slot ${l ? (l.alive ? 'alive' : 'lost') : ''}`} title={l ? `${l.name} (${l.creature})${l.alive ? '' : ' — perdido'}` : 'Hueco libre'}>{l ? l.name.charAt(0) : ''}</span>); })}</div>
           <h3>Herida del pasado</h3>
           <p><b>{c.pastWound.name}.</b> {c.pastWound.text}</p>
           <h3>Tu hilo</h3>
@@ -93,14 +113,38 @@ export function Sheet() {
         </section>
       </div>
 
-      <section className="paper workshop-wrap">
+      <section className="paper progress">
+        <h2>Lo que aún no sabes hacer</h2>
+        <p className="small">No se empieza con todo. Cada poder y cada arma se abre en la historia, y queda registrado con su motivo.</p>
+        <div className="progress-grid">
+          <div>
+            <h3>Poderes</h3>
+            {(['rito', 'infusion', 'tecnicas', 'lazos', 'fusion'] as const).map(id => has(game, id)
+              ? <div key={id} className="open-box"><b>{unlockById(id)!.name}</b> · desbloqueado</div>
+              : <Sealed key={id} id={id} />)}
+          </div>
+          <div>
+            <h3>Armas</h3>
+            <ul className="weapon-progress">{WEAPONS.map(x => (
+              <li key={x.id} className={has(game, `arma:${x.id}`) ? 'open' : 'sealed'}><WeaponIcon family={x.id} size={30} /><span>{x.name}</span>
+                <span className="small muted">{has(game, `arma:${x.id}`) ? 'desbloqueada' : 'sellada'}</span></li>))}</ul>
+            <p className="small muted">{UNLOCKS.find(u => u.kind === 'arma')!.how}</p>
+            <h3>Lazos</h3>
+            <p className="small">Podrás sostener <b>{bondSlots(c)}</b> Lazo{bondSlots(c) === 1 ? '' : 's'} (tu Temple).</p>
+            <div className="lazo-slots">{Array.from({ length: bondSlots(c) }, (_, i) => { const l = c.lazos[i]; return (
+              <span key={i} className={`lazo-slot ${l ? (l.alive ? 'alive' : 'lost') : ''}`} title={l ? `${l.name} (${l.creature})${l.alive ? '' : ' — perdido'}` : 'Hueco libre'}>{l ? l.name.charAt(0) : ''}</span>); })}</div>
+          </div>
+        </div>
+      </section>
+
+      {has(game, 'tecnicas') && <section className="paper workshop-wrap">
         <h2>Cuaderno de técnicas</h2>
         <TechniqueWorkshop c={c} />
-      </section>
+      </section>}
 
       <div className="next-piece paper">
         <h2>«{o.title}»</h2>
-        <p>Tu personaje está creado y guardado. El prólogo jugable de Kirasame es la siguiente pieza que vamos a construir: la aldea de Tsuyuno, el Rito, las marcas en los faroles y la noche del Hueco.</p>
+        <p>Tu personaje está creado y guardado. El prólogo jugable de Kirasame es la siguiente pieza: en él llegarán tu Rito de la Vela y tus primeros desbloqueos.</p>
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ const aya = (over: Partial<CreationInput> = {}): CreationInput => ({
   origin: 'kirasame', name: 'Aya', age: 15,
   appearance: { hair: 'corto', hairColor: '#1c1a1f', eyes: '#2f5f8a', skin: '#e8c39e', mark: 'ninguna' },
   attributes: { fuerza: 2, agilidad: 3, aguante: 2, ingenio: 4, sentidos: 3, temple: 2 },
-  tono: 'trueno', weapon: 'espada', freeSkills: ['deduccion', 'percepcion', 'medicina'], ideal: 'Entender es el primer paso para salvar.', ...over,
+  tono: 'trueno', weapon: 'arco', freeSkills: ['deduccion', 'percepcion', 'medicina'], ideal: 'Entender es el primer paso para salvar.', ...over,
 });
 
 describe('Creación del personaje (CREACION.md)', () => {
@@ -18,7 +18,7 @@ describe('Creación del personaje (CREACION.md)', () => {
     expect([c.maxHp, c.maxBreath, c.defenseBase, c.preparations]).toEqual([14, 8, 13, 4]);
     expect(Object.keys(c.skills).sort()).toEqual(['combate', 'deduccion', 'medicina', 'percepcion', 'reflejos', 'supervivencia'].sort());
     expect(Object.values(c.skills).every(v => v === 2)).toBe(true);
-    expect(c.movements.map(m => m.id)).toEqual(['destello', 'forma-genzo']);
+    expect(c.movements.map(m => m.id)).toEqual(['forma-genzo']); // Destello llega con el Rito
     expect(bonds.find(b => b.npc === 'Mio')?.value).toBe(70);
     expect(knowledge).toHaveLength(3);
     expect(item).toMatch(/Farol/);
@@ -60,12 +60,13 @@ import { migrate } from '../state/persistence';
 
 describe('Armas, Técnicas y Lazos (ARMAS_TECNICAS_LAZOS.md)', () => {
   const c = createCharacter(aya()).character;
-  const relampago: TechniqueDesign = { name: 'Relámpago bajo el aguacero', weapon: 'espada', effects: ['golpe', 'control'], potency: 0, form: 'distancia', restriction: 2, restrictionText: 'Solo bajo la lluvia' };
+  const relampago: TechniqueDesign = { name: 'Relámpago bajo el aguacero', weapon: 'arco', effects: ['golpe', 'control'], potency: 0, form: 'distancia', restriction: 2, restrictionText: 'Solo bajo la lluvia' };
 
-  it('el arma inicial es acero común con Maestría 1, y el arco trae flechas', () => {
-    expect(c.weapon).toEqual({ family: 'espada', material: 'comun', mastery: 1, cracks: 0 });
-    expect(c.arrows).toBe(0);
-    expect(createCharacter(aya({ weapon: 'arco' })).character.arrows).toBe(20);
+  it('el arma inicial es común, con Maestría 1, y solo de las que permite el origen', () => {
+    expect(c.weapon).toEqual({ family: 'arco', material: 'comun', mastery: 1, cracks: 0 });
+    expect(c.arrows).toBe(20);
+    expect(createCharacter(aya({ weapon: 'baston' })).character.arrows).toBe(0);
+    expect(validateCreation(aya({ weapon: 'espada' })).join()).toMatch(/historia/);
     expect(validateCreation(aya({ weapon: 'catapulta' as never })).join()).toMatch(/arma/);
   });
 
@@ -87,7 +88,7 @@ describe('Armas, Técnicas y Lazos (ARMAS_TECNICAS_LAZOS.md)', () => {
     const huge = { ...relampago, effects: ['control', 'apoyo'] as TechniqueDesign['effects'], potency: 3, form: 'area-grande' as const, restriction: 0 as const };
     expect(validateTechnique(c, huge).join()).toMatch(/Aliento/);
     expect(validateTechnique(c, relampago, 3).join()).toMatch(/límite/);
-    expect(validateTechnique(c, { ...relampago, weapon: 'arco' }).join()).toMatch(/familia/);
+    expect(validateTechnique(c, { ...relampago, weapon: 'espada' }).join()).toMatch(/familia/);
     expect(validateTechnique(c, { ...relampago, restrictionText: '' }).join()).toMatch(/restricción/);
     expect(validateTechnique(c, { ...relampago, effects: [] }).join()).toMatch(/efecto/);
     expect(techniqueCost({ ...relampago, effects: ['percepcion'], form: 'personal', restriction: 3 })).toBe(1); // mínimo 1
@@ -97,8 +98,51 @@ describe('Armas, Técnicas y Lazos (ARMAS_TECNICAS_LAZOS.md)', () => {
     const g = newCampaign(aya(), 7);
     const old = JSON.parse(JSON.stringify(g));
     delete old.character.weapon; delete old.character.techniques; delete old.character.lazos; delete old.character.arrows;
+    delete old.unlocks; delete old.unlockLog; delete old.codex; delete old.visited; delete old.bestiary;
     const m = migrate(old);
     expect(m.character.weapon.family).toBe('espada');
+    expect(m.unlocks).toEqual(['arma:espada']); expect(m.codex.length).toBeGreaterThan(5);
     expect(m.character.techniques).toEqual([]); expect(m.character.lazos).toEqual([]);
+  });
+});
+
+import { unlock, canUnlock, discover, study, visitRegion, has } from './progress';
+import { CODEX } from '../data/world';
+
+describe('Desbloqueo progresivo y mundo', () => {
+  const g0 = newCampaign(aya(), 99);
+
+  it('al empezar solo se tiene el arma inicial; lo demás está sellado', () => {
+    expect(g0.unlocks).toEqual(['arma:arco']);
+    for (const id of ['rito', 'infusion', 'tecnicas', 'lazos', 'fusion', 'arma:espada']) expect(has(g0, id)).toBe(false);
+  });
+
+  it('el Rito enseña el Movimiento del Tono y abre la Infusión y las Técnicas', () => {
+    expect(canUnlock(g0, 'infusion')).toMatch(/Rito/);
+    const g1 = unlock(g0, 'rito', 'La llama chisporroteó en el templo de Tsuyuno');
+    expect(g1.character.movements[0].id).toBe('destello');
+    expect(g1.unlockLog[g1.unlockLog.length - 1].reason).toMatch(/Tsuyuno/);
+    expect(g0.character.movements).toHaveLength(1); // inmutable
+    const g2 = unlock(g1, 'infusion', 'Genzō');
+    expect(has(g2, 'infusion')).toBe(true);
+    expect(() => unlock(g2, 'infusion', 'otra vez')).toThrow(/Ya lo tienes/);
+    expect(() => unlock(g2, 'magia-infinita', 'x')).toThrow();
+  });
+
+  it('la Fusión exige Temple 4 y dos Lazos vivos', () => {
+    const g = unlock(g0, 'lazos', 'Rito de Llamada');
+    expect(canUnlock(g, 'fusion')).toMatch(/Temple/);
+  });
+
+  it('el Códice y el Bestiario solo crecen con descubrimientos válidos', () => {
+    expect(g0.codex).toContain('huecos');
+    expect(g0.codex).not.toContain('huecos-personas'); // las verdades nunca se saben al empezar
+    const allLayers = CODEX.flatMap(c => c.layers ?? []).map(l => l.id);
+    expect(g0.codex.some(id => allLayers.includes(id))).toBe(false);
+    expect(discover(g0, 'huecos-personas').codex).toContain('huecos-personas');
+    expect(() => discover(g0, 'inventado')).toThrow();
+    expect(study(g0, 'zorro-lluvia', 2).bestiary['zorro-lluvia']).toBe(2);
+    expect(study(g0, 'hueco-menor', 1).bestiary['hueco-menor']).toBe(2); // no se olvida
+    expect(visitRegion(g0, 'aurelia').visited).toEqual(['kirasame', 'aurelia']);
   });
 });

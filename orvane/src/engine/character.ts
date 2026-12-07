@@ -5,6 +5,7 @@ import {
   type AttrId, type HairStyle, type Mark, type Movement, type OriginId, type SkillId, type TonoId,
 } from '../data/creation';
 import { STARTING_ARROWS, weaponById, type WeaponFamily } from '../data/combat';
+import { STARTING_WEAPONS } from '../data/unlocks';
 import type { TechniqueState } from './technique';
 
 export type Attributes = Record<AttrId, number>;
@@ -88,6 +89,7 @@ export function validateCreation(i: CreationInput): string[] {
   if (spent !== ATTR_POINTS) errs.push(`Debes repartir exactamente ${ATTR_POINTS} puntos (llevas ${spent}).`);
   if (!allowedTonos(i.origin).includes(i.tono)) errs.push('Ese Tono no está disponible para este origen.');
   if (!weaponById(i.weapon)) errs.push('Elige un arma.');
+  else if (o && !STARTING_WEAPONS[o.id].includes(i.weapon)) errs.push('Esa arma no está al alcance de tu origen: se desbloquea en la historia.');
   const granted = grantedSkills(i.origin, i.tono);
   const free = [...new Set(i.freeSkills)];
   if (free.length !== FREE_SKILLS) errs.push(`Elige ${FREE_SKILLS} entrenamientos libres.`);
@@ -101,14 +103,15 @@ export function validateCreation(i: CreationInput): string[] {
 export function createCharacter(i: CreationInput): { character: Character; bonds: Bond[]; knowledge: string[]; item: string } {
   const errs = validateCreation(i);
   if (errs.length) throw new Error(errs.join(' '));
-  const o = originById(i.origin)!; const t = tonoById(i.tono)!;
+  const o = originById(i.origin)!;
   const skills: Partial<Record<SkillId, Training>> = {};
   for (const s of [...grantedSkills(i.origin, i.tono), ...i.freeSkills]) skills[s] = 2;
   const a = { ...i.attributes };
   const character: Character = {
     name: i.name.trim(), age: i.age, origin: i.origin, appearance: { ...i.appearance },
     attributes: a, tono: i.tono, ideal: i.ideal.trim(), skills,
-    movements: [t.movement, ...(o.extraMovement ? [o.extraMovement] : [])],
+    // El Movimiento del Tono se aprende en el Rito de la Vela (desbloqueo «rito»), no al crear.
+    movements: o.extraMovement ? [o.extraMovement] : [],
     // El arma inicial es de acero común y empieza con Maestría 1: la has entrenado.
     weapon: { family: i.weapon, material: 'comun', mastery: 1, cracks: 0 }, arrows: i.weapon === 'arco' ? STARTING_ARROWS : 0,
     techniques: [], lazos: [],

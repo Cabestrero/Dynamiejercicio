@@ -11,7 +11,7 @@
 2. **Nombre y aspecto**: nombre, edad (15–17) y retrato de estilo anime (pelo, ojos, piel, cicatrices, ropa).
 3. **Atributos**: reparto de puntos.
 4. **Tono**: tu afinidad de Aliento, la que se revelará en el Rito de la Vela.
-5. **Arma**: tu arma inicial, siempre de acero común. Ver [ARMAS_TECNICAS_LAZOS.md](ARMAS_TECNICAS_LAZOS.md).
+5. **Arma**: tu arma inicial, siempre de acero común, **elegida entre las que tu origen permite** (ver §8). Ver [ARMAS_TECNICAS_LAZOS.md](ARMAS_TECNICAS_LAZOS.md).
 6. **Entrenamientos**: en qué eres bueno.
 7. **Ideal**: lo que crees. Será la semilla de tu primer Juramento.
 8. **Resumen**: compruebas la ficha y empiezas el prólogo.
@@ -140,8 +140,8 @@ Cada origen da **2 entrenamientos**, **un objeto**, **Conocimientos iniciales**,
 > **Tono**: Trueno. **Ideal**: *«Entender es el primer paso para salvar.»*
 > **Vida** 14 · **Aliento** 8 · **Preparativos** 4 · **Defensa** 13.
 > **Entrenamientos**: Supervivencia, Combate, Reflejos, Deducción, Percepción, Medicina.
-> **Movimientos**: *Destello* (Trueno) y *el Movimiento de Genzō*.
-> **Arma**: espada de acero común. Con Trueno, su Infusión es la **Hoja de rayo**.
+> **Movimientos**: *el Movimiento de Genzō*. *Destello* (Trueno) se desbloquea en el Rito de la Vela del prólogo.
+> **Arma**: arco de caza (20 flechas). Su Infusión con Trueno, la **Flecha relámpago**, está sellada hasta que aprenda a infundir.
 > **Objeto**: farol de estelita.
 >
 > Con Ingenio 4 y Deducción, Aya tiene buenas posibilidades de descubrir el patrón del Hueco a tiempo… y de salvar a su madre.
@@ -154,3 +154,30 @@ Cada origen da **2 entrenamientos**, **un objeto**, **Conocimientos iniciales**,
 2. ¿Está bien la **escala 1–5**, o prefieres algo más clásico tipo 3–18?
 3. ¿Te convencen los **Conocimientos** (el motor sabe lo que tu personaje sabe)?
 4. **Propuesta para el primer origen jugable: Kirasame.** Prueba casi todo a la vez: combate, Huecos, deducción, una decisión moral y el enlace con el Examen de Vigía. ¿Te parece bien, o prefieres otro?
+
+
+---
+
+## 8 · Desbloqueo progresivo
+
+**No se empieza con todo.** Al crear el personaje solo tienes lo que de verdad sabrías a tu edad y en tu vida. El resto se **desbloquea en la historia**: un maestro, un objeto, un descubrimiento o una criatura que te acepta. El motor registra cada desbloqueo y su motivo, y la IA no puede concederlos por su cuenta.
+
+| Al empezar tienes | Sellado hasta que la historia lo abra |
+|---|---|
+| Atributos, entrenamientos e Ideal | **El primer Movimiento de tu Tono**: el Tono se elige al crear, pero se **revela en el Rito de la Vela** del prólogo, y solo entonces aprendes su Movimiento |
+| Las Formas que te enseñó tu gente (en Kirasame, la Forma de Genzō) | **La Infusión**: alguien debe enseñarte a llevar el Aliento al acero, o lo descubres en un momento límite |
+| **Un arma** de las que permite tu origen | **El resto de familias de armas**: hay que conseguir el arma **y** aprender a usarla (un maestro o un combate real) |
+| | **Técnicas propias**: llegan cuando dominas tu primer Movimiento y alguien te muestra que las Formas se pueden inventar |
+| | **Lazos**: hace falta aprender el **Rito de Llamada** y ganarse a la primera criatura |
+| | **Fusión de Lazos**: Temple 4 y al menos dos Lazos vivos |
+
+**Armas iniciales por origen**
+
+| Origen | Puedes empezar con | Primera arma que la historia puede darte |
+|---|---|---|
+| Kirasame | Bastón de bambú o arco de caza | **La espada rota de Genzō** |
+| Hjaldmark | Lanza o guanteletes | El hacha de tu padre (espadón) |
+| Ceniza | Dagas gemelas | — |
+| Mil Velas | Dagas gemelas o arco | — |
+| Vael | Bastón | — |
+| Mirr | Bastón improvisado | Lo que puedas fabricar con Artificio |

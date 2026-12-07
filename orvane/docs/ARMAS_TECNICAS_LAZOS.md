@@ -114,6 +114,9 @@ Diseñarla no basta: hay que **entrenarla**.
 
 Un **Lazo** es un contrato entre tú y una criatura viva: un animal, una bestia de la Niebla o una criatura mágica. Es **distinto del Pacto**: el Pacto es uno solo, con un Eco, y te da un Don. Los Lazos pueden ser **varios**, y cada uno es una criatura real con su carácter.
 
+### Antes de nada: el Rito de Llamada
+Para tener Lazos primero hay que **aprender el Rito de Llamada**: dibujar el **círculo de llamada**, un patrón de Trazado sencillo. Al principio se traza en papel o en tierra, y con práctica, sobre la propia palma. Sin ese saber, ninguna criatura puede vincularse a ti. Es un **desbloqueo de la historia**: alguien te lo enseña o lo encuentras escrito.
+
 ### Cómo se forja un Lazo: el Rito de Doma
 La criatura no se compra ni se regala: tiene que **aceptarte**. Hay tres caminos, y la criatura elige cuáles admite según su naturaleza:
 
@@ -121,7 +124,13 @@ La criatura no se compra ni se regala: tiene que **aceptarte**. Hay tres caminos
 - **Ganártela**: la salvas, la alimentas o la proteges durante días. Funciona con animales y criaturas heridas o solitarias.
 - **Entenderla**: descubres qué quiere de verdad y se lo ofreces. Es la vía del Ingenio, con una deducción a partir de pistas.
 
-Al aceptar el Lazo, la criatura se convierte en **una marca en tu piel** y, cuando no la llamas, **descansa en tu sombra**.
+Al aceptar el Lazo, el círculo se graba como **una marca en la palma de tu mano**, y la criatura, cuando no la llamas, **descansa en tu sombra**.
+
+### Resonancia: crecer juntos
+Las criaturas crecen **cazando, luchando y viviendo contigo**. Cada vez que una criatura de tus Lazos sube de nivel, **tu Aliento máximo sube 1**: su fuerza resuena en la tuya. Si la pierdes, pierdes también esa resonancia.
+
+### El Bestiario
+Cada criatura tiene una **entrada en el Bestiario** que se completa **estudiándola**: observándola, leyendo o con una tirada de Naturaleza o Deducción. Saber qué come, qué teme y qué respeta abre la vía *Entenderla* del Rito de Doma, y también te enseña cómo vencerla.
 
 ### Llamar a una criatura
 - Para **invocarla** gastas Aliento según su tamaño: pequeña 1, mediana 2, grande 4, colosal 6.
@@ -164,13 +173,22 @@ Es un recurso desesperado y trágico, pensado para momentos en que no queda nada
 
 ---
 
-## 5 · Cómo encaja con lo que ya existe
+## 5 · Desbloqueo progresivo
+
+Nada de esto está disponible desde el principio (ver [CREACION.md §8](CREACION.md)):
+- **Armas**: empiezas con una de las que permite tu origen. Cada familia nueva exige **tener el arma y aprender a usarla**.
+- **Infusión**: sellada hasta que alguien te enseñe a llevar el Aliento al acero.
+- **Técnicas propias**: selladas hasta que domines tu primer Movimiento y alguien te muestre que las Formas se inventan.
+- **Lazos**: sellados hasta que aprendas el Rito de Llamada.
+- **Fusión**: sellada hasta Temple 4 y dos Lazos vivos.
+
+## 6 · Cómo encaja con lo que ya existe
 
 | Ya existía | Qué cambia |
 |---|---|
 | **Atributos** | La **Agilidad** dispara arcos y la **Puntería** se añade como entrenamiento. El **Temple** limita los Lazos y las Técnicas. El **Ingenio** diseña Técnicas y abre la vía *Entenderla* de los Lazos. |
 | **Aliento** | Ahora se gasta en Movimientos, Infusiones, Técnicas propias e invocaciones. Hay que elegir. |
-| **Creación del personaje** | Se añade un paso nuevo: **arma inicial**. No se empieza con Lazos ni con Técnicas propias: se ganan en la historia. |
+| **Creación del personaje** | Se añade un paso nuevo: **arma inicial**, limitada por el origen. No se empieza con Infusión, Lazos ni Técnicas propias: se ganan en la historia. |
 | **Pacto con un Eco** | Sigue siendo único y llega en el Acto II. Un Don puede potenciar Lazos o Infusiones, según su naturaleza. |
 | **Kirasame** | El prólogo puede incluir tu **primer Lazo** (el zorro de lluvia, ganándotelo) y tu **primera Infusión**: el farol de estelita de tu casa contiene suficiente estelita para una punta de flecha o un filo. |
 
@@ -181,4 +199,4 @@ Es un recurso desesperado y trágico, pensado para momentos en que no queda nada
 1. ¿Te gusta que los Lazos sean **varios**, que **mueran para siempre** y que se pueda **heredar** su habilidad?
 2. Las Técnicas propias: ¿te gusta diseñarlas con piezas y restricciones? ¿Prefieres más libertad (describirla con tus palabras y que el motor la ajuste) o más guiado?
 3. ¿Añadirías alguna **familia de arma** (guadaña, cadenas, abanicos de guerra, hacha…)?
-4. *La leyenda del hechicero*: ¿de qué libro se trata, y qué es lo que más te gusta de él? Así me aseguro de inspirarme en lo correcto.
+4. ~~¿De qué libro se trata *La leyenda del hechicero*?~~ **Decidido**: Taran Matharu. Añadidos el círculo de llamada, la marca en la palma, la resonancia y el Bestiario.

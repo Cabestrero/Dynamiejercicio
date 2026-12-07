@@ -249,3 +249,63 @@ label,.field-label{display:block;font-weight:700;font-size:14px;margin:18px 0 8p
 .tech-total b{font-family:var(--display);font-size:22px}
 .warn{color:#8a2a1e}
 .paper button.ghost{color:var(--sumi);border-color:#b9ae96}
+
+/* ---------- Sellado (desbloqueo progresivo) ---------- */
+.weapon.sealed{opacity:.5}
+.seal-note{font-size:12px;color:var(--star)}
+.sealed-li{opacity:.6;font-style:italic}
+.sealed-box{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px dashed #0003;border-radius:10px;margin-bottom:8px}
+.seal-mark{flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--seal);box-shadow:inset 0 0 0 3px #e0d8c5,0 0 0 1px var(--seal)}
+.open-box{padding:10px 12px;border:1px solid var(--star-deep);border-radius:10px;margin-bottom:8px;background:#d6ebe5}
+.progress{margin-top:18px}
+.progress-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 28px}
+.weapon-progress{list-style:none;padding:0!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.weapon-progress li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.weapon-progress li.sealed{opacity:.45}
+.weapon-progress li .small{flex-basis:100%;margin-left:38px;margin-top:-8px}
+.sheet-tono.pending{color:#a8a294;font-weight:500}
+
+/* ---------- Navegación de partida ---------- */
+.tabs{display:flex;gap:4px;background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.tabs button{min-height:36px;padding:4px 16px;border:none;background:none;border-radius:9px}
+.tabs button.on{background:var(--star);color:#0d1d1b;font-weight:700}
+.world-tabs{display:flex;gap:6px;margin:4px 0 16px}
+.world-tabs button{border-radius:999px}
+.world-tabs button.on{background:var(--paper);color:var(--sumi);border-color:var(--paper);font-weight:700}
+
+/* ---------- Mapa ---------- */
+.map-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+@media (max-width:900px){.map-layout{grid-template-columns:1fr}}
+.map-frame{margin:0}
+.map{width:100%;height:auto;display:block;border-radius:18px;background:#10141c}
+.map-niebla{fill:#8b93a3;font:600 16px var(--body);letter-spacing:.3em}
+.map-region{cursor:pointer;outline:none}
+.map-region .land{stroke:#0b0e14;stroke-width:2;transition:fill 160ms ease}
+.map-region .hit{fill:transparent;stroke:#3a4456;stroke-dasharray:4 6}
+.map-region.rumor .land{fill:url(#unknown)}
+.map-region.visited .land{fill:#3d5a55;stroke:var(--star)}
+.map-region.sel .land{stroke:var(--paper);stroke-width:3}
+.map-region:focus-visible .land{stroke:var(--star);stroke-width:4}
+@media (hover:hover) and (pointer:fine){.map-region.rumor:hover .land{fill:#2c3647}}
+.map-label{fill:#d8d2c3;font:700 17px var(--display);pointer-events:none;paint-order:stroke;stroke:#10141c;stroke-width:4px}
+.map-region.rumor .map-label{fill:#9aa2b1}
+.map-place{pointer-events:none}
+.map-place circle{fill:var(--paper);stroke:#10141c;stroke-width:2}
+.map-place text{fill:var(--paper);font:500 14px var(--body);paint-order:stroke;stroke:#10141c;stroke-width:4px}
+.region-card{position:sticky;top:16px}
+.region-epithet{font-family:var(--display);color:var(--sumi2);margin-top:-6px}
+.danger{display:inline-flex;gap:3px;vertical-align:middle}
+.danger i{width:10px;height:10px;border-radius:2px;background:#0002;transform:rotate(45deg)}
+.danger i.on{background:var(--seal)}
+.region-list{list-style:none;padding:0!important;display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}
+.region-list button{background:#f6f2e8;color:var(--sumi);border-color:#b9ae96}
+.region-list button.on{background:var(--sumi);color:var(--paper)}
+
+/* ---------- Códice y Bestiario ---------- */
+.codex .seg{margin-bottom:14px}
+.codex-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
+.codex-list > p{grid-column:1/-1}
+.codex-entry h3{margin-top:0}
+.said-label{display:block;font-size:12px;font-weight:700;color:var(--sumi2);margin-bottom:2px}
+.codex-truth{border-left:3px solid var(--seal);padding-left:10px}
+.codex-more{color:var(--seal);font-style:italic}

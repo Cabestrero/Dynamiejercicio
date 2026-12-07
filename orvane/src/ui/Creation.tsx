@@ -13,6 +13,7 @@ import { setApp, startGame } from '../state/store';
 import { Candle } from './Candle';
 import { WeaponIcon } from './WeaponIcon';
 import { RANGE_NAME, WEAPONS, infusionFor, weaponById, type WeaponFamily } from '../data/combat';
+import { STARTING_WEAPONS, STARTING_WEAPON_NAME } from '../data/unlocks';
 import { Portrait } from './Portrait';
 
 const STEPS = ['Origen', 'Nombre y aspecto', 'Atributos', 'Tono', 'Arma', 'Entrenamientos', 'Ideal', 'Resumen'] as const;
@@ -89,7 +90,7 @@ export function Creation() {
             <p className="lede">El origen decide dónde empieza tu historia, quién es tu gente y qué herida llevas. El nombre y el aspecto los eliges tú después.</p>
             <div className="origins">
               {ORIGINS.map(or => (
-                <button key={or.id} className={`origin ${origin === or.id ? 'sel' : ''}`} disabled={!or.playable} onClick={() => { setOrigin(or.id); setTono(null); setFree([]); }} aria-pressed={origin === or.id}>
+                <button key={or.id} className={`origin ${origin === or.id ? 'sel' : ''}`} disabled={!or.playable} onClick={() => { setOrigin(or.id); setTono(null); setFree([]); setWeapon(null); }} aria-pressed={origin === or.id}>
                   <span className="origin-title">«{or.title}»</span>
                   <span className="origin-name">{or.name}</span>
                   <span className="origin-place">{or.place}</span>
@@ -136,7 +137,7 @@ export function Creation() {
 
           {step === 3 && <section className="rite">
             <h2>El Rito de la Vela</h2>
-            <p className="lede">A los doce años, una vela de estelita sobre la palma revela la naturaleza de tu Aliento. Cada Tono domina al siguiente: Ceniza → Céfiro → Roca → Trueno → Marea → Ceniza.</p>
+            <p className="lede">A los quince años, una vela de estelita sobre la palma revela la naturaleza de tu Aliento. Elige qué revelará tu llama: el Rito llegará en el prólogo, y solo entonces aprenderás su primer Movimiento. Cada Tono domina al siguiente: Ceniza → Céfiro → Roca → Trueno → Marea → Ceniza.</p>
             <div className="rite-stage">
               <Candle tono={tono} size={330} />
               <div className="rite-read" aria-live="polite">
@@ -144,7 +145,7 @@ export function Creation() {
                   <p className="rite-flame">La llama {tonoById(tono)!.flame}.</p>
                   <p className="rite-tono" style={{ color: tonoById(tono)!.color }}>{tonoById(tono)!.name}</p>
                   <p className="small">{tonoById(tono)!.style}.</p>
-                  <p className="small"><b>{tonoById(tono)!.movement.name}</b>: {tonoById(tono)!.movement.text}</p>
+                  <p className="small"><b>{tonoById(tono)!.movement.name}</b> (lo aprenderás en el Rito): {tonoById(tono)!.movement.text}</p>
                   <p className="small muted">Entrenamiento que aporta: {skillById(tonoById(tono)!.skill)!.name}.</p>
                 </> : <p className="rite-flame">Sostén la vela. Elige qué revela la llama.</p>}
               </div>
@@ -160,16 +161,18 @@ export function Creation() {
 
           {step === 4 && <section>
             <h2>Tu arma</h2>
-            <p className="lede">Empiezas con un arma de acero común que ya has entrenado (Maestría 1). Puedes cargarla con tu Tono, pero el acero común <b>se agrieta</b> con la Infusión: solo la estelita la aguanta siempre.</p>
+            <p className="lede">Empiezas con un arma de las que tu vida te ha dado, de acero o madera común, y ya entrenada (Maestría 1). Las demás armas <b>se desbloquean en la historia</b>: hay que conseguirlas y aprender a usarlas. Lo mismo pasa con la Infusión, que te permitirá cargar el arma con tu Tono.</p>
             <div className="weapons">
-              {WEAPONS.map(w => { const inf = tono ? infusionFor(tono, w.id) : null; return (
-                <button key={w.id} className={`weapon ${weapon === w.id ? 'on' : ''}`} aria-pressed={weapon === w.id} onClick={() => setWeapon(w.id)}>
+              {[...WEAPONS].sort((a, b) => Number(STARTING_WEAPONS[origin].includes(b.id)) - Number(STARTING_WEAPONS[origin].includes(a.id))).map(w => {
+                const inf = tono ? infusionFor(tono, w.id) : null; const open = STARTING_WEAPONS[origin].includes(w.id); return (
+                <button key={w.id} className={`weapon ${weapon === w.id ? 'on' : ''} ${open ? '' : 'sealed'}`} disabled={!open} aria-pressed={weapon === w.id} onClick={() => setWeapon(w.id)}>
                   <WeaponIcon family={w.id} />
                   <span className="weapon-text">
-                    <span className="weapon-name">{w.name}</span>
+                    <span className="weapon-name">{(open && STARTING_WEAPON_NAME[origin]?.[w.id]) || w.name}</span>
+                    {!open && <span className="seal-note">Se desbloquea en la historia</span>}
                     <span className="weapon-meta">{w.damage} · {RANGE_NAME[w.range]} · {w.attack.map(a => ATTRIBUTES.find(x => x.id === a)!.name).join(' o ')}</span>
                     <span className="weapon-trait">{w.trait}</span>
-                    {inf && <span className="weapon-inf" style={{ ['--tc' as string]: tonoById(tono!)!.color }}><b>Infusión: {inf.name}.</b> {inf.text}</span>}
+                    {inf && open && <span className="weapon-inf" style={{ ['--tc' as string]: tonoById(tono!)!.color }}><b>Infusión (sellada): {inf.name}.</b> {inf.text}</span>}
                   </span>
                 </button>); })}
             </div>
@@ -270,8 +273,8 @@ function SheetPreview({ input }: { input: CreationInput }) {
       <div className="detail-grid">
         <div><h4>Atributos</h4><ul className="attr-list">{ATTRIBUTES.map(a => <li key={a.id}><span>{a.name}</span><b>{input.attributes[a.id]}</b></li>)}</ul></div>
         <div><h4>Entrenamientos (+2)</h4><p>{skills.map(s => skillById(s)!.name).join(', ')}</p>
-          <h4>Movimientos</h4><ul>{[t.movement, ...(o.extraMovement ? [o.extraMovement] : [])].map(m => <li key={m.id}><b>{m.name}</b>: {m.text}</li>)}</ul></div>
-        <div><h4>Arma</h4><p>{weaponById(input.weapon)!.name} de acero común. Infusión: <b>{infusionFor(input.tono, input.weapon).name}</b>.</p><h4>Llevas</h4><p>{o.item}</p><h4>Sabes</h4><ul>{o.knowledge.map(k => <li key={k}>{k}</li>)}</ul></div>
+          <h4>Movimientos</h4><ul>{o.extraMovement && <li><b>{o.extraMovement.name}</b>: {o.extraMovement.text}</li>}<li className="sealed-li"><b>{t.movement.name}</b>: se aprende en el Rito de la Vela.</li></ul></div>
+        <div><h4>Arma</h4><p>{STARTING_WEAPON_NAME[input.origin]?.[input.weapon] ?? weaponById(input.weapon)!.name}{input.weapon === 'arco' ? ' y 20 flechas' : ''}. Su Infusión, <b>{infusionFor(input.tono, input.weapon).name}</b>, está sellada.</p><h4>Llevas</h4><p>{o.item}</p><h4>Sabes</h4><ul>{o.knowledge.map(k => <li key={k}>{k}</li>)}</ul></div>
       </div>
     </div>
   );

@@ -17,5 +17,14 @@ export interface CampaignState {
   inventory: string[];
   /** Capítulo actual. De momento, solo el prólogo del origen. */
   chapter: { id: string; scene: number };
+  /** Desbloqueos (poderes y armas). Ver data/unlocks.ts. */
+  unlocks: string[];
+  unlockLog: { id: string; reason: string; at: string }[];
+  /** Entradas y capas del Códice conocidas. */
+  codex: string[];
+  /** Regiones visitadas (el resto se ve en el mapa como «de oídas»). */
+  visited: string[];
+  /** Nivel de estudio de cada criatura (1 vista, 2 estudiada, 3 comprendida). */
+  bestiary: Record<string, number>;
   nextId: number;
 }
