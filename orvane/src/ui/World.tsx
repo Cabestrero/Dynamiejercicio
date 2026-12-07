@@ -60,11 +60,13 @@ function WorldMap({ visited }: { visited: string[] }) {
         <figcaption className="small muted">Las regiones que has pisado se ven con detalle; el resto solo las conoces de oídas.</figcaption>
       </figure>
       <aside className="paper region-card" aria-live="polite">
+        <div className="region-body" key={sel}>
         <h2>{r.name}</h2>
         <p className="region-epithet">{r.epithet}</p>
         <p>{r.common}</p>
         {been ? <p>{r.detail}</p> : <p className="sealed-li small">No has estado aquí. Lo que sabes es lo que cuenta la gente.</p>}
         <p className="small">Peligro: <span className="danger" aria-label={`${r.danger} de 5`}>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < r.danger ? 'on' : ''} />)}</span></p>
+        </div>
         <ul className="region-list" aria-label="Todas las regiones">{REGIONS.map(g => <li key={g.id}>
           <button className={`small ${sel === g.id ? 'on' : ''}`} onClick={() => setSel(g.id)}>{g.name}{visited.includes(g.id) ? ' ✓' : ''}</button></li>)}</ul>
       </aside>

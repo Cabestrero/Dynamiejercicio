@@ -153,7 +153,7 @@ Cada origen da **2 entrenamientos**, **un objeto**, **Conocimientos iniciales**,
 1. ¿Te gustan los **seis atributos**, sobre todo que haya un Ingenio y un Temple separados?
 2. ¿Está bien la **escala 1–5**, o prefieres algo más clásico tipo 3–18?
 3. ¿Te convencen los **Conocimientos** (el motor sabe lo que tu personaje sabe)?
-4. **Propuesta para el primer origen jugable: Kirasame.** Prueba casi todo a la vez: combate, Huecos, deducción, una decisión moral y el enlace con el Examen de Vigía. ¿Te parece bien, o prefieres otro?
+4. **Los seis orígenes se pueden elegir al crear el personaje** (ver ORIGENES.md, «Lo que da cada origen»). El primer prólogo jugable será Kirasame.
 
 
 ---

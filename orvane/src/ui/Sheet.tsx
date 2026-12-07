@@ -9,6 +9,7 @@ import { exportFile, saveGame, setApp, useApp } from '../state/store';
 import { Portrait } from './Portrait';
 import { TechniqueWorkshop } from './TechniqueWorkshop';
 import { WeaponIcon } from './WeaponIcon';
+import { OriginScene, SealMark } from './OriginScene';
 
 /** Ofrece el JSON para descargar: capacidad «downloads» del artefacto; si no existe, enlace local. */
 async function download(filename: string, text: string): Promise<string> {
@@ -46,7 +47,7 @@ export function GameNav() {
 /** Bloque sellado: muestra qué es y cómo se desbloquea, nunca su contenido. */
 function Sealed({ id, children }: { id: string; children?: React.ReactNode }) {
   const u = unlockById(id)!;
-  return <div className="sealed-box"><span className="seal-mark" aria-hidden="true" /><div><b>{u.name}</b> · sellado<div className="small">{u.how}</div>{children}</div></div>;
+  return <div className="sealed-box"><SealMark /><div><b>{u.name}</b> · sellado<div className="small">{u.how}</div>{children}</div></div>;
 }
 
 export function Sheet() {
@@ -61,6 +62,7 @@ export function Sheet() {
       <GameNav />
       <div className="sheet-grid">
         <section className="sheet-id">
+          <OriginScene origin={c.origin} ambient className="id-scene" />
           <Portrait a={c.appearance} tono={rite ? c.tono : null} size={230} title={`Retrato de ${c.name}`} />
           <h1 className="sheet-name">{c.name}</h1>
           <p className="sheet-sub">{c.age} años · {o.name}</p>
@@ -102,7 +104,7 @@ export function Sheet() {
           <ul>{game.knowledge.map(k => <li key={k.id}>{k.text}</li>)}</ul>
           <h3>Tu gente</h3>
           <ul className="bonds">{game.bonds.map(b => (
-            <li key={b.npc}><span><b>{b.npc}</b>, {b.role}</span>
+            <li key={b.npc} title={originById(c.origin)!.bonds.find(x => x.npc === b.npc)?.about}><span><b>{b.npc}</b>, {b.role}</span>
               <span className={`bond ${b.value >= 0 ? 'pos' : 'neg'}`} aria-label={`Vínculo ${b.value}`}><i style={{ transform: `scaleX(${Math.abs(b.value) / 100})` }} /></span></li>))}</ul>
           <h3>Llevas</h3>
           <ul>{game.inventory.map(i => <li key={i}>{i}</li>)}</ul>
@@ -144,7 +146,9 @@ export function Sheet() {
 
       <div className="next-piece paper">
         <h2>«{o.title}»</h2>
-        <p>Tu personaje está creado y guardado. El prólogo jugable de Kirasame es la siguiente pieza: en él llegarán tu Rito de la Vela y tus primeros desbloqueos.</p>
+        <p className="small muted">{o.place}</p>
+        <ol className="prologue">{o.prologue.map(p => <li key={p}>{p}</li>)}</ol>
+        <p>Tu personaje está creado y guardado. El prólogo jugable es la siguiente pieza: en él llegarán tu Rito de la Vela y tus primeros desbloqueos.</p>
       </div>
     </div>
   );

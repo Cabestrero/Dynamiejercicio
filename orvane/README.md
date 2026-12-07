@@ -11,6 +11,8 @@ Un RPG narrativo nuevo, con un mundo original. Es un proyecto separado de `aetho
    - ✅ Armas e Infusión en la creación; cuaderno de técnicas propias (diseño validado por el motor); huecos de Lazos en la ficha.
    - ✅ Desbloqueo progresivo: Rito, Infusión, Técnicas, Lazos, Fusión y cada familia de armas empiezan sellados y se abren en la historia (con registro del motivo).
    - ✅ El mundo dentro del juego: mapa con niebla de guerra, Códice por capas (lo que se cuenta / la verdad) y Bestiario por niveles de estudio.
+   - ✅ Los seis orígenes jugables en la creación, cada uno con su paisaje animado, su gente, su Movimiento propio y su parte del mundo.
+   - ✅ Rediseño visual: tinta y papel, paisajes de origen con clima, transiciones con dirección y entrada de portada.
    - ⏭️ Prólogo jugable de Kirasame: «El farol apagado».
 
 ## Desarrollo

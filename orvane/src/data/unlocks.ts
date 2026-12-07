@@ -21,5 +21,9 @@ export const STARTING_WEAPONS: Record<OriginId, WeaponFamily[]> = {
 /** Nombre del arma inicial según el origen (es la misma familia, con sabor local). */
 export const STARTING_WEAPON_NAME: Partial<Record<OriginId, Partial<Record<WeaponFamily, string>>>> = {
   kirasame: { baston: 'Bastón de bambú', arco: 'Arco de caza' },
+  hjaldmark: { lanza: 'Lanza de la Compañía', guanteletes: 'Guanteletes tachonados' },
+  ceniza: { dagas: 'Cuchillas de los Bajos' },
+  velas: { dagas: 'Cuchillos de aparejo', arco: 'Arco corto de cubierta' },
+  vael: { baston: 'Vara de Trazado' },
   mirr: { baston: 'Bastón improvisado' },
 };

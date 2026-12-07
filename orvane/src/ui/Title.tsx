@@ -19,6 +19,8 @@ function Ring() {
         <path d="M486,112 L490,176" stroke="#8fe0d2" strokeOpacity=".45" strokeWidth="1.4" />
         <circle cx="490" cy="179" r="2.6" fill="#e9fbf7" />
       </g>
+      {/* De vez en cuando cae un fragmento */}
+      <g className="falling"><path d="M0,0 L-3,-26" stroke="#bff3ea" strokeOpacity=".55" strokeWidth="1.2" /><circle r="2" fill="#e9fbf7" /></g>
     </svg>
   );
 }
@@ -33,6 +35,8 @@ export function Title() {
   };
   return (
     <div className="title">
+      <div className="title-sky" aria-hidden="true" />
+      <div className="title-fog" aria-hidden="true" />
       <Ring />
       <h1 className="title-word">Orvane</h1>
       <p className="title-sub">La Era del Anillo Roto</p>

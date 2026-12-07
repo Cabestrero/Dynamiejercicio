@@ -29,10 +29,9 @@ describe('Creación del personaje (CREACION.md)', () => {
     expect(validateCreation(aya({ attributes: { fuerza: 1, agilidad: 1, aguante: 1, ingenio: 1, sentidos: 1, temple: 1 } })).join()).toMatch(/10 puntos/);
   });
 
-  it('no deja elegir entrenamientos repetidos, Tonos ocultos ni orígenes en diseño', () => {
+  it('no deja elegir entrenamientos repetidos ni Tonos ocultos', () => {
     expect(validateCreation(aya({ freeSkills: ['combate', 'percepcion', 'medicina'] })).join()).toMatch(/repite/);
     expect(validateCreation(aya({ tono: 'vacio' })).join()).toMatch(/Tono/);
-    expect(validateCreation(aya({ origin: 'mirr' })).join()).toMatch(/jugable/);
     expect(validateCreation(aya({ name: ' ' })).length).toBeGreaterThan(0);
     expect(validateCreation(aya({ age: 18 })).length).toBeGreaterThan(0);
     expect(() => createCharacter(aya({ ideal: '' }))).toThrow();
@@ -144,5 +143,25 @@ describe('Desbloqueo progresivo y mundo', () => {
     expect(study(g0, 'zorro-lluvia', 2).bestiary['zorro-lluvia']).toBe(2);
     expect(study(g0, 'hueco-menor', 1).bestiary['hueco-menor']).toBe(2); // no se olvida
     expect(visitRegion(g0, 'aurelia').visited).toEqual(['kirasame', 'aurelia']);
+  });
+
+  it('los seis orígenes son jugables, cada uno con su arma, su Movimiento y su mundo', async () => {
+    const { ORIGINS } = await import('../data/creation');
+    const { STARTING_WEAPONS } = await import('../data/unlocks');
+    const { START_CODEX, CODEX, START_BESTIARY, creatureById, START_REGION, regionById } = await import('../data/world');
+    const entryIds = new Set(CODEX.flatMap(e => [e.id, ...(e.layers ?? []).map(l => l.id)]));
+    for (const o of ORIGINS) {
+      const free = (['percepcion', 'deduccion', 'medicina', 'atletismo', 'persuasion'] as const).filter(s => !o.skills.includes(s)).slice(0, 3);
+      const input = aya({ origin: o.id, weapon: STARTING_WEAPONS[o.id][0], tono: o.forcedTono ?? 'trueno', freeSkills: [...free] });
+      const errs = validateCreation(input);
+      if (o.id === 'ceniza') expect(validateCreation({ ...input, tono: 'trueno' }).join()).toMatch(/Tono/);
+      expect(errs, o.id).toEqual([]);
+      const g = newCampaign(input, 7);
+      expect(g.character.movements.map(m => m.id)).toEqual([o.extraMovement!.id]);
+      expect(o.prologue).toHaveLength(5);
+      expect(regionById(START_REGION[o.id])).toBeTruthy();
+      for (const id of START_CODEX[o.id]) expect(entryIds.has(id), `${o.id}: ${id}`).toBe(true);
+      for (const id of Object.keys(START_BESTIARY[o.id])) expect(creatureById(id), id).toBeTruthy();
+    }
   });
 });

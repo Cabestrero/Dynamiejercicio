@@ -15,11 +15,14 @@ import { WeaponIcon } from './WeaponIcon';
 import { RANGE_NAME, WEAPONS, infusionFor, weaponById, type WeaponFamily } from '../data/combat';
 import { STARTING_WEAPONS, STARTING_WEAPON_NAME } from '../data/unlocks';
 import { Portrait } from './Portrait';
+import { OriginScene, SealMark } from './OriginScene';
 
 const STEPS = ['Origen', 'Nombre y aspecto', 'Atributos', 'Tono', 'Arma', 'Entrenamientos', 'Ideal', 'Resumen'] as const;
 
 export function Creation() {
-  const [step, setStep] = useState(0);
+  const [step, setStepRaw] = useState(0);
+  const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
+  const setStep = (n: number) => { setDir(n >= step ? 'fwd' : 'back'); setStepRaw(n); };
   const [origin, setOrigin] = useState<OriginId>('kirasame');
   const [name, setName] = useState('');
   const [age, setAge] = useState(15);
@@ -49,7 +52,7 @@ export function Creation() {
     errors.length === 0,
   ];
   const stepHint = [
-    'Ese origen todavía está en diseño.',
+    'Elige un origen.',
     'Escribe un nombre (2–24 letras).',
     left > 0 ? `Te quedan ${left} puntos por repartir.` : 'Has repartido de más.',
     'Elige tu Tono.',
@@ -59,6 +62,7 @@ export function Creation() {
     errors[0] ?? '',
   ];
 
+  const pickOrigin = (id: OriginId) => { if (id === origin) return; setOrigin(id); setTono(null); setFree([]); setWeapon(null); };
   const pickTono = (t: TonoId) => { setTono(t); setFree(f => f.filter(s => !grantedSkills(origin, t).includes(s))); };
   const toggleSkill = (s: SkillId) => setFree(f => f.includes(s) ? f.filter(x => x !== s) : f.length < FREE_SKILLS ? [...f, s] : f);
   const bump = (id: keyof Attributes, d: number) => setAttrs(a => {
@@ -81,20 +85,33 @@ export function Creation() {
             </li>
           ))}
         </ol>
+        <div className="steps-rail" aria-hidden="true"><i style={{ transform: `scaleX(${step / (STEPS.length - 1)})` }} /></div>
       </header>
 
       <div className="creation-body">
-        <main className="creation-main" key={step}>
+        <main className={`creation-main dir-${dir}`} key={step}>
           {step === 0 && <section>
             <h2>¿De dónde vienes?</h2>
             <p className="lede">El origen decide dónde empieza tu historia, quién es tu gente y qué herida llevas. El nombre y el aspecto los eliges tú después.</p>
-            <div className="origins">
+            <div className="origin-stage">
+              <OriginScene key={origin} origin={origin} ambient label={`Paisaje: ${o.place}`} className="stage-art" />
+              <div className="stage-text" key={`t-${origin}`}>
+                <span className="stage-title">«{o.title}»</span>
+                <span className="stage-name">{o.name} · {o.place}</span>
+                <p className="stage-pitch">{o.pitch}</p>
+              </div>
+            </div>
+            <div className="origin-strip" role="radiogroup" aria-label="Orígenes"
+              onKeyDown={e => {
+                const i = ORIGINS.findIndex(x => x.id === origin); const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+                if (!d) return; e.preventDefault(); const n = ORIGINS[(i + d + ORIGINS.length) % ORIGINS.length];
+                pickOrigin(n.id); (e.currentTarget.querySelector(`[data-o="${n.id}"]`) as HTMLElement | null)?.focus();
+              }}>
               {ORIGINS.map(or => (
-                <button key={or.id} className={`origin ${origin === or.id ? 'sel' : ''}`} disabled={!or.playable} onClick={() => { setOrigin(or.id); setTono(null); setFree([]); setWeapon(null); }} aria-pressed={origin === or.id}>
-                  <span className="origin-title">«{or.title}»</span>
-                  <span className="origin-name">{or.name}</span>
-                  <span className="origin-place">{or.place}</span>
-                  <span className="origin-pitch">{or.pitch}</span>{!or.playable && <span className="origin-soon">Se podrá jugar más adelante</span>}
+                <button key={or.id} data-o={or.id} role="radio" aria-checked={origin === or.id} tabIndex={origin === or.id ? 0 : -1}
+                  className={`origin-thumb ${origin === or.id ? 'sel' : ''}`} onClick={() => pickOrigin(or.id)}>
+                  <OriginScene origin={or.id} />
+                  <span className="thumb-title">{or.title}</span>
                 </button>
               ))}
             </div>
@@ -169,7 +186,7 @@ export function Creation() {
                   <WeaponIcon family={w.id} />
                   <span className="weapon-text">
                     <span className="weapon-name">{(open && STARTING_WEAPON_NAME[origin]?.[w.id]) || w.name}</span>
-                    {!open && <span className="seal-note">Se desbloquea en la historia</span>}
+                    {!open && <span className="seal-note"><SealMark size={16} /> Se desbloquea en la historia</span>}
                     <span className="weapon-meta">{w.damage} · {RANGE_NAME[w.range]} · {w.attack.map(a => ATTRIBUTES.find(x => x.id === a)!.name).join(' o ')}</span>
                     <span className="weapon-trait">{w.trait}</span>
                     {inf && open && <span className="weapon-inf" style={{ ['--tc' as string]: tonoById(tono!)!.color }}><b>Infusión (sellada): {inf.name}.</b> {inf.text}</span>}
@@ -247,17 +264,32 @@ function Swatches({ label, list, value, onPick }: { label: string; list: string[
 
 function OriginDetail({ id }: { id: OriginId }) {
   const o = originById(id)!;
-  if (!o.playable) return null;
+  const weapons = STARTING_WEAPONS[id].map(w => STARTING_WEAPON_NAME[id]?.[w] ?? weaponById(w)!.name);
   return (
-    <div className="paper origin-detail">
-      <h3>Lo que te da «{o.title}»</h3>
-      <div className="detail-grid">
-        <div><h4>Entrenamientos</h4><p>{o.skills.map(s => skillById(s)!.name).join(' y ')}</p></div>
-        <div><h4>Objeto</h4><p>{o.item}</p></div>
-        <div><h4>Sabes</h4><ul>{o.knowledge.map(k => <li key={k}>{k}</li>)}</ul></div>
-        <div><h4>Tu gente</h4><ul>{o.bonds.map(b => <li key={b.npc}><b>{b.npc}</b>, {b.role}</li>)}</ul></div>
-        <div><h4>Herida del pasado</h4><p><b>{o.wound.name}.</b> {o.wound.text}</p></div>
-        <div><h4>Tu hilo</h4><p>{o.thread}</p></div>
+    <div className="paper origin-detail" key={id}>
+      <div>
+        <h3>Tu gente</h3>
+        <ul className="people">{o.bonds.map(b => <li key={b.npc}>
+          <span className="person-name">{b.npc}</span><span className="person-role">{b.role}</span>
+          <span className="person-about">{b.about}</span></li>)}</ul>
+        <div className="od-wound">
+          <p><span className="said-label">Herida del pasado</span><b>{o.wound.name}.</b> {o.wound.text}</p>
+          <p><span className="said-label">Tu hilo</span>{o.thread}</p>
+        </div>
+      </div>
+      <div>
+        <h3>El prólogo</h3>
+        <ol className="prologue">{o.prologue.map(p => <li key={p}>{p}</li>)}</ol>
+        <p className="ingenio"><b>Dónde pesa el ingenio.</b> {o.ingenio}</p>
+        <h3>Empiezas con</h3>
+        <dl className="gives">
+          <dt>Entrenamientos</dt><dd>{o.skills.map(s => skillById(s)!.name).join(' y ')}</dd>
+          <dt>Arma</dt><dd>{weapons.join(' o ')}</dd>
+          <dt>Objeto</dt><dd>{o.item}</dd>
+          {o.extraMovement && <><dt>Movimiento</dt><dd><b>{o.extraMovement.name.split(':')[1]?.trim() ?? o.extraMovement.name}.</b> {o.extraMovement.text}</dd></>}
+          <dt>Sabes</dt><dd>{o.knowledge.join(' · ')}</dd>
+          {o.forcedTono && <><dt>Tono</dt><dd>Tu llama será <b>{tonoById(o.forcedTono)!.name}</b>. Está prohibido.</dd></>}
+        </dl>
       </div>
     </div>
   );

@@ -58,6 +58,10 @@ export const PLACES: { id: string; region: string; name: string; at: [number, nu
   { id: 'tsuyuno', region: 'kirasame', name: 'Tsuyuno', at: [790, 330], public: false },
   { id: 'amagiri', region: 'kirasame', name: 'Amagiri (a cuatro días)', at: [700, 380], public: false },
   { id: 'academia', region: 'vael', name: 'Academia', at: [574, 496], public: true },
+  { id: 'campamento-cuervo', region: 'hjaldmark', name: 'Campamento del Cuervo', at: [430, 200], public: false },
+  { id: 'los-bajos', region: 'aurelia', name: 'Los Bajos', at: [500, 345], public: false },
+  { id: 'garza-terca', region: 'velas', name: 'La Garza Terca', at: [700, 600], public: false },
+  { id: 'valdren', region: 'mirr', name: 'Valdren', at: [340, 340], public: false },
 ];
 
 export const START_REGION: Record<OriginId, string> = { kirasame: 'kirasame', hjaldmark: 'hjaldmark', ceniza: 'aurelia', velas: 'velas', vael: 'vael', mirr: 'mirr' };
@@ -120,19 +124,45 @@ export const CODEX: CodexEntry[] = [
     text: 'Hace quince años el Imperio arrasó Ishmer, acusada de esconder un poder prohibido. Pocos sobrevivieron.' },
   { id: 'kirasame', cat: 'Lugares', title: 'Kirasame',
     text: 'La provincia de la lluvia. Bosques de bambú, montañas con santuarios y aldeas ocultas donde se enseñan las Formas más antiguas. Nadie sale de noche sin farol.' },
+  { id: 'hjaldmark', cat: 'Lugares', title: 'Hjaldmark',
+    text: 'El Norte de fiordos y nieve. Lo gobiernan los Jarls, y sus guerras las pelean compañías mercenarias. Allí un siervo es una propiedad que se compra con grano.' },
+  { id: 'compania-cuervo', cat: 'Facciones', title: 'La Compañía del Cuervo',
+    text: 'Mercenarios al servicio del Jarl que mejor pague. Los manda Hrafn el Tuerto, que nunca pierde un asedio.',
+    layers: [{ id: 'cuervo-plan', title: 'Lo que prepara Hrafn', text: 'Hrafn lleva veinte años preparando la caída de todos los Jarls.' }] },
+  { id: 'aurelia', cat: 'Lugares', title: 'Aurelia',
+    text: 'La capital del Imperio: torres doradas, la Academia de Inquisidores y el palacio del Emperador Eterno. Debajo, sin sol, están los Bajos.' },
+  { id: 'los-bajos', cat: 'Lugares', title: 'Los Bajos',
+    text: 'Barrios construidos bajo los cimientos de Aurelia. Viven allí los refugiados, los pobres y los que no quieren ser encontrados.' },
+  { id: 'hermandad', cat: 'Facciones', title: 'La Hermandad de la Ceniza',
+    text: 'Supervivientes de Ishmer que se esconden en los Bajos. El Imperio los llama terroristas.',
+    layers: [{ id: 'hermandad-precio', title: 'Lo que pide a cambio', text: 'La Hermandad no ayuda gratis: recluta portadores de Vacío.' }] },
+  { id: 'velas', cat: 'Lugares', title: 'Las Mil Velas',
+    text: 'Archipiélago libre al sur. No hay rey: manda el Código de la Vela y cada capitán en su barco. El Imperio cobra impuestos a quien puede alcanzar.' },
+  { id: 'codigo-vela', cat: 'Facciones', title: 'El Código de la Vela',
+    text: 'Las leyes de los barcos libres: el botín se reparte, el capitán se vota y nadie abandona a un tripulante en el agua.' },
+  { id: 'vael', cat: 'Lugares', title: 'La isla de Vael',
+    text: 'Una isla entera dedicada al estudio. Su Academia forma a los mejores Trazadores y artífices del Imperio. Sus becas son pocas y caras de mantener.',
+    layers: [{ id: 'vael-biblioteca', title: 'La biblioteca', text: 'Hay secciones de la biblioteca que no salen en ningún plano, y alumnos que entraron en ellas y no volvieron.' }] },
+  { id: 'fracturas', cat: 'El poder', title: 'Las Fracturas',
+    text: 'Lo que le pasa a quien rompe un Juramento: el Eco se cobra parte de su cuerpo o de su mente. Se dice que no tienen cura.' },
+  { id: 'mirr', cat: 'Lugares', title: 'El Silencio de Mirr',
+    text: 'Hace cien años una mañana blanca convirtió en piedra a todo un reino. Nadie entra. Bueno, casi nadie.',
+    layers: [{ id: 'mirr-nombre', title: 'Lo que ocurrió', text: 'Alguien intentó pronunciar el Nombre del Anillo.' }] },
+  { id: 'valdren', cat: 'Lugares', title: 'Valdren',
+    text: 'La ciudad de los artífices de Mirr, cubierta de hiedra. Sus habitantes siguen en las calles, de piedra, haciendo lo que hacían aquella mañana.' },
   { id: 'tsuyuno', cat: 'Lugares', title: 'Tsuyuno',
     text: 'Aldea de cultivo de té en la ladera de una montaña. Unas cuarenta casas, un templo, el taller del alfarero y la linde del bosque de bambú. La ciudad más cercana, Amagiri, está a cuatro días.' },
 ];
 export const codexById = (id: string) => CODEX.find(c => c.id === id);
 
-/** Lo que cada origen sabe al empezar. Las capas (verdades) nunca se saben al empezar. */
+/** Lo que cada origen sabe al empezar. Las capas (verdades) no se saben al empezar, salvo que tu vida dependa de ellas (el Hijo de la Ceniza sabe que existe el Vacío). */
 export const START_CODEX: Record<OriginId, string[]> = {
   kirasame: ['anillo', 'niebla', 'tierras', 'estelita', 'huecos', 'ley-precio', 'aliento', 'rito', 'ecos', 'lazos', 'imperio', 'vigias', 'juegos', 'quiebra', 'purga', 'kirasame', 'tsuyuno'],
-  hjaldmark: ['anillo', 'niebla', 'tierras', 'estelita', 'huecos', 'ley-precio', 'aliento', 'rito', 'imperio', 'juegos', 'quiebra'],
-  ceniza: ['anillo', 'niebla', 'tierras', 'estelita', 'huecos', 'ley-precio', 'rito', 'rito-ocultos', 'imperio', 'juegos', 'quiebra', 'purga'],
-  velas: ['anillo', 'niebla', 'tierras', 'estelita', 'huecos', 'ley-precio', 'rito', 'imperio', 'juegos', 'quiebra'],
-  vael: ['anillo', 'niebla', 'tierras', 'estelita', 'huecos', 'ley-precio', 'aliento', 'rito', 'ecos', 'imperio', 'juegos', 'quiebra', 'abandono', 'purga'],
-  mirr: ['anillo', 'tierras', 'estelita', 'ley-precio', 'rito', 'quiebra'],
+  hjaldmark: ['anillo', 'niebla', 'tierras', 'estelita', 'huecos', 'ley-precio', 'aliento', 'rito', 'imperio', 'juegos', 'quiebra', 'hjaldmark', 'compania-cuervo', 'aurelia'],
+  ceniza: ['anillo', 'niebla', 'tierras', 'estelita', 'huecos', 'ley-precio', 'rito', 'rito-ocultos', 'imperio', 'juegos', 'quiebra', 'purga', 'aurelia', 'los-bajos', 'hermandad'],
+  velas: ['anillo', 'niebla', 'tierras', 'estelita', 'huecos', 'ley-precio', 'rito', 'imperio', 'juegos', 'quiebra', 'velas', 'codigo-vela'],
+  vael: ['anillo', 'niebla', 'tierras', 'estelita', 'huecos', 'ley-precio', 'aliento', 'rito', 'ecos', 'fracturas', 'imperio', 'juegos', 'quiebra', 'abandono', 'purga', 'aurelia', 'vael'],
+  mirr: ['anillo', 'tierras', 'estelita', 'ley-precio', 'rito', 'quiebra', 'mirr', 'valdren'],
 };
 
 // ---------------- Bestiario ----------------
@@ -164,11 +194,25 @@ export const CREATURES: Creature[] = [
     lore: ['Un ciervo con la cornamenta brillante, en los claros donde cayó el Anillo.', 'Su luz revela Huecos y Ecos ocultos.', 'Solo se acerca a quien ha perdido algo que no puede recuperar.'] },
   { id: 'serpiente-niebla', name: 'Serpiente de niebla', kind: 'lazo', region: 'hjaldmark', size: 'grande', tame: 'vencerla',
     lore: ['Una serpiente enorme y pálida en los bordes de la Niebla.', 'Se vuelve invisible dentro de la niebla y constriñe.', 'Respeta solo a quien la vence sin huir de la niebla.'] },
+  { id: 'cabra-fiordo', name: 'Cabra de los fiordos', kind: 'lazo', region: 'hjaldmark', size: 'mediana', tame: 'vencerla',
+    lore: ['Una cabra enorme de cuernos en espiral que trepa paredes de hielo.', 'Embiste a cualquiera que se ponga por encima de ella en la ladera.', 'Sigue a quien aguanta su embestida sin caer.'] },
+  { id: 'rata-farolera', name: 'Rata farolera', kind: 'lazo', region: 'aurelia', size: 'pequena', tame: 'ganartela',
+    lore: ['Ratas de los Bajos con los ojos que brillan como estelita.', 'Conocen cada túnel y huyen del fuego antes de que nadie lo huela.', 'Se quedan con quien comparte su comida cuando no le sobra.'] },
+  { id: 'raya-niebla', name: 'Raya de niebla', kind: 'lazo', region: 'velas', size: 'grande', tame: 'entenderla',
+    lore: ['Una raya gigante que planea sobre el agua en los días de bruma.', 'Sigue corrientes que ningún mapa marca.', 'Solo se acerca a los barcos que entran en la Niebla, y a nadie más.'] },
+  { id: 'buho-biblioteca', name: 'Búho de biblioteca', kind: 'lazo', region: 'vael', size: 'pequena', tame: 'entenderla',
+    lore: ['Un búho pálido que anida en las estanterías más altas de Vael.', 'Ulula delante de los libros que alguien ha escondido.', 'Acepta a quien responde una pregunta que él mismo no sabe.'] },
+  { id: 'lagarto-piedra', name: 'Lagarto de piedra', kind: 'lazo', region: 'mirr', size: 'pequena', tame: 'ganartela',
+    lore: ['Un lagarto gris que se queda tan quieto que parece una estatua más.', 'Se alimenta de líquenes y nota la estelita bajo tierra.', 'Despertó al mismo tiempo que tú. No sabe estar solo.'] },
   { id: 'guardian-eclipse', name: 'El Guardián del Último Eclipse', kind: 'lazo', region: '?', size: 'colosal', tame: 'nunca',
     lore: ['Una leyenda: una bestia que nadie ha domado jamás.', 'Quien la llama sin Lazo la arrastra al combate, y ataca a todos.', 'Si alguien la vence en ese mismo combate, acepta al que la llamó.'] },
 ];
 export const creatureById = (id: string) => CREATURES.find(c => c.id === id);
 export const START_BESTIARY: Record<OriginId, Record<string, number>> = {
   kirasame: { 'hueco-menor': 2, 'zorro-lluvia': 1, 'lobo-ceniciento': 1 },
-  hjaldmark: { 'cuervo-dos-voces': 1 }, ceniza: {}, velas: {}, vael: { 'hueco-menor': 1 }, mirr: {},
+  hjaldmark: { 'cuervo-dos-voces': 1, 'cabra-fiordo': 2, 'serpiente-niebla': 1 },
+  ceniza: { 'rata-farolera': 2, 'hueco-menor': 1 },
+  velas: { 'raya-niebla': 1 },
+  vael: { 'hueco-menor': 1, 'buho-biblioteca': 1, 'guardian-eclipse': 1 },
+  mirr: { 'lagarto-piedra': 1 },
 };

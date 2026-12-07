@@ -360,6 +360,21 @@ Todos los caminos llevan, en el Acto II, a **un examen, una academia o una torre
 - Acertijos **resolubles por el jugador o con tirada de Inteligencia**; la tirada nunca da el mejor resultado.
 - Ritmo: **poco a poco**, revisando cada pieza antes de seguir.
 
+## Lo que da cada origen al crear el personaje
+
+Los seis orígenes son jugables en la creación. Cada uno da dos entrenamientos, un objeto, tres cosas que sabes, un arma inicial y **un Movimiento propio**, que se tiene desde el principio (el Movimiento del Tono llega en el Rito).
+
+| Origen | Arma inicial | Movimiento propio |
+|---|---|---|
+| Kirasame | Bastón de bambú o arco de caza | **Lluvia quieta** (Forma de Genzō): esperas inmóvil y el primero que se acerque recibe tu golpe antes de actuar. |
+| Hjaldmark | Lanza de la Compañía o guanteletes tachonados | **Leer la guardia** (lección de Hrafn): un turno estudiando al rival; tu siguiente ataque gana +2 y no puede pararlo con su arma. |
+| Ceniza | Cuchillas de los Bajos | **Sombra prestada**: en penumbra desapareces de la vista hasta actuar; tu primer golpe desde ahí tiene ventaja. |
+| Mil Velas | Cuchillos de aparejo o arco corto de cubierta | **Paso de cubierta**: nunca pierdes el equilibrio en superficies que se mueven, y tras esquivar puedes moverte gratis. |
+| Vael | Vara de Trazado | **Círculo de anclaje** (cálculo de Corso): quien esté dentro del círculo gana +2 para resistir Movimientos, Dones y Fracturas. |
+| Mirr | Bastón improvisado | **Cuenta exacta**: sabes siempre la hora exacta; una vez por escena prevés el siguiente golpe de un enemigo que has visto actuar (+2 de Defensa contra él). |
+
+Cada origen empieza además con su región visitada en el mapa, sus entradas del Códice (Hjaldmark conoce la Compañía del Cuervo; Ceniza, los Bajos y la Hermandad; Vael, las Fracturas…) y las criaturas de su tierra en el Bestiario: la cabra de los fiordos, la rata farolera, la raya de niebla, el búho de biblioteca y el lagarto de piedra.
+
 ## Pendiente
 
-- ¿Qué origen se prueba primero cuando lo implementemos?
+- Prólogos jugables, uno a uno. El primero será Kirasame.

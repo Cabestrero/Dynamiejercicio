@@ -17,7 +17,7 @@ export function Candle({ tono, size = 200 }: { tono: TonoId | null; size?: numbe
       </defs>
       {!out && <circle className="glow" cx="60" cy="78" r="56" fill="url(#candle-glow)" />}
       <g className="flame-wrap" key={tono ?? 'none'}>
-        {out ? <path d="M60,106 Q56,92 62,80 Q58,70 63,60" stroke="#a59ad6" strokeOpacity=".7" strokeWidth="2.5" fill="none" strokeLinecap="round" className="smoke" />
+        {out ? <path d="M60,106 Q56,92 62,80 Q58,70 63,60" stroke="#c3cad6" strokeOpacity=".7" strokeWidth="2.5" fill="none" strokeLinecap="round" className="smoke" />
           : tono === 'roca' ? <g className="flame"><path d={CRYSTAL} fill={color} /><path d="M60,36 L60,104 M45,74 L75,74" stroke="#fff" strokeOpacity=".45" strokeWidth="1.4" /></g>
             : <g className="flame"><path d={FLAME} fill={color} /><path d="M60,62 Q68,80 65,94 Q62,102 60,102 Q58,102 55,94 Q52,80 60,62Z" fill="#fffaf0" opacity=".75" /></g>}
         {tono === 'trueno' && <g className="sparks" stroke={color} strokeWidth="2.2" strokeLinecap="round" fill="none">

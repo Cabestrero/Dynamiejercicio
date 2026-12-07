@@ -9,7 +9,7 @@ TYPE: Shippori Mincho (títulos, como pincel) + Zen Kaku Gothic New (texto).
   --ink:#10141c;--ink2:#161b26;--slate:#1d2431;--slate2:#283041;--line:#343e52;
   --paper:#ece6d8;--paper2:#e0d8c5;--sumi:#1c1b20;--sumi2:#4a4652;
   --star:#8fe0d2;--star-deep:#3d8f83;--seal:#a8382b;
-  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1);
   --display:'Shippori Mincho','Hiragino Mincho ProN',Georgia,serif;
   --body:'Zen Kaku Gothic New','Hiragino Sans',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -69,8 +69,6 @@ label,.field-label{display:block;font-weight:700;font-size:14px;margin:18px 0 8p
 @media (max-width:900px){.steps li:not(.now) .step-name{display:none}.steps{flex-wrap:nowrap}.step-btn{padding:6px 5px}}
 
 .creation-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
-.creation-main{animation:step-in 220ms var(--ease-out) both}
-@keyframes step-in{from{opacity:0;transform:translateY(6px)}}
 .lede{color:#c9c3b4;max-width:44em}
 .creation-card{position:sticky;top:16px;background:var(--slate);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
 .portrait{display:block;margin:0 auto}
@@ -89,15 +87,6 @@ label,.field-label{display:block;font-weight:700;font-size:14px;margin:18px 0 8p
   .creation-card .derived dd{font-size:16px}
 }
 
-.origins{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin:16px 0}
-.origin{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:14px 16px;border-radius:14px;background:var(--slate);min-height:150px}
-.origin.sel{border-color:var(--star);box-shadow:inset 0 0 0 1px var(--star)}
-.origin-title{font-family:var(--display);font-size:20px;font-weight:700}
-.origin-name{font-size:14px;color:var(--star)}
-.origin-place{font-size:13px;color:#a8a294;margin-bottom:6px}
-.origin-pitch{font-size:14px;color:#d8d2c3;line-height:1.5}
-.origin-soon{font-size:13px;color:var(--star);margin-top:auto;padding-top:8px}
-.origin:disabled{opacity:.55}
 
 /* Papel washi: donde se lee la historia */
 .paper{background:var(--paper);color:var(--sumi);border-radius:14px;padding:18px 20px;box-shadow:0 1px 0 #fff8 inset,0 10px 30px -12px #0009}
@@ -205,7 +194,7 @@ label,.field-label{display:block;font-weight:700;font-size:14px;margin:18px 0 8p
 .next-piece h2{font-size:22px}
 
 @media (prefers-reduced-motion:reduce){
-  .creation-main{animation-name:fade}
+  .creation-main.dir-fwd,.creation-main.dir-back{animation-name:fade}
   .candle .flame,.candle .glow,.candle .sparks,.candle .drops circle,.candle .smoke{animation:none!important}
   .candle .flame-wrap{animation-name:fade}
 }
@@ -255,7 +244,7 @@ label,.field-label{display:block;font-weight:700;font-size:14px;margin:18px 0 8p
 .seal-note{font-size:12px;color:var(--star)}
 .sealed-li{opacity:.6;font-style:italic}
 .sealed-box{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px dashed #0003;border-radius:10px;margin-bottom:8px}
-.seal-mark{flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--seal);box-shadow:inset 0 0 0 3px #e0d8c5,0 0 0 1px var(--seal)}
+.seal-mark{flex:none;display:inline-block;vertical-align:-3px}
 .open-box{padding:10px 12px;border:1px solid var(--star-deep);border-radius:10px;margin-bottom:8px;background:#d6ebe5}
 .progress{margin-top:18px}
 .progress-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 28px}
@@ -309,3 +298,147 @@ label,.field-label{display:block;font-weight:700;font-size:14px;margin:18px 0 8p
 .said-label{display:block;font-size:12px;font-weight:700;color:var(--sumi2);margin-bottom:2px}
 .codex-truth{border-left:3px solid var(--seal);padding-left:10px}
 .codex-more{color:var(--seal);font-style:italic}
+
+/* =====================================================================
+   Rediseño: tinta y papel. Lo memorable son los paisajes de cada origen;
+   alrededor, papel con fibra, trazos de pincel y esquinas casi rectas.
+   ===================================================================== */
+:root{
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .26 0 0 0 0 .18 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --brush-seal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 12' preserveAspectRatio='none'%3E%3Cpath d='M2,7 C30,2 80,2 140,4 C190,5 222,2 238,5 C224,9 190,11 140,9 C90,8 40,11 2,7Z' fill='%23a8382b'/%3E%3C/svg%3E");
+  --brush-star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 12' preserveAspectRatio='none'%3E%3Cpath d='M2,7 C30,2 80,2 140,4 C190,5 222,2 238,5 C224,9 190,11 140,9 C90,8 40,11 2,7Z' fill='%238fe0d2'/%3E%3C/svg%3E");
+  --r:5px}
+
+/* Papel washi con fibra; títulos subrayados a pincel */
+.paper{border-radius:var(--r);background:var(--grain),var(--paper)}
+.paper h2,.creation-main > section > h2{padding-bottom:12px;background:var(--brush-seal) no-repeat left bottom/clamp(90px,30%,150px) 8px}
+.creation-main > section > h2{background-image:var(--brush-star)}
+button,input,.attr,.weapon,.skill,.ideal,.creation-card,.rite-stage,.builder,.sealed-box,.open-box,.map{border-radius:var(--r)}
+.seg button{border-radius:var(--r)}
+.tono{border-radius:var(--r)}
+
+/* Pestañas: texto y un trazo de tinta, no píldoras */
+.tabs,.world-tabs{background:none;border:none;padding:0;gap:20px}
+.tabs button,.world-tabs button{position:relative;background:none;border:none;border-radius:0;padding:4px 2px;min-height:44px;
+  color:#9aa2b1;font-family:var(--display);font-size:17px;font-weight:700;transition:color 160ms ease}
+.tabs button::after,.world-tabs button::after{content:'';position:absolute;left:-4px;right:-4px;bottom:3px;height:7px;background:var(--brush-star) no-repeat center/100% 100%;
+  transform:scaleX(0);transform-origin:left center;transition:transform 260ms var(--ease-out)}
+.tabs button.on,.world-tabs button.on{background:none;color:var(--paper)}
+.tabs button.on::after,.world-tabs button.on::after{transform:scaleX(1)}
+@media (hover:hover) and (pointer:fine){.tabs button:hover:not(.on),.world-tabs button:hover:not(.on){color:var(--paper)}}
+.world-tabs{margin:2px 0 18px;border-bottom:1px solid var(--line)}
+
+/* Pasos de la creación: un hilo que se llena */
+.creation-head{row-gap:6px}
+.steps-rail{flex-basis:100%;height:2px;background:var(--line);overflow:hidden}
+.steps-rail i{display:block;height:100%;background:var(--star);transform-origin:left center;transition:transform 340ms var(--ease-in-out)}
+.creation-main.dir-fwd{animation:step-fwd 240ms var(--ease-out) both}
+.creation-main.dir-back{animation:step-back 240ms var(--ease-out) both}
+@keyframes step-fwd{from{opacity:0;transform:translateX(18px)}}
+@keyframes step-back{from{opacity:0;transform:translateX(-18px)}}
+
+/* ---------- Paisajes de origen ---------- */
+.scene{position:relative;overflow:hidden;background:#0b0e14}
+.scene svg{display:block;width:100%;height:100%}
+.scene-pause{position:absolute;top:10px;right:10px;min-height:34px;padding:4px 10px;font-size:13px;background:#0b0e14b8;border-color:#ffffff26;color:var(--paper)}
+.wx line{stroke:#cfe3e8;stroke-opacity:.38;stroke-width:1.1;animation:wx-rain var(--d) linear infinite}
+.wx-nieve circle{fill:#f1f5f8;opacity:.85;animation:wx-snow var(--d) linear infinite}
+.wx-brasas circle{fill:#9a8f86;opacity:.6;animation:wx-ember var(--d) linear infinite}
+.wx-brasas circle.hot{fill:#e0663a;opacity:.85}
+.wx-paginas rect{fill:#f3e7c4;opacity:.55;transform-box:fill-box;transform-origin:center;animation:wx-page var(--d) linear infinite}
+.wx-polvo circle{fill:#5f5a52;opacity:.4;animation:wx-dust var(--d) ease-in-out infinite alternate}
+@keyframes wx-rain{from{transform:translate(0,-320px)}to{transform:translate(-26px,330px)}}
+@keyframes wx-snow{from{transform:translate(0,-320px)}50%{transform:translate(16px,0)}to{transform:translate(-6px,320px)}}
+@keyframes wx-ember{from{transform:translate(0,320px)}to{transform:translate(22px,-320px)}}
+@keyframes wx-page{from{transform:translate(0,300px) rotate(0)}to{transform:translate(-34px,-320px) rotate(220deg)}}
+@keyframes wx-dust{from{transform:translate(-40px,10px)}to{transform:translate(40px,-30px)}}
+.scene .waves path{animation:wave 7s linear infinite}
+@keyframes wave{to{transform:translateX(80px)}}
+.scene .ship{transform-box:fill-box;transform-origin:center bottom;animation:bob 4.6s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(3px) rotate(1.2deg)}}
+.scene .banner{transform-box:fill-box;transform-origin:left center;animation:flag 2.4s ease-in-out infinite alternate}
+@keyframes flag{to{transform:skewY(4deg) scaleX(.93)}}
+.scene .lantern-glow{animation:lantern 3.2s ease-in-out infinite alternate}
+@keyframes lantern{from{opacity:.6}to{opacity:1}}
+.scene.thumb *{animation:none!important}
+.scene.still *{animation-play-state:paused!important}
+
+/* El escenario del origen elegido */
+.origin-stage{position:relative;margin:16px 0 10px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--ink2)}
+.stage-art{aspect-ratio:640/300;animation:scene-in 360ms var(--ease-out) both}
+@keyframes scene-in{from{opacity:0;transform:scale(1.025)}}
+.stage-text{display:block;padding:14px clamp(16px,3vw,26px) 18px;border-top:1px solid var(--line);animation:text-in 360ms var(--ease-out) 50ms both}
+@keyframes text-in{from{opacity:0;transform:translateY(8px)}}
+.stage-title{display:block;font-family:var(--display);font-weight:800;font-size:clamp(28px,4.4vw,46px);line-height:1.05;text-wrap:balance}
+.stage-name{display:block;color:var(--star);font-size:14px;margin:4px 0 2px}
+.stage-pitch{max-width:42em;margin:0;color:#e6e0d2;text-wrap:pretty}
+.origin-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:16px}
+@media (max-width:760px){.origin-strip{grid-template-columns:repeat(3,1fr)}}
+.origin-thumb{display:flex;flex-direction:column;padding:0;overflow:hidden;background:var(--ink2);text-align:left;border-color:var(--line)}
+.origin-thumb .scene{aspect-ratio:640/300;width:100%}
+.origin-thumb .scene svg{transition:transform 260ms var(--ease-out)}
+.thumb-title{font-family:var(--display);font-weight:700;font-size:15px;line-height:1.2;padding:8px 10px 10px;color:#c9c3b4}
+.origin-thumb.sel{border-color:var(--star);box-shadow:inset 0 0 0 1px var(--star)}
+.origin-thumb.sel .thumb-title{color:var(--paper)}
+@media (hover:hover) and (pointer:fine){.origin-thumb:hover .scene svg{transform:scale(1.03)}}
+
+.origin-detail{display:grid;grid-template-columns:1fr 1fr;gap:8px 34px;align-items:start;animation:fade 240ms ease both}
+.od-wound{margin-top:14px;padding-top:12px;border-top:1px solid #0000001f}
+.origin-detail h3{margin-top:.2em}
+@media (max-width:760px){.origin-detail{grid-template-columns:1fr}}
+.people{list-style:none;padding:0!important;margin:0}
+.people li{display:grid;padding:8px 0;border-top:1px solid #0000001f}
+.people li:first-child{border-top:none;padding-top:0}
+.person-name{font-family:var(--display);font-size:18px;font-weight:700}
+.person-role{font-size:13px;color:var(--sumi2)}
+.person-about{font-size:15px;margin-top:2px}
+.prologue{list-style:none;counter-reset:p;padding:0!important;margin:0 0 .8em}
+.prologue li{counter-increment:p;display:flex;gap:12px;align-items:baseline;padding:3px 0;border-bottom:1px dotted #0003}
+.prologue li::before{content:counter(p);font-family:var(--display);font-weight:800;color:var(--seal);min-width:.9em}
+.ingenio{font-size:15px;border-left:3px solid var(--star-deep);padding-left:10px}
+.gives{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15px}
+.gives dt{font-weight:700;color:var(--sumi2);font-size:13px;padding-top:2px}
+.gives dd{margin:0}
+.od-wound p{font-size:15px}
+.seal-note{display:inline-flex;gap:6px;align-items:center}
+
+/* ---------- Portada: una sola entrada, de arriba abajo ---------- */
+.title{overflow:hidden}
+.title > *{position:relative;z-index:1}
+.title-sky{position:absolute!important;inset:0;z-index:0!important;pointer-events:none;opacity:.8;
+  background-image:radial-gradient(1px 1px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 28% 72%,#fff7,transparent),radial-gradient(1.5px 1.5px at 44% 12%,#fffb,transparent),
+  radial-gradient(1px 1px at 63% 33%,#fff8,transparent),radial-gradient(1px 1px at 78% 64%,#fff6,transparent),radial-gradient(1.5px 1.5px at 88% 22%,#fffa,transparent),
+  radial-gradient(1px 1px at 6% 52%,#fff7,transparent),radial-gradient(1px 1px at 93% 84%,#fff6,transparent),radial-gradient(1px 1px at 52% 88%,#fff5,transparent)}
+.title-fog{position:absolute!important;left:0;right:0;bottom:0;height:34vh;z-index:0!important;pointer-events:none;background:linear-gradient(#3a445600,#3a44563d 60%,#4a556a59)}
+.ring{overflow:visible;animation:ring-in 1100ms var(--ease-out) both}
+@keyframes ring-in{from{clip-path:inset(0 100% 0 0);opacity:.3}to{clip-path:inset(0 0 0 0);opacity:1}}
+.title-word{animation:t-rise 700ms var(--ease-out) 200ms both}
+.title-sub{animation:t-rise 600ms var(--ease-out) 320ms both}
+.title-quote{animation:fade 600ms ease 400ms both}
+.title-actions{animation:t-rise 500ms var(--ease-out) 460ms both}
+.slots,.store-note{animation:fade 500ms ease 560ms both}
+@keyframes t-rise{from{opacity:0;transform:translateY(14px)}}
+.falling{animation:fall 11s linear 2.5s infinite;opacity:0}
+@keyframes fall{0%,82%{transform:translate(486px,178px);opacity:0}84%{opacity:1}100%{transform:translate(470px,330px);opacity:0}}
+
+/* ---------- Ficha: el paisaje detrás del retrato ---------- */
+.id-scene{height:180px;border:1px solid var(--line);border-radius:var(--r)}
+.id-scene + .portrait{margin-top:-84px;position:relative;pointer-events:none}
+.sheet-id .scene-pause{top:6px;right:6px;font-size:12px;min-height:30px;padding:2px 8px}
+@media (max-width:980px){.id-scene{width:100%;max-width:560px}}
+.region-body{animation:region-in 200ms var(--ease-out) both}
+@keyframes region-in{from{opacity:0;transform:translateY(4px)}}
+
+@media (prefers-reduced-motion:reduce){
+  .scene *{animation:none!important}
+  .scene-pause{display:none}
+  .stage-art,.stage-text,.region-body,.ring,.title-word,.title-sub,.title-actions{animation-name:fade!important}
+  .falling{display:none}
+  .tabs button::after,.world-tabs button::after,.steps-rail i{transition:none}
+}
+
+/* Filtros del Códice: índice de un libro, no botones */
+.codex .seg{gap:4px 18px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.codex .seg button{background:none;border:none;border-radius:0;padding:4px 0;min-height:44px;color:#9aa2b1;font-weight:500;position:relative}
+.codex .seg button.on{background:none;color:var(--paper);font-weight:700}
+.codex .seg button.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--star)}
