@@ -258,9 +258,14 @@ export function SettingsView({ g }: { g: CampaignState }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const refresh = async () => { try { setSlots(await getState().saveStore!.list()); } catch (e) { setMsg(`No se pudo listar: ${(e as Error).message}`); } };
   const doImport = (text: string) => { try { const s = importCampaign(text); setGame(s); setMsg('Partida importada correctamente.'); } catch (e) { setMsg(`Error al importar: ${(e as Error).message}`); } };
-  const download = () => {
+  const download = async () => {
     const text = exportCampaign(g); setExported(text);
-    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = `aethoria-${g.character.name}-dia${g.world.day}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); } catch { /* entorno sin descargas: queda el texto para copiar */ }
+    const filename = `aethoria-${g.character.name.replace(/[^\w-]+/g, '_')}-dia${g.world.day}.json`;
+    if (window.claude?.use) {
+      const dl = await window.claude.use('downloads').catch(() => null) as { save(o: { filename: string; data: string }): Promise<unknown> } | null;
+      if (dl) { try { await dl.save({ filename, data: text }); setMsg('Archivo JSON ofrecido para descargar.'); } catch { setMsg('La descarga fue rechazada; puedes copiar el JSON de abajo.'); } return; }
+    }
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); } catch { /* entorno sin descargas: queda el texto para copiar */ }
   };
   const copy = async () => { try { await navigator.clipboard.writeText(exported || exportCampaign(g)); setMsg('JSON copiado al portapapeles.'); } catch { setMsg('El portapapeles no está disponible: selecciona el texto y cópialo a mano.'); } };
 
@@ -294,7 +299,7 @@ export function SettingsView({ g }: { g: CampaignState }) {
           <button className="small ghost" style={{ color: '#7a3b12' }} onClick={async () => { await getState().saveStore!.remove(s.slot); void refresh(); }}>Borrar</button></li>) : <li>No hay partidas guardadas.</li>}</ul>}
       </Section>
       <Section title="Exportar / importar JSON">
-        <div className="row"><button onClick={download}>Exportar JSON</button><button className="dark" onClick={() => void copy()}>Copiar JSON</button>
+        <div className="row"><button onClick={() => void download()}>Exportar JSON</button><button className="dark" onClick={() => void copy()}>Copiar JSON</button>
           <button className="dark" onClick={() => fileRef.current?.click()}>Importar archivo…</button>
           <input ref={fileRef} type="file" accept="application/json,.json" style={{ display: 'none' }} onChange={async e => { const f = e.target.files?.[0]; if (f) doImport(await f.text()); e.target.value = ''; }} /></div>
         {exported && <textarea readOnly rows={5} value={exported} style={{ marginTop: 8, fontFamily: 'monospace', fontSize: 12 }} aria-label="JSON exportado" onFocus={e => e.target.select()} />}
