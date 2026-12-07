@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { ATTRIBUTES, originById, skillById, tonoById, type SkillId } from '../data/creation';
 import { RANGE_NAME, infusionFor, weaponById, INFUSION_COST, WEAPONS } from '../data/combat';
 import { UNLOCKS, unlockById, STARTING_WEAPON_NAME } from '../data/unlocks';
@@ -6,14 +5,13 @@ import { trainingName } from '../engine/character';
 import { bondSlots } from '../engine/technique';
 import { has } from '../engine/progress';
 import { currentNode } from '../engine/story';
-import { exportFile, saveGame, setApp, useApp } from '../state/store';
-import { Portrait } from './Portrait';
+import { setApp, useApp } from '../state/store';
 import { TechniqueWorkshop } from './TechniqueWorkshop';
 import { WeaponIcon } from './WeaponIcon';
 import { OriginScene, SealMark } from './OriginScene';
 
 /** Ofrece el JSON para descargar: capacidad «downloads» del artefacto; si no existe, enlace local. */
-async function download(filename: string, text: string): Promise<string> {
+export async function download(filename: string, text: string): Promise<string> {
   if (window.claude?.use) {
     const dl = await window.claude.use('downloads').catch(() => null) as { save(o: { filename: string; data: string }): Promise<unknown> } | null;
     if (dl) { try { await dl.save({ filename, data: text }); return 'Archivo JSON ofrecido para descargar.'; } catch { return 'La descarga fue rechazada.'; } }
@@ -24,26 +22,6 @@ async function download(filename: string, text: string): Promise<string> {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     return 'Archivo JSON descargado.';
   } catch { return 'Este entorno no permite descargas.'; }
-}
-
-/** Barra superior común a la Ficha y al Mundo. */
-export function GameNav() {
-  const { view, save } = useApp();
-  const [dlMsg, setDlMsg] = useState('');
-  return (
-    <header className="sheet-head">
-      <button className="link" onClick={() => setApp({ view: 'titulo' })}>Menú</button>
-      <nav className="tabs" aria-label="Secciones">
-        <button className={view === 'historia' ? 'on' : ''} aria-current={view === 'historia' ? 'page' : undefined} onClick={() => setApp({ view: 'historia' })}>Historia</button>
-        <button className={view === 'ficha' ? 'on' : ''} aria-current={view === 'ficha' ? 'page' : undefined} onClick={() => setApp({ view: 'ficha' })}>Ficha</button>
-        <button className={view === 'mundo' ? 'on' : ''} aria-current={view === 'mundo' ? 'page' : undefined} onClick={() => setApp({ view: 'mundo' })}>Mundo</button>
-      </nav>
-      <span className="spacer" />
-      <span className={`save-state ${save.state}`} role="status">{dlMsg || (save.state === 'saving' ? 'Guardando…' : save.message ?? '')}</span>
-      <button className="small ghost" onClick={() => saveGame('manual')}>Guardar</button>
-      <button className="small ghost" onClick={async () => { const f = exportFile(); if (f) setDlMsg(await download(f.name, f.text)); }}>Exportar JSON</button>
-    </header>
-  );
 }
 
 /** Bloque sellado: muestra qué es y cómo se desbloquea, nunca su contenido. */
@@ -61,17 +39,15 @@ export function Sheet() {
   const rite = has(game, 'rito');
   return (
     <div className="sheet">
-      <GameNav />
-      <div className="sheet-grid">
-        <section className="sheet-id">
-          <OriginScene origin={c.origin} ambient className="id-scene" />
-          <Portrait a={c.appearance} tono={rite ? c.tono : null} size={230} title={`Retrato de ${c.name}`} />
+      <header className="sheet-banner">
+        <OriginScene origin={c.origin} ambient className="id-scene" />
+        <div className="sheet-banner-text">
           <h1 className="sheet-name">{c.name}</h1>
-          <p className="sheet-sub">{c.age} años · {o.name}</p>
-          {rite ? <p className="sheet-tono" style={{ ['--tc' as string]: t.color }}><span className="tono-dot" />Tono {t.name}</p>
-            : <p className="sheet-tono pending">Tono por revelar en el Rito</p>}
+          <p className="sheet-sub">{c.age} años · {o.name}{rite ? <> · <span className="sheet-tono" style={{ ['--tc' as string]: t.color }}><span className="tono-dot" />Tono {t.name}</span></> : ' · Tono por revelar en el Rito'}</p>
           <p className="ideal-quote">«{c.ideal}»</p>
-        </section>
+        </div>
+      </header>
+      <div className="sheet-grid">
 
         <section className="paper sheet-stats">
           <h2>Ficha</h2>

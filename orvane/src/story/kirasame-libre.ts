@@ -12,7 +12,7 @@ const HUECO = { hp: 6, def: 11, atk: 3, dmg: '1d6' };
 
 /** Quién sobrevive a la noche del ataque. Lo decide el motor con lo que el jugador hizo antes y durante. */
 export function sobrevivientes(l: LibreState) {
-  const presente = !l.flags['lejos_de_la_aldea'];
+  const presente = !l.flags['lejos'];
   return {
     sayo: f(l, 'sayo_a_salvo') || (presente && f(l, 'ataque_ganado')),
     oda: f(l, 'oda_a_salvo'),
@@ -110,7 +110,7 @@ Daisuke, el jefe de la aldea, manda un corredor a Amagiri a pedir Vigías el dí
     { id: 'genzo_lejos', text: 'Genzō no estará en casa la noche del ataque (convencido o engañado para que no luche).', until: 'ataque' },
     { id: 'aviso', text: 'Alguien vigila y dará el aviso a tiempo: ventaja al empezar la pelea.', until: 'ataque' },
     { id: 'trampa', text: 'Hay una trampa preparada en el patio: el primer Hueco llega herido.', until: 'ataque' },
-    { id: 'lejos_de_la_aldea', text: 'El protagonista se ha ido de la aldea.' },
+    { id: 'lejos', text: 'El protagonista se ha ido de la aldea.' },
     { id: 'genzo_atendido', text: 'Tras el ataque, alguien atendió a tiempo las heridas de Genzō: sobrevivirá.', after: 'kenji', needs: 17 },
     { id: 'kenji_herido', text: 'Heriste al Hueco que habla con la voz de Kenji y huyó.', after: 'kenji' },
     { id: 'kenji_recuerda', text: 'El Hueco volvió en sí un instante y habló como Kenji.', after: 'kenji', needs: 12 },
@@ -133,7 +133,7 @@ Daisuke, el jefe de la aldea, manda un corredor a Amagiri a pedir Vigías el dí
       text: () => 'Suena la segunda campana. Salen del bambú como manchas de tinta, rápidos, con la grieta de luz latiendo en el pecho: Huecos menores, hacia la casa del protagonista.',
       fight: s => {
         const l = s.libre!;
-        if (f(l, 'lejos_de_la_aldea')) return null;
+        if (f(l, 'lejos')) return null;
         const n = f(l, 'faroles_arreglados') ? 2 : 3;
         return {
           enemies: Array.from({ length: n }, (_, i) => ({ id: `hueco-${i + 1}`, name: `Hueco ${['uno', 'dos', 'tres'][i]}`, ...HUECO, hp: i === 0 && f(l, 'trampa') ? 2 : 6 })),
@@ -143,7 +143,7 @@ Daisuke, el jefe de la aldea, manda un corredor a Amagiri a pedir Vigías el dí
           reason: 'ataque',
         };
       },
-      resolve: (_s, l) => f(l, 'lejos_de_la_aldea')
+      resolve: (_s, l) => f(l, 'lejos')
         ? ['Esa noche, lejos de Tsuyuno, no ves lo que pasa. Los Huecos entran en la aldea.']
         : [] },
     { id: 'kenji', day: 99, franja: 'noche',
@@ -179,6 +179,12 @@ Daisuke, el jefe de la aldea, manda un corredor a Amagiri a pedir Vigías el dí
   codex: ['huecos', 'huecos-recuerdan', 'vigias', 'tsuyuno', 'kirasame', 'rito', 'estelita'],
   study: ['hueco-menor', 'zorro-lluvia', 'lobo-ceniciento'],
   canEnd: (_s, l) => happened(l, 'alba'),
+  met: ['tobei', 'ren', 'daisuke', 'oda', 'haru', 'ishikawa'],
+  allies: [{ npc: 'genzo', dmg: '1d6' }],
+  afterFight: { ataque: 'kenji' },
+  home: 'la aldea',
+  dieRule: 'Pueden morir por la historia: solo personajes secundarios y solo tras el ataque.',
+  defeat: 'Caes de rodillas en el barro. Ya no puedes levantar el arma, pero sigues vivo.',
   outcome: (_s, l) => {
     const v = { sayo: l.npcs.sayo.alive, oda: l.npcs.oda.alive, genzo: l.npcs.genzo.alive };
     const nivel = v.sayo && v.oda ? 'Salvaste a todos los que podías salvar.' : v.sayo || v.oda ? 'Salvaste a una parte. La otra pesa.' : 'Esa noche no salvaste a nadie.';

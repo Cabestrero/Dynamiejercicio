@@ -25,6 +25,8 @@ export interface BibleFlag {
   needs?: number;
   /** Solo después de este evento. */
   after?: string;
+  /** Solo si ya están puestas estas otras marcas. */
+  requires?: string[];
 }
 export interface BibleEvent {
   id: string; day: number; franja: Franja;
@@ -60,5 +62,17 @@ export interface Bible {
   study: string[];
   /** Cuándo puede cerrarse el prólogo, y el resumen del desenlace. */
   canEnd: (s: S, l: LibreState) => boolean;
+  /** Personajes que conoces al empezar (además de los que tienen vínculo). */
+  met: string[];
+  /** Quién puede luchar a tu lado si está contigo: id del personaje y su daño. */
+  allies: { npc: string; dmg: string }[];
+  /** Lo que se dispara al terminar un combate de cierto motivo (motivo → id del suceso). */
+  afterFight?: Record<string, string>;
+  /** Cómo se llama tu sitio, para «fuera de…» (la aldea, el barco, la ciudad…). */
+  home: string;
+  /** Quién puede morir por la historia, dicho para el narrador. */
+  dieRule: string;
+  /** Qué ves al perder un combate. */
+  defeat: string;
   outcome: (s: S, l: LibreState) => { title: string; lines: string[] };
 }

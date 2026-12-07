@@ -1,17 +1,16 @@
 // Modo narrador libre: una crónica que se escribe entre el jugador y Claude, con el motor como árbitro.
 import { useEffect, useRef, useState } from 'react';
-import { tonoById } from '../data/creation';
 import { checkLabel } from '../engine/dice';
 import { libreAvailable, placeName, timeLabel } from '../engine/libre';
 import type { ChronicleEntry } from '../engine/libreTypes';
 import { getSample } from '../narrative/director';
 import { bibleFor } from '../story/libres';
+import { hasStory } from '../story';
 import type { CampaignState } from '../state/types';
 import { chooseMode, libreEnd, libreFightAct, libreFightFree, librePlay, libreRetry, useApp, useLibreStatus } from '../state/store';
 import { DiceTray } from './DiceTray';
 import { OriginScene } from './OriginScene';
-import { GameNav } from './Sheet';
-import { Bar, Fight, UnlockMoment } from './Story';
+import { Fight, UnlockMoment } from './Story';
 
 let aiReady: boolean | null = null;
 function useAi() {
@@ -31,18 +30,18 @@ export function ModeChoice() {
     : ai === false ? 'Necesita a Claude, y esta página no puede hablar con él ahora.' : null;
   return (
     <div className="sheet story-view">
-      <GameNav />
       <div className="mode-choice">
         <h2>¿Cómo quieres vivir el prólogo?</h2>
         <div className="mode-cards">
           <button className="mode-card lead" disabled={!libreOk} onClick={() => chooseMode('libre')}>
             <span className="mode-name">Narrador libre</span>
-            <span className="mode-desc">Escribes lo que haces y Claude narra. La aldea vive su propio calendario: lo que prepares, a quién avises o si te marchas cambia cómo acaba la noche. El juego tira los dados y decide qué es posible.</span>
+            <span className="mode-desc">Escribes lo que haces y Claude narra. El mundo sigue su propio calendario: lo que prepares, a quién avises o si te marchas cambia cómo acaba. El juego tira los dados y decide qué es posible.</span>
             {why && <span className="mode-why">{why}</span>}
           </button>
-          <button className="mode-card" onClick={() => chooseMode('guiado')}>
+          <button className="mode-card" disabled={!hasStory(s.character.origin)} onClick={() => chooseMode('guiado')}>
             <span className="mode-name">Historia guiada</span>
-            <span className="mode-desc">Seis escenas escritas con opciones y la posibilidad de escribir tus propias acciones. Funciona sin conexión.</span>
+            <span className="mode-desc">Escenas escritas con opciones y la posibilidad de escribir tus propias acciones. Funciona sin conexión.</span>
+            {!hasStory(s.character.origin) && <span className="mode-why">De momento solo el prólogo de Kirasame tiene versión guiada.</span>}
           </button>
         </div>
       </div>
@@ -57,12 +56,9 @@ export function Libre() {
   if (!s?.libre) return null;
   const l = s.libre;
   const bible = bibleFor(s.character.origin)!;
-  const t = tonoById(s.character.tono)!;
   const canEnd = !l.ended && bible.canEnd(s, l);
-  const open = l.threads.filter(x => x.open);
   return (
     <div className="sheet story-view libre-view">
-      <GameNav />
       <header className="story-head libre-head">
         <p className="story-title">«{bible.title}»</p>
         <p className="libre-when"><b>{timeLabel(l)}</b> · {placeName(s, l.place)}</p>
@@ -82,19 +78,6 @@ export function Libre() {
             </div>}
           </article>
         </main>
-        <aside className="story-side">
-          <section className="side-status">
-            <p className="side-name">{s.character.name}</p>
-            <Bar label="Vida" v={s.character.hp} max={s.character.maxHp} kind="hp" />
-            <Bar label="Aliento" v={s.character.breath} max={s.character.maxBreath} kind="br" />
-            <p className="small muted">{s.unlocks.includes('rito') ? `Tono ${t.name}` : 'Tono por revelar'} · {s.inventory.length} objetos</p>
-            <ul className="side-bonds">{s.bonds.map(b => <li key={b.npc} className={b.fallen ? 'fallen' : ''}>{b.npc}{b.fallen ? ' · murió' : ''}</li>)}</ul>
-          </section>
-          {(open.length > 0 || l.facts.length > 0) && <section className="paper side-note">
-            {open.length > 0 && <><h3>Hilos abiertos</h3><ul>{open.map(x => <li key={x.id}>{x.text}</li>)}</ul></>}
-            {l.facts.length > 0 && <><h3>Lo que sabes</h3><ul>{l.facts.slice(-6).map(x => <li key={x.id}>{x.text}</li>)}</ul></>}
-          </section>}
-        </aside>
       </div>
       <DiceTray rolls={l.rolls} compact={!!l.fight} />
       <UnlockMoment s={s} />
@@ -161,7 +144,7 @@ function LibreInput({ s, fight = false }: { s: CampaignState; fight?: boolean })
         <button type="button" key={x} className="sug" disabled={!!busy} onClick={() => { setText(x); drafts[key] = x; submit(x); }}>{x}</button>))}</div>}
       <div className="free-row">
         <textarea id="libre-text" rows={2} maxLength={400} value={text} readOnly={!!busy}
-          placeholder={fight ? 'Le tiro barro a los ojos al más cercano' : 'Voy a buscar a Genzō al bambú y le pregunto por la grieta del farol'}
+          placeholder={fight ? 'Aprovecho el terreno: le tiro tierra a los ojos al más cercano' : bibleFor(s.character.origin)?.start.suggestions[0] ?? 'Escribe lo que haces'}
           onChange={e => { setText(e.target.value); drafts[key] = e.target.value; }}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} />
         <button type="submit" className="primary" disabled={!!busy || !text.trim()}>{busy ? 'Espera…' : 'Hacerlo'}</button>

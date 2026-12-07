@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import { CODEX, CREATURES, PLACES, REGIONS, SIZE_NAME, TAME_NAME, regionById, type CodexCat } from '../data/world';
 import { useApp } from '../state/store';
-import { GameNav } from './Sheet';
 
 type Tab = 'mapa' | 'codice' | 'bestiario';
 
@@ -12,7 +11,6 @@ export function World() {
   if (!game) return null;
   return (
     <div className="sheet">
-      <GameNav />
       <div className="world-tabs" role="tablist" aria-label="El mundo">
         {([['mapa', 'Mapa'], ['codice', 'Códice'], ['bestiario', 'Bestiario']] as const).map(([id, name]) =>
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{name}</button>)}

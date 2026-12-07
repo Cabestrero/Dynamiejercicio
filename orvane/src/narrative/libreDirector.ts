@@ -28,7 +28,7 @@ PROPUESTAS (el motor valida cada una y rechaza las ilegales):
 - {"type":"saber","texto":"..."}            (algo que el protagonista ha averiguado de verdad)
 - {"type":"objeto","texto":"...","cantidad":1|-1}  (cosas corrientes)
 - {"type":"vida","delta":N}                 (daño −1..−6 solo tras una prueba FALLADA; curar 1..4)
-- {"type":"combate","enemigos":[{"id":"...","n":1}],"motivo":"...","aliado":"genzo (si está aquí)","sorpresa":"jugador|enemigo"}
+- {"type":"combate","enemigos":[{"id":"...","n":1}],"motivo":"...","aliado":"id de un aliado posible que esté aquí (opcional)","sorpresa":"jugador|enemigo"}
 - {"type":"hito","id":"..."}                (desbloqueo de la lista, cuando se cumple de verdad en la historia)
 - {"type":"lazo","criatura":"...","nombre":"..."}
 - {"type":"muerte","npc":"id"}              (solo personajes secundarios y solo cuando la historia lo trae)
@@ -86,7 +86,7 @@ ${b.world}
 
 === AHORA ===
 ${timeLabel(l)}. Lugar: ${placeName(s, l.place)} [id ${l.place}].
-Lugares: ${b.places.map(p => `${p.name} [${p.id}]${p.away ? ' (fuera de la aldea)' : ''}: ${p.desc}`).join(' | ')}
+Lugares: ${b.places.map(p => `${p.name} [${p.id}]${p.away ? ` (lejos de ${b.home}: lo que pase allí ocurre sin ti)` : ''}: ${p.desc}`).join(' | ')}
 
 ${character(s)}
 
@@ -96,14 +96,14 @@ ${here.map(npc).join('\n') || '—'}
 ${elsewhere.map(n => `${npc(n)}\n  Está en: ${l.npcs[n.id].where ? placeName(s, l.npcs[n.id].where!) : '?'}`).join('\n')}
 
 === MARCAS DEL MUNDO (propón "marca" cuando se cumplan; el motor las usa para decidir consecuencias) ===
-${b.flags.map(f => `- ${f.id}${l.flags[f.id] ? ' [YA]' : ''}: ${f.text}${f.needs ? ` (exige prueba superada de dificultad ≥ ${f.needs})` : ''}${f.until ? ` (solo antes de «${f.until}»)` : ''}${f.after ? ` (solo después de «${f.after}»)` : ''}`).join('\n')}
+${b.flags.map(f => `- ${f.id}${l.flags[f.id] ? ' [YA]' : ''}: ${f.text}${f.needs ? ` (exige prueba superada de dificultad ≥ ${f.needs})` : ''}${f.until ? ` (solo antes de «${f.until}»)` : ''}${f.after ? ` (solo después de «${f.after}»)` : ''}${f.requires ? ` (exige antes: ${f.requires.join(', ')})` : ''}`).join('\n')}
 
 === DESBLOQUEOS POSIBLES ("hito") ===
 ${b.hitos.map(h => `- ${h.id}${s.unlocks.includes(h.id) ? ' [YA]' : ''}: ${h.text}`).join('\n')}
 Lazos posibles: ${b.lazos.map(z => `${z.creature}: ${z.text}`).join('; ')}
-Criaturas para "combate": ${b.enemies.map(e => `${e.id} (${e.name}; ${e.where}; máx. ${e.max})`).join('; ')}. Pueden morir por la historia: solo personajes secundarios y solo tras el ataque.
+Criaturas para "combate": ${b.enemies.map(e => `${e.id} (${e.name}; ${e.where}; máx. ${e.max})`).join('; ')}. Aliados posibles en combate: ${list(b.allies.map(a => a.npc))}. ${b.dieRule}
 Códice: ${b.codex.join(', ')}. Bestiario: ${b.study.join(', ')}.
-${b.canEnd(s, l) ? 'El prólogo YA puede cerrarse con "fin" cuando la escena del alba concluya.' : 'El prólogo aún no puede cerrarse.'}
+${b.canEnd(s, l) ? 'El prólogo YA puede cerrarse con "fin" cuando la escena final concluya.' : 'El prólogo aún no puede cerrarse.'}
 
 === CALENDARIO DEL MUNDO [SOLO NARRADOR] ===
 ${upcoming.map(e => `- Día ${e.day}, ${e.franja}: ${e.id}`).join('\n') || '—'}

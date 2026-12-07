@@ -16,7 +16,6 @@ import { getSample } from '../narrative/director';
 import { Candle } from './Candle';
 import { DiceTray } from './DiceTray';
 import { OriginScene, SealMark } from './OriginScene';
-import { GameNav } from './Sheet';
 import { Libre, ModeChoice } from './Libre';
 
 const SCENES = ['La vida de antes', 'El Rito de la Vela', 'La grieta', 'La noche', 'La decisión'];
@@ -177,7 +176,7 @@ export function Story() {
   if (s.storyMode === 'libre' && s.libre) return <Libre />;
   if (!s.story) return <ModeChoice />;
   const node = currentNode(s);
-  if (!node) return <div className="sheet"><GameNav /><p>No se encuentra la escena guardada.</p></div>;
+  if (!node) return <div className="sheet"><p>No se encuentra la escena guardada.</p></div>;
   const story = storyFor(s.character.origin);
   const log = s.story.log; const last = log[log.length - 1];
   const showLast = !!last && (last.result.length > 0 || last.events.length > 0);
@@ -208,7 +207,6 @@ function StoryBody({ s, node, story, last, showLast, text, aside, choices, t }: 
   const log = s.story!.log;
   return (
     <div className="sheet story-view">
-      <GameNav />
       <header className="story-head">
         <p className="story-title">«{story.title}»</p>
         {s.character.origin === 'kirasame' && <ol className="scene-track" aria-label="Escenas del prólogo">{SCENES.map((name, i) => (
@@ -247,13 +245,6 @@ function StoryBody({ s, node, story, last, showLast, text, aside, choices, t }: 
         </main>
         <aside className="story-side">
           {aside && <section className="paper side-note"><h3>{aside.title}</h3><ul>{aside.items.map(x => <li key={x}>{x}</li>)}</ul>{aside.note && <p className="small muted">{aside.note}</p>}</section>}
-          <section className="side-status">
-            <p className="side-name">{s.character.name}</p>
-            <Bar label="Vida" v={s.character.hp} max={s.character.maxHp} kind="hp" />
-            <Bar label="Aliento" v={s.character.breath} max={s.character.maxBreath} kind="br" />
-            <p className="small muted">{s.unlocks.includes('rito') ? `Tono ${t.name}` : 'Tono por revelar'} · {s.inventory.length} objetos</p>
-            <ul className="side-bonds">{s.bonds.map(b => <li key={b.npc} className={b.fallen ? 'fallen' : ''}>{b.npc}{b.fallen ? ' · murió' : ''}</li>)}</ul>
-          </section>
         </aside>
       </div>
       <DiceTray rolls={s.story!.rolls} compact={!!s.story!.fight} />

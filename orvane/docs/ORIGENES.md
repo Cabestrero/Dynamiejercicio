@@ -377,4 +377,4 @@ Cada origen empieza además con su región visitada en el mapa, sus entradas del
 
 ## Pendiente
 
-- Prólogos jugables, uno a uno. El primero será Kirasame.
+- Los seis prólogos se juegan con narrador libre (ver [PROLOGO_LIBRE.md](PROLOGO_LIBRE.md)). Falta la versión guiada de los cinco últimos.

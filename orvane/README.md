@@ -14,9 +14,11 @@ Un RPG narrativo nuevo, con un mundo original. Es un proyecto separado de `aetho
    - ✅ Los seis orígenes jugables en la creación, cada uno con su paisaje animado, su gente, su Movimiento propio y su parte del mundo.
    - ✅ Rediseño visual: tinta y papel, paisajes de origen con clima, transiciones con dirección y entrada de portada.
    - ✅ Prólogo jugable de Kirasame: [«El farol apagado»](docs/PROLOGO_KIRASAME.md): cinco escenas, investigación con pistas y deducción, combate por rondas, bandeja de dados y desenlace por niveles.
-   - ✅ [Narrador libre](docs/PROLOGO_LIBRE.md): escribes lo que quieras y Claude narra; la aldea sigue su calendario y el final depende de lo que hagas. El motor valida, tira los dados y aplica.
+   - ✅ [Narrador libre](docs/PROLOGO_LIBRE.md): escribes lo que quieras y Claude narra; el mundo sigue su calendario y el final depende de lo que hagas. El motor valida, tira los dados y aplica.
    - ✅ Acciones libres: escribes lo que haces, Claude lo interpreta y el motor valida, tira los dados y aplica solo lo permitido.
-   - ⏭️ Prólogos de los otros cinco orígenes y el Acto I (el camino a Amagiri).
+   - ✅ Los seis prólogos con [narrador libre](docs/PROLOGO_LIBRE.md): Kirasame, Hjaldmark, Ceniza, Mil Velas, Vael y Mirr, cada uno con su calendario, sus secretos y sus desenlaces.
+   - ✅ Marco de juego al estilo Aethoria: secciones Aventura, Personaje, Mundo, Diario y Ajustes; panel del personaje a la izquierda y del contexto a la derecha (dónde estás, con quién hablar, adónde ir).
+   - ⏭️ Versión guiada (sin conexión) de los otros cinco prólogos, y el Acto I.
 
 ## Desarrollo
 

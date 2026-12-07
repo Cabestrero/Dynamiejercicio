@@ -46,7 +46,7 @@ export function beginLibre(s: S): S {
   if (!b) throw new Error('Este origen aún no tiene prólogo libre.');
   if (s.libre) return { ...s, storyMode: 'libre' };
   const npcs: LibreState['npcs'] = {};
-  for (const n of b.npcs) npcs[n.id] = { attitude: n.bond ? s.bonds.find(x => x.npc === n.bond)?.value ?? 0 : 0, alive: true, where: n.where, memories: [], met: !!n.bond || ['tobei', 'ren', 'daisuke', 'oda', 'haru', 'ishikawa'].includes(n.id) };
+  for (const n of b.npcs) npcs[n.id] = { attitude: n.bond ? s.bonds.find(x => x.npc === n.bond)?.value ?? 0 : 0, alive: true, where: n.where, memories: [], met: !!n.bond || b.met.includes(n.id) };
   const l: LibreState = {
     day: b.start.day, franja: b.start.franja, place: b.start.place, npcs, flags: {}, clocks: {}, events: [], facts: [], threads: [], cast: [],
     chronicle: [], summary: '', summarizedUpTo: 0, suggestions: b.start.suggestions, nextId: 1, rolls: [], turnsHere: 0, unnarrated: [],
@@ -192,6 +192,8 @@ export function applyProposal(s: S, p: Proposal, ctx: ApplyCtx, events: StoryEve
       const value = p.valor === undefined ? true : !!p.valor;
       if (def.until && l.events.includes(def.until)) throw new Error('ya es tarde para eso');
       if (def.after && !l.events.includes(def.after)) throw new Error('todavía no');
+      const missing = (def.requires ?? []).filter(r => !l.flags[r]);
+      if (value && missing.length) throw new Error(`antes hace falta: ${missing.join(', ')}`);
       if (value && !passed(def.needs)) throw new Error(`necesita una prueba superada de dificultad ${def.needs} o más`);
       if (!!l.flags[def.id] === value) return { s: n };
       l.flags[def.id] = value;
@@ -207,7 +209,7 @@ export function applyProposal(s: S, p: Proposal, ctx: ApplyCtx, events: StoryEve
       if (!place) throw new Error(`lugar desconocido: ${String(p.id)}`);
       if (l.fight) throw new Error('en mitad de un combate');
       l.place = place.id;
-      l.flags.lejos_de_la_aldea = !!place.away;
+      l.flags.lejos = !!place.away;
       return { s: n, text: `Estás en: ${place.name}` };
     }
     case 'npc': {
@@ -252,8 +254,10 @@ export function applyProposal(s: S, p: Proposal, ctx: ApplyCtx, events: StoryEve
         return Array.from({ length: count }, (_, i) => ({ id: `${e.id}-${i + 1}`, name: count > 1 ? `${e.name} ${i + 1}` : e.name, hp: e.hp, def: e.def, atk: e.atk, dmg: e.dmg }));
       });
       if (!foes.length) throw new Error('sin enemigos');
-      const allyNpc = typeof p.aliado === 'string' ? npcId(p.aliado) : null;
-      const ally = allyNpc && allyNpc.id === 'genzo' && l.npcs.genzo.alive && l.npcs.genzo.where === l.place ? { name: 'Genzō', dmg: '1d6', from: 1 } : null;
+      const allyNpc = typeof p.aliado === 'string' && p.aliado ? npcId(p.aliado) : null;
+      const allyDef = allyNpc && b.allies.find(a => a.npc === allyNpc.id);
+      if (allyNpc && !allyDef) throw new Error(`${allyNpc.name} no lucha a tu lado`);
+      const ally = allyNpc && allyDef && l.npcs[allyNpc.id].alive && l.npcs[allyNpc.id].where === l.place ? { name: allyNpc.name, dmg: allyDef.dmg, from: 1 } : null;
       l.fight = newFight(foes, ally, p.sorpresa === 'jugador' ? 'Los pillas por sorpresa: ventaja en la primera ronda.' : null);
       l.fightReason = str(p.motivo ?? 'combate', 80);
       return { s: n, text: `Combate: ${foes.map(f => f.name).join(', ')}` };
@@ -342,11 +346,13 @@ export function libreFight(s: S, actionId: string, extra: FightExtra = {}): S {
   const rounds = l.fight!.round - 1;
   l.fight = undefined; l.fightReason = undefined;
   const won = end === 'win';
-  if (reason === 'ataque') l.flags.ataque_ganado = won;
-  push(l, { role: 'motor', text: won ? `Ganas el combate en ${rounds} ${rounds === 1 ? 'ronda' : 'rondas'}.` : 'Caes de rodillas en el barro. Ya no puedes levantar el arma, pero sigues vivo.' });
+  const b = B(n);
+  l.flags[`${reason}_ganado`] = won;
+  push(l, { role: 'motor', text: won ? `Ganas el combate en ${rounds} ${rounds === 1 ? 'ronda' : 'rondas'}.` : b.defeat });
   l.unnarrated.push(won ? `combate:${reason}:victoria` : `combate:${reason}:derrota`);
-  const after = B(n).events.find(e => e.id === 'kenji');
-  if (reason === 'ataque' && after && !l.events.includes('kenji')) { const ev: StoryEvent[] = []; n = fireEvent(n, after, ev); }
+  const nextId = b.afterFight?.[reason];
+  const after = nextId && b.events.find(e => e.id === nextId);
+  if (after && !l.events.includes(after.id)) { const ev: StoryEvent[] = []; n = fireEvent(n, after, ev); }
   return n;
 }
 

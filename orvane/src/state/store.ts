@@ -13,7 +13,7 @@ import { askFightMove, askFollowup, askPlayer, askWorld, needsSummary, summarize
 import { SAVE_VERSION, type CampaignState } from './types';
 import { AUTOSAVE_SLOT, detectStore, exportCampaign, importCampaign, type SaveStore, type SlotInfo } from './persistence';
 
-export type View = 'titulo' | 'creacion' | 'historia' | 'ficha' | 'mundo';
+export type View = 'titulo' | 'creacion' | 'historia' | 'ficha' | 'mundo' | 'diario' | 'ajustes';
 export type SaveStatus = { state: 'idle' | 'saving' | 'ok' | 'error'; message?: string };
 
 interface AppState { view: View; game: CampaignState | null; store: SaveStore | null; slots: SlotInfo[]; save: SaveStatus }
