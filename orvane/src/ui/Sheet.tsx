@@ -1,21 +1,27 @@
 import { ATTRIBUTES, originById, skillById, tonoById, type SkillId } from '../data/creation';
 import { trainingName } from '../engine/character';
+import { useState } from 'react';
 import { exportFile, saveGame, setApp, useApp } from '../state/store';
 import { Portrait } from './Portrait';
 
-async function download(name: string, text: string) {
+/** Ofrece el JSON para descargar: capacidad «downloads» del artefacto; si no existe, enlace local. */
+async function download(filename: string, text: string): Promise<string> {
+  if (window.claude?.use) {
+    const dl = await window.claude.use('downloads').catch(() => null) as { save(o: { filename: string; data: string }): Promise<unknown> } | null;
+    if (dl) { try { await dl.save({ filename, data: text }); return 'Archivo JSON ofrecido para descargar.'; } catch { return 'La descarga fue rechazada.'; } }
+  }
   try {
-    const dl = await window.claude?.use?.('downloads') as { download?: (o: { filename: string; content: string; mimeType: string }) => Promise<unknown> } | undefined;
-    if (dl?.download) { await dl.download({ filename: name, content: text, mimeType: 'application/json' }); return; }
-  } catch { /* alternativa local */ }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    return 'Archivo JSON descargado.';
+  } catch { return 'Este entorno no permite descargas.'; }
 }
 
 /** Ficha del personaje. Por ahora es el final del recorrido: el prólogo es la siguiente pieza. */
 export function Sheet() {
   const { game, save } = useApp();
+  const [dlMsg, setDlMsg] = useState('');
   if (!game) return null;
   const c = game.character; const o = originById(c.origin)!; const t = tonoById(c.tono)!;
   return (
@@ -23,9 +29,9 @@ export function Sheet() {
       <header className="sheet-head">
         <button className="link" onClick={() => setApp({ view: 'titulo' })}>Menú</button>
         <span className="spacer" />
-        <span className={`save-state ${save.state}`} role="status">{save.state === 'saving' ? 'Guardando…' : save.message ?? ''}</span>
+        <span className={`save-state ${save.state}`} role="status">{dlMsg || (save.state === 'saving' ? 'Guardando…' : save.message ?? '')}</span>
         <button className="small ghost" onClick={() => saveGame('manual')}>Guardar</button>
-        <button className="small ghost" onClick={() => { const f = exportFile(); if (f) download(f.name, f.text); }}>Exportar JSON</button>
+        <button className="small ghost" onClick={async () => { const f = exportFile(); if (f) setDlMsg(await download(f.name, f.text)); }}>Exportar JSON</button>
       </header>
 
       <div className="sheet-grid">
