@@ -4,7 +4,7 @@
 export type AttrId = 'fuerza' | 'agilidad' | 'aguante' | 'ingenio' | 'sentidos' | 'temple';
 export type TonoId = 'ceniza' | 'cefiro' | 'roca' | 'trueno' | 'marea' | 'vacio' | 'alba';
 export type SkillId =
-  | 'combate' | 'atletismo' | 'acrobacias' | 'sigilo' | 'reflejos'
+  | 'combate' | 'atletismo' | 'acrobacias' | 'sigilo' | 'reflejos' | 'punteria'
   | 'artificio' | 'trazado' | 'historia' | 'medicina' | 'naturaleza' | 'deduccion'
   | 'percepcion' | 'rastreo' | 'intuicion' | 'supervivencia'
   | 'persuasion' | 'engano' | 'intimidacion' | 'liderazgo' | 'interpretar';
@@ -32,6 +32,7 @@ export const SKILLS: { id: SkillId; name: string; attr: AttrId; group: 'Cuerpo' 
   { id: 'acrobacias', name: 'Acrobacias', attr: 'agilidad', group: 'Cuerpo' },
   { id: 'sigilo', name: 'Sigilo', attr: 'agilidad', group: 'Cuerpo' },
   { id: 'reflejos', name: 'Reflejos', attr: 'agilidad', group: 'Cuerpo' },
+  { id: 'punteria', name: 'Puntería', attr: 'agilidad', group: 'Cuerpo' },
   { id: 'artificio', name: 'Artificio', attr: 'ingenio', group: 'Mente' },
   { id: 'trazado', name: 'Trazado', attr: 'ingenio', group: 'Mente' },
   { id: 'historia', name: 'Historia', attr: 'ingenio', group: 'Mente' },

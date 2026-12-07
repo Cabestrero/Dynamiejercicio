@@ -11,9 +11,10 @@
 2. **Nombre y aspecto**: nombre, edad (15–17) y retrato de estilo anime (pelo, ojos, piel, cicatrices, ropa).
 3. **Atributos**: reparto de puntos.
 4. **Tono**: tu afinidad de Aliento, la que se revelará en el Rito de la Vela.
-5. **Entrenamientos**: en qué eres bueno.
-6. **Ideal**: lo que crees. Será la semilla de tu primer Juramento.
-7. **Resumen**: compruebas la ficha y empiezas el prólogo.
+5. **Arma**: tu arma inicial, siempre de acero común. Ver [ARMAS_TECNICAS_LAZOS.md](ARMAS_TECNICAS_LAZOS.md).
+6. **Entrenamientos**: en qué eres bueno.
+7. **Ideal**: lo que crees. Será la semilla de tu primer Juramento.
+8. **Resumen**: compruebas la ficha y empiezas el prólogo.
 
 ---
 
@@ -91,6 +92,7 @@ Un entrenamiento suma **+2** (Iniciado). Más adelante puede subir a **+4** (Exp
 | Acrobacias | Historia | Intuición | Intimidación |
 | Sigilo | Medicina | Supervivencia | Liderazgo |
 | Reflejos | Naturaleza | | Interpretar |
+| Puntería | | | |
 | | Deducción | | |
 
 ---
@@ -139,6 +141,7 @@ Cada origen da **2 entrenamientos**, **un objeto**, **Conocimientos iniciales**,
 > **Vida** 14 · **Aliento** 8 · **Preparativos** 4 · **Defensa** 13.
 > **Entrenamientos**: Supervivencia, Combate, Reflejos, Deducción, Percepción, Medicina.
 > **Movimientos**: *Destello* (Trueno) y *el Movimiento de Genzō*.
+> **Arma**: espada de acero común. Con Trueno, su Infusión es la **Hoja de rayo**.
 > **Objeto**: farol de estelita.
 >
 > Con Ingenio 4 y Deducción, Aya tiene buenas posibilidades de descubrir el patrón del Hueco a tiempo… y de salvar a su madre.

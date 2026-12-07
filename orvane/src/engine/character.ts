@@ -4,6 +4,8 @@ import {
   originById, skillById, tonoById,
   type AttrId, type HairStyle, type Mark, type Movement, type OriginId, type SkillId, type TonoId,
 } from '../data/creation';
+import { STARTING_ARROWS, weaponById, type WeaponFamily } from '../data/combat';
+import type { TechniqueState } from './technique';
 
 export type Attributes = Record<AttrId, number>;
 
@@ -16,11 +18,18 @@ export interface CreationInput {
   appearance: Appearance;
   attributes: Attributes;
   tono: TonoId;
+  weapon: WeaponFamily;
   freeSkills: SkillId[];
   ideal: string;
 }
 
 export type Training = 2 | 4 | 6; // Iniciado, Experto, Maestro
+
+/** Arma que se lleva. El acero común se agrieta con la Infusión; la estelita no. */
+export interface Weapon { family: WeaponFamily; material: 'comun' | 'estelita'; mastery: number; cracks: number }
+
+/** Contrato con una criatura (Lazo). Si muere, se pierde para siempre (alive=false, la marca queda gris). */
+export interface Lazo { id: number; creature: string; name: string; size: 'pequena' | 'mediana' | 'grande' | 'colosal'; alive: boolean; level: number; inherited: string[] }
 
 export interface Wound { id: string; name: string; text: string; permanent: boolean }
 
@@ -29,6 +38,9 @@ export interface Character {
   attributes: Attributes; tono: TonoId; ideal: string;
   skills: Partial<Record<SkillId, Training>>;
   movements: Movement[];
+  weapon: Weapon; arrows: number;
+  techniques: TechniqueState[];
+  lazos: Lazo[];
   hp: number; maxHp: number; breath: number; maxBreath: number;
   defenseBase: number; preparations: number;
   wounds: Wound[];
@@ -75,6 +87,7 @@ export function validateCreation(i: CreationInput): string[] {
   const spent = pointsSpent(i.attributes);
   if (spent !== ATTR_POINTS) errs.push(`Debes repartir exactamente ${ATTR_POINTS} puntos (llevas ${spent}).`);
   if (!allowedTonos(i.origin).includes(i.tono)) errs.push('Ese Tono no está disponible para este origen.');
+  if (!weaponById(i.weapon)) errs.push('Elige un arma.');
   const granted = grantedSkills(i.origin, i.tono);
   const free = [...new Set(i.freeSkills)];
   if (free.length !== FREE_SKILLS) errs.push(`Elige ${FREE_SKILLS} entrenamientos libres.`);
@@ -96,6 +109,9 @@ export function createCharacter(i: CreationInput): { character: Character; bonds
     name: i.name.trim(), age: i.age, origin: i.origin, appearance: { ...i.appearance },
     attributes: a, tono: i.tono, ideal: i.ideal.trim(), skills,
     movements: [t.movement, ...(o.extraMovement ? [o.extraMovement] : [])],
+    // El arma inicial es de acero común y empieza con Maestría 1: la has entrenado.
+    weapon: { family: i.weapon, material: 'comun', mastery: 1, cracks: 0 }, arrows: i.weapon === 'arco' ? STARTING_ARROWS : 0,
+    techniques: [], lazos: [],
     hp: maxHpFor(a), maxHp: maxHpFor(a), breath: maxBreathFor(a), maxBreath: maxBreathFor(a),
     defenseBase: defenseFor(a), preparations: preparationsFor(a),
     wounds: [], pastWound: { ...o.wound },

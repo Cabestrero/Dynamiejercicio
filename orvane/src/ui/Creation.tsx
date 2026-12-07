@@ -11,9 +11,11 @@ import {
 } from '../engine/character';
 import { setApp, startGame } from '../state/store';
 import { Candle } from './Candle';
+import { WeaponIcon } from './WeaponIcon';
+import { RANGE_NAME, WEAPONS, infusionFor, weaponById, type WeaponFamily } from '../data/combat';
 import { Portrait } from './Portrait';
 
-const STEPS = ['Origen', 'Nombre y aspecto', 'Atributos', 'Tono', 'Entrenamientos', 'Ideal', 'Resumen'] as const;
+const STEPS = ['Origen', 'Nombre y aspecto', 'Atributos', 'Tono', 'Arma', 'Entrenamientos', 'Ideal', 'Resumen'] as const;
 
 export function Creation() {
   const [step, setStep] = useState(0);
@@ -23,6 +25,7 @@ export function Creation() {
   const [look, setLook] = useState<Appearance>({ hair: 'corto', hairColor: HAIR_COLORS[0], eyes: EYE_COLORS[0], skin: SKIN_TONES[1], mark: 'ninguna' });
   const [attrs, setAttrs] = useState<Attributes>(baseAttributes());
   const [tono, setTono] = useState<TonoId | null>(null);
+  const [weapon, setWeapon] = useState<WeaponFamily | null>(null);
   const [free, setFree] = useState<SkillId[]>([]);
   const [ideal, setIdeal] = useState('');
   const [busy, setBusy] = useState(false);
@@ -30,8 +33,8 @@ export function Creation() {
   const o = originById(origin)!;
   const granted = tono ? grantedSkills(origin, tono) : [...o.skills];
   const left = ATTR_POINTS - pointsSpent(attrs);
-  const input: CreationInput = { origin, name, age, appearance: look, attributes: attrs, tono: tono ?? 'ceniza', freeSkills: free, ideal };
-  const errors = useMemo(() => (tono ? validateCreation(input) : ['Elige tu Tono.']), [JSON.stringify(input), tono]); // eslint-disable-line
+  const input: CreationInput = { origin, name, age, appearance: look, attributes: attrs, tono: tono ?? 'ceniza', weapon: weapon ?? 'espada', freeSkills: free, ideal };
+  const errors = useMemo(() => (!tono ? ['Elige tu Tono.'] : !weapon ? ['Elige tu arma.'] : validateCreation(input)), [JSON.stringify(input), tono, weapon]); // eslint-disable-line
 
   // Cada paso solo deja avanzar cuando está completo.
   const stepOk = [
@@ -39,6 +42,7 @@ export function Creation() {
     name.trim().length >= 2 && name.trim().length <= 24,
     left === 0,
     tono !== null,
+    weapon !== null,
     free.length === FREE_SKILLS,
     ideal.trim().length >= 4,
     errors.length === 0,
@@ -48,6 +52,7 @@ export function Creation() {
     'Escribe un nombre (2–24 letras).',
     left > 0 ? `Te quedan ${left} puntos por repartir.` : 'Has repartido de más.',
     'Elige tu Tono.',
+    'Elige tu arma.',
     `Elige ${FREE_SKILLS - free.length} entrenamiento${FREE_SKILLS - free.length === 1 ? '' : 's'} más.`,
     'Elige o escribe un Ideal.',
     errors[0] ?? '',
@@ -60,7 +65,7 @@ export function Creation() {
     if (v < ATTR_MIN || v > ATTR_MAX_CREATION || (d > 0 && left <= 0)) return a;
     return { ...a, [id]: v };
   });
-  const begin = async () => { if (!tono || errors.length) return; setBusy(true); await startGame({ ...input, tono }); };
+  const begin = async () => { if (!tono || !weapon || errors.length) return; setBusy(true); await startGame({ ...input, tono, weapon }); };
 
   return (
     <div className="creation">
@@ -154,6 +159,24 @@ export function Creation() {
           </section>}
 
           {step === 4 && <section>
+            <h2>Tu arma</h2>
+            <p className="lede">Empiezas con un arma de acero común que ya has entrenado (Maestría 1). Puedes cargarla con tu Tono, pero el acero común <b>se agrieta</b> con la Infusión: solo la estelita la aguanta siempre.</p>
+            <div className="weapons">
+              {WEAPONS.map(w => { const inf = tono ? infusionFor(tono, w.id) : null; return (
+                <button key={w.id} className={`weapon ${weapon === w.id ? 'on' : ''}`} aria-pressed={weapon === w.id} onClick={() => setWeapon(w.id)}>
+                  <WeaponIcon family={w.id} />
+                  <span className="weapon-text">
+                    <span className="weapon-name">{w.name}</span>
+                    <span className="weapon-meta">{w.damage} · {RANGE_NAME[w.range]} · {w.attack.map(a => ATTRIBUTES.find(x => x.id === a)!.name).join(' o ')}</span>
+                    <span className="weapon-trait">{w.trait}</span>
+                    {inf && <span className="weapon-inf" style={{ ['--tc' as string]: tonoById(tono!)!.color }}><b>Infusión: {inf.name}.</b> {inf.text}</span>}
+                  </span>
+                </button>); })}
+            </div>
+            {weapon && <p className="small muted">Maniobras con {weaponById(weapon)!.name.toLowerCase()}: {weaponById(weapon)!.maneuvers.filter(Boolean).join(' · ')}. La primera ya la sabes; el resto llega usándola en combates reales.{weapon === 'arco' ? ' Empiezas con 20 flechas.' : ''}</p>}
+          </section>}
+
+          {step === 5 && <section>
             <h2>Entrenamientos</h2>
             <p className="lede">Cada entrenamiento suma <b>+2</b> (Iniciado). Tu origen y tu Tono ya te dan algunos; elige <b>{FREE_SKILLS} más</b>.</p>
             <p className={`points ${free.length === FREE_SKILLS ? 'ok' : ''}`} aria-live="polite">{free.length} de {FREE_SKILLS} elegidos</p>
@@ -172,7 +195,7 @@ export function Creation() {
             </div>
           </section>}
 
-          {step === 5 && <section>
+          {step === 6 && <section>
             <h2>Tu Ideal</h2>
             <p className="lede">Lo que crees. No da números: es la semilla de tu primer Juramento, y la historia lo pondrá a prueba.</p>
             <div className="ideals" role="radiogroup" aria-label="Ideales">
@@ -182,7 +205,7 @@ export function Creation() {
             <input id="ideal" value={IDEALS.includes(ideal) ? '' : ideal} maxLength={120} onChange={e => setIdeal(e.target.value)} placeholder="Una frase que defienda lo que crees" />
           </section>}
 
-          {step === 6 && <section>
+          {step === 7 && <section>
             <h2>Así empieza tu historia</h2>
             <SheetPreview input={input} />
             {errors.length > 0 && <ul className="errors">{errors.map(e => <li key={e}>{e}</li>)}</ul>}
@@ -201,7 +224,7 @@ export function Creation() {
         <aside className="creation-card" aria-label="Vista previa del personaje">
           <Portrait a={look} tono={tono} size={200} title={name ? `Retrato de ${name}` : undefined} />
           <div className="card-name">{name.trim() || 'Sin nombre'}</div>
-          <div className="card-sub">{age} años · {o.name}{tono ? ` · ${tonoById(tono)!.name}` : ''}</div>
+          <div className="card-sub">{age} años · {o.name}{tono ? ` · ${tonoById(tono)!.name}` : ''}{weapon ? ` · ${weaponById(weapon)!.name}` : ''}</div>
           <dl className="derived">
             <div><dt>Vida</dt><dd>{maxHpFor(attrs)}</dd></div>
             <div><dt>Aliento</dt><dd>{maxBreathFor(attrs)}</dd></div>
@@ -248,7 +271,7 @@ function SheetPreview({ input }: { input: CreationInput }) {
         <div><h4>Atributos</h4><ul className="attr-list">{ATTRIBUTES.map(a => <li key={a.id}><span>{a.name}</span><b>{input.attributes[a.id]}</b></li>)}</ul></div>
         <div><h4>Entrenamientos (+2)</h4><p>{skills.map(s => skillById(s)!.name).join(', ')}</p>
           <h4>Movimientos</h4><ul>{[t.movement, ...(o.extraMovement ? [o.extraMovement] : [])].map(m => <li key={m.id}><b>{m.name}</b>: {m.text}</li>)}</ul></div>
-        <div><h4>Llevas</h4><p>{o.item}</p><h4>Sabes</h4><ul>{o.knowledge.map(k => <li key={k}>{k}</li>)}</ul></div>
+        <div><h4>Arma</h4><p>{weaponById(input.weapon)!.name} de acero común. Infusión: <b>{infusionFor(input.tono, input.weapon).name}</b>.</p><h4>Llevas</h4><p>{o.item}</p><h4>Sabes</h4><ul>{o.knowledge.map(k => <li key={k}>{k}</li>)}</ul></div>
       </div>
     </div>
   );

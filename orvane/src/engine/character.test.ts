@@ -8,7 +8,7 @@ const aya = (over: Partial<CreationInput> = {}): CreationInput => ({
   origin: 'kirasame', name: 'Aya', age: 15,
   appearance: { hair: 'corto', hairColor: '#1c1a1f', eyes: '#2f5f8a', skin: '#e8c39e', mark: 'ninguna' },
   attributes: { fuerza: 2, agilidad: 3, aguante: 2, ingenio: 4, sentidos: 3, temple: 2 },
-  tono: 'trueno', freeSkills: ['deduccion', 'percepcion', 'medicina'], ideal: 'Entender es el primer paso para salvar.', ...over,
+  tono: 'trueno', weapon: 'espada', freeSkills: ['deduccion', 'percepcion', 'medicina'], ideal: 'Entender es el primer paso para salvar.', ...over,
 });
 
 describe('Creación del personaje (CREACION.md)', () => {
@@ -51,5 +51,54 @@ describe('Creación del personaje (CREACION.md)', () => {
     const back = importCampaign(exportCampaign(g));
     expect(back).toEqual(g);
     expect(() => importCampaign('{"format":"orvane-save","state":{}}')).toThrow();
+  });
+});
+
+import { techniqueCost, techniqueDifficulty, techniqueSlots, validateTechnique, bondSlots, type TechniqueDesign } from './technique';
+import { infusionFor } from '../data/combat';
+import { migrate } from '../state/persistence';
+
+describe('Armas, Técnicas y Lazos (ARMAS_TECNICAS_LAZOS.md)', () => {
+  const c = createCharacter(aya()).character;
+  const relampago: TechniqueDesign = { name: 'Relámpago bajo el aguacero', weapon: 'espada', effects: ['golpe', 'control'], potency: 0, form: 'distancia', restriction: 2, restrictionText: 'Solo bajo la lluvia' };
+
+  it('el arma inicial es acero común con Maestría 1, y el arco trae flechas', () => {
+    expect(c.weapon).toEqual({ family: 'espada', material: 'comun', mastery: 1, cracks: 0 });
+    expect(c.arrows).toBe(0);
+    expect(createCharacter(aya({ weapon: 'arco' })).character.arrows).toBe(20);
+    expect(validateCreation(aya({ weapon: 'catapulta' as never })).join()).toMatch(/arma/);
+  });
+
+  it('la Infusión depende del Tono y del arma', () => {
+    expect(infusionFor('trueno', 'espada').name).toBe('Hoja de rayo');
+    expect(infusionFor('trueno', 'arco').name).toBe('Flecha relámpago');
+    expect(infusionFor('ceniza', 'lanza').name).toBe('Hoja ardiente');
+  });
+
+  it('reproduce la técnica de ejemplo: coste 4, dificultad 14', () => {
+    expect(techniqueCost(relampago)).toBe(4);
+    expect(techniqueDifficulty(relampago)).toBe(14);
+    expect(validateTechnique(c, relampago)).toEqual([]);
+  });
+
+  it('limita técnicas por Aliento, por huecos y por reglas de diseño', () => {
+    expect(techniqueSlots(c)).toBe(3); // (4 + 2) / 2
+    expect(bondSlots(c)).toBe(2);      // Temple 2
+    const huge = { ...relampago, effects: ['control', 'apoyo'] as TechniqueDesign['effects'], potency: 3, form: 'area-grande' as const, restriction: 0 as const };
+    expect(validateTechnique(c, huge).join()).toMatch(/Aliento/);
+    expect(validateTechnique(c, relampago, 3).join()).toMatch(/límite/);
+    expect(validateTechnique(c, { ...relampago, weapon: 'arco' }).join()).toMatch(/familia/);
+    expect(validateTechnique(c, { ...relampago, restrictionText: '' }).join()).toMatch(/restricción/);
+    expect(validateTechnique(c, { ...relampago, effects: [] }).join()).toMatch(/efecto/);
+    expect(techniqueCost({ ...relampago, effects: ['percepcion'], form: 'personal', restriction: 3 })).toBe(1); // mínimo 1
+  });
+
+  it('las partidas antiguas se migran con arma, técnicas y lazos vacíos', () => {
+    const g = newCampaign(aya(), 7);
+    const old = JSON.parse(JSON.stringify(g));
+    delete old.character.weapon; delete old.character.techniques; delete old.character.lazos; delete old.character.arrows;
+    const m = migrate(old);
+    expect(m.character.weapon.family).toBe('espada');
+    expect(m.character.techniques).toEqual([]); expect(m.character.lazos).toEqual([]);
   });
 });

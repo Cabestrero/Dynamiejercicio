@@ -1,6 +1,7 @@
 // Estado global de la aplicación (sin librerías): un objeto + suscriptores.
 import { useSyncExternalStore } from 'react';
 import { createCharacter, type CreationInput } from '../engine/character';
+import { validateTechnique, type TechniqueDesign, type TechniqueState } from '../engine/technique';
 import { newSeed } from '../engine/rng';
 import { SAVE_VERSION, type CampaignState } from './types';
 import { AUTOSAVE_SLOT, detectStore, exportCampaign, importCampaign, type SaveStore, type SlotInfo } from './persistence';
@@ -79,4 +80,21 @@ export function exportFile(): { name: string; text: string } | null {
 export function importFile(text: string) {
   const game = importCampaign(text); // lanza un error legible si no es válido
   setApp({ game, view: 'ficha' });
+}
+
+// ---------- Técnicas propias (diseño) ----------
+// Diseñar es libre; APRENDER requiere entrenar en la historia (tirada del motor), por eso nace con learned=false.
+export async function addTechniqueDesign(d: TechniqueDesign): Promise<string[]> {
+  const g = app.game; if (!g) return ['No hay partida.'];
+  const errs = validateTechnique(g.character, d, g.character.techniques.length);
+  if (errs.length) return errs;
+  const t: TechniqueState = { ...d, name: d.name.trim(), restrictionText: d.restrictionText.trim(), id: g.nextId, learned: false, uses: 0 };
+  setApp({ game: { ...g, nextId: g.nextId + 1, character: { ...g.character, techniques: [...g.character.techniques, t] } } });
+  await saveGame(AUTOSAVE_SLOT);
+  return [];
+}
+export async function removeTechnique(id: number) {
+  const g = app.game; if (!g) return;
+  setApp({ game: { ...g, character: { ...g.character, techniques: g.character.techniques.filter(t => t.id !== id) } } });
+  await saveGame(AUTOSAVE_SLOT);
 }

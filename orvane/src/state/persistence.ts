@@ -16,6 +16,9 @@ const REQUIRED: [keyof CampaignState, string][] = [
 export function migrate(state: CampaignState): CampaignState {
   // v1 es la versión actual. Futuras migraciones: if (state.version < 2) {...}
   state.character.wounds ??= [];
+  // Partidas creadas antes de armas, técnicas y lazos
+  state.character.weapon ??= { family: 'espada', material: 'comun', mastery: 1, cracks: 0 };
+  state.character.arrows ??= 0; state.character.techniques ??= []; state.character.lazos ??= [];
   return state;
 }
 

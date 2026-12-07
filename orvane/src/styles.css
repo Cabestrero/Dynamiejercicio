@@ -210,3 +210,42 @@ label,.field-label{display:block;font-weight:700;font-size:14px;margin:18px 0 8p
   .candle .flame-wrap{animation-name:fade}
 }
 @keyframes fade{from{opacity:0}}
+
+/* ---------- Armas ---------- */
+.weapons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin:14px 0}
+.weapon{display:flex;gap:14px;align-items:flex-start;text-align:left;background:var(--slate);border-radius:14px;padding:14px}
+.weapon.on{border-color:var(--star);box-shadow:inset 0 0 0 1px var(--star)}
+.weapon-icon{flex:none;color:#d8d2c3}
+.weapon.on .weapon-icon{color:var(--star)}
+.weapon-text{display:flex;flex-direction:column;gap:3px}
+.weapon-name{font-family:var(--display);font-size:19px;font-weight:700}
+.weapon-meta{font-size:13px;color:#a8a294}
+.weapon-trait{font-size:14px;color:#d8d2c3}
+.weapon-inf{font-size:13px;color:#d8d2c3;border-left:3px solid var(--tc);padding-left:8px;margin-top:4px}
+.weapon-card{display:flex;gap:12px;align-items:flex-start}
+.weapon-card .weapon-icon{color:var(--sumi2)}
+.inf-line{border-left:3px solid var(--tc);padding-left:8px;margin-top:4px}
+
+/* ---------- Lazos ---------- */
+.lazo-slots{display:flex;gap:8px;margin-bottom:10px}
+.lazo-slot{width:38px;height:38px;border-radius:50%;border:2px dashed #0004;display:grid;place-items:center;font-family:var(--display);font-weight:700}
+.lazo-slot.alive{border:2px solid var(--star-deep);background:#cfe9e3}
+.lazo-slot.lost{border:2px solid #0003;background:#0001;color:#0005}
+
+/* ---------- Taller de técnicas ---------- */
+.workshop-wrap{margin-top:18px}
+.tech-list{list-style:none;padding:0!important}
+.tech-list li{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px dotted #0003}
+.tag{font-size:12px;border-radius:999px;padding:1px 8px;background:#0001;margin-left:6px}
+.builder{background:#e0d8c5;border-radius:12px;padding:14px;margin-top:8px}
+.builder input{background:#f6f2e8;color:var(--sumi);border-color:#b9ae96}
+.builder .field-label,.builder label{color:#3b3843}
+.builder .seg button,.builder .chip-btn{background:#f6f2e8;color:var(--sumi);border-color:#b9ae96}
+.builder .seg button.on,.builder .chip-btn.on{background:var(--star-deep);border-color:var(--star-deep);color:#fff}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:6px}
+.chip-btn{text-align:left;border-radius:10px;display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline}
+.chip-text{flex-basis:100%;font-size:13px;opacity:.8}
+.tech-total{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 6px;font-size:16px}
+.tech-total b{font-family:var(--display);font-size:22px}
+.warn{color:#8a2a1e}
+.paper button.ghost{color:var(--sumi);border-color:#b9ae96}
