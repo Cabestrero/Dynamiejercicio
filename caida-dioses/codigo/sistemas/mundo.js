@@ -18,6 +18,7 @@ import { ganarExperiencia, descansar } from './progreso.js';
 import { recibirObjeto, tirarObjeto, ranuraDe, buscarObjeto } from './inventario.js';
 import { objetoBasico, valorObjeto, nombreObjeto } from './objetos.js';
 import { iniciarCombate } from './combate.js';
+import { anotarHecho } from './relato.js';
 
 // ── Geometría de hexágonos ────────────────────────────────────
 
@@ -341,6 +342,11 @@ function visitar(estado, mapa, c, { experiencia = true } = {}) {
     const niveles = ganarExperiencia(estado.jugador, xp, c);
     textos.push(`+${xp} de experiencia.`);
     for (const n of niveles) textos.push(`¡Subes a nivel ${n}!`);
+    anotarHecho(estado, 'descubrimiento', {
+      lugar: l.nombre, tipoLugar: tipo.nombre.toLowerCase(), descripcion: tipo.descripcion,
+      enTerreno: c.terrenos[mapa.terreno[y * mapa.ancho + x]].en,
+    });
+    for (const n of niveles) anotarHecho(estado, 'nivel', { nivel: n });
   }
   return textos;
 }
@@ -375,6 +381,11 @@ export function entrarEnMundo(estado, c) {
   const mapa = mapaActual(estado, c);
   revelar(estado, mapa, c);
   visitar(estado, mapa, c, { experiencia: false });
+  const def = c.continentes[mapa.id];
+  anotarHecho(estado, 'inicio', {
+    lugar: inicio.nombre, tipoLugar: c.tiposLugar[inicio.tipo].nombre.toLowerCase(),
+    continente: def.nombre, apodo: def.apodo, descripcion: def.descripcion,
+  });
   return `Empiezas tu viaje en ${inicio.nombre}, en ${mapa.nombre}.`;
 }
 
@@ -401,6 +412,7 @@ function comer(estado, dias, c) {
       const antes = j.pv;
       j.pv = Math.max(1, j.pv - perdida);
       textos.push(`No te quedan raciones: el hambre te quita ${antes - j.pv} PV.`);
+      anotarHecho(estado, 'hambre', { perdida: antes - j.pv });
     }
   }
   return textos;
@@ -420,7 +432,12 @@ function emboscada(estado, mapa, azar, c, factor = 1) {
   const terreno = mapa.terreno[y * mapa.ancho + x];
   const id = elegirEncuentro(c, { nivel: nivelZona(mapa, x, y, c), terreno }, azar);
   iniciarCombate(estado, id, azar, c, { origen: 'mapa' });
-  return c.encuentros[id].nombre;
+  const e = c.encuentros[id];
+  anotarHecho(estado, 'emboscada', {
+    encuentro: e.nombre, descripcion: e.descripcion, enemigos: e.enemigos.map((g) => `${g.cantidad} × ${c.enemigos[g.id].nombre}`),
+    enTerreno: c.terrenos[terreno].en, noche: esDeNoche(estado.tiempo, c), acampando: factor !== 1,
+  });
+  return e.nombre;
 }
 
 /** Un paso a una casilla vecina, ya comprobada. */
@@ -502,13 +519,22 @@ export function viajar(estado, destino, azar, c) {
   const mapa = mapaActual(estado, c);
   const textos = [];
   let horas = 0; let casillas = 0;
+  const cruzados = new Set();
   for (const p of pasos) {
     const r = paso(estado, mapa, p.x, p.y, azar, c);
     horas += r.horas; casillas += 1;
+    cruzados.add(c.terrenos[mapa.terreno[p.y * mapa.ancho + p.x]].nombre.toLowerCase());
     textos.push(...r.textos);
     if (r.combate) break;
   }
   const llegado = estado.mundo.posicion.x === destino.x && estado.mundo.posicion.y === destino.y;
+  if (casillas >= 2) {
+    const meta = lugarEn(mapa, destino.x, destino.y);
+    const escena = anotarHecho(estado, 'viaje', {
+      destino: meta?.nombre ?? null, llegado, casillas, horas, terrenos: [...cruzados], noche: esDeNoche(estado.tiempo, c),
+    });
+    escena.hechos.unshift(escena.hechos.pop()); // el viaje va antes de lo que pasó por el camino
+  }
   return [`${llegado ? 'Llegas' : 'Te detienes'} tras ${casillas} casilla${casillas === 1 ? '' : 's'} (${horas} h).`, ...textos].join(' ');
 }
 
@@ -540,12 +566,15 @@ export function descansarEnPosada(estado, c) {
   if (estado.jugador.oro < precio) throw new Error(`Una noche cuesta ${precio} de oro y no te llega`);
   estado.jugador.oro -= precio;
   const texto = descansar(estado, c); // la comida va incluida: no se gastan raciones
+  anotarHecho(estado, 'descanso', { donde: 'posada', lugar: l.nombre });
   return `Pagas ${precio} de oro en la posada de ${l.nombre}. ${texto}`;
 }
 
 export function descansarEnTemplo(estado, c) {
   const l = exigirServicio(estado, 'templo', c);
-  return `Rezas y duermes en ${l.nombre}, a salvo. ${descansar(estado, c)}`;
+  const texto = descansar(estado, c);
+  anotarHecho(estado, 'descanso', { donde: 'santuario', lugar: l.nombre, leyenda: c.continentes[estado.mundo.continente].santuario });
+  return `Rezas y duermes en ${l.nombre}, a salvo. ${texto}`;
 }
 
 /** Acampar al raso: gratis, gasta raciones y puede haber visita. */
@@ -558,6 +587,9 @@ export function acampar(estado, azar, c) {
   if (combate) return `Mientras montas el campamento, te atacan: ${combate}. No has podido descansar.`;
   const diaAntes = estado.tiempo.dia;
   const texto = descansar(estado, c);
+  const mapaAqui = mapaActual(estado, c);
+  const { x, y } = estado.mundo.posicion;
+  anotarHecho(estado, 'descanso', { donde: 'acampada', enTerreno: c.terrenos[mapaAqui.terreno[y * mapaAqui.ancho + x]].en });
   return [texto, ...comer(estado, estado.tiempo.dia - diaAntes, c)].join(' ');
 }
 
@@ -625,6 +657,7 @@ export function zarpar(estado, destino, c) {
   const v = viajesEnBarco(estado, c).find((x) => x.id === destino);
   if (!v) throw new Error('Ningún barco va allí');
   if (v.motivo) throw new Error(v.motivo);
+  const origen = estado.mundo.continente;
   estado.jugador.oro -= v.precio;
   avanzarHoras(estado, v.dias * 24); // la comida del barco va en el pasaje
   const mapa = generarContinente(estado.semilla, destino, c);
@@ -633,6 +666,11 @@ export function zarpar(estado, destino, c) {
   estado.mundo.posicion = { x: puerto.x, y: puerto.y };
   revelar(estado, mapa, c);
   const textos = visitar(estado, mapa, c);
+  const escena = anotarHecho(estado, 'travesia', {
+    desde: c.continentes[origen].nombre, hacia: v.nombre, apodo: v.apodo, dias: v.dias, puerto: puerto.nombre,
+    descripcion: c.continentes[destino].descripcion, peligroso: v.peligroso,
+  });
+  escena.hechos.unshift(escena.hechos.pop()); // la travesía va antes del descubrimiento del puerto
   return [`Tras ${v.dias} días de travesía desembarcas en ${puerto.nombre}, en ${mapa.nombre}.`, ...textos].join(' ');
 }
 
@@ -645,6 +683,11 @@ export function explorarLugar(estado, azar, c) {
   iniciarCombate(estado, l.encuentro, azar, c, {
     origen: 'lugar',
     alGanar: { lugar: l.id, nombre: l.nombre, tesoro: l.tesoro, oro: c.continentes[estado.mundo.continente].tesoro.oro },
+  });
+  const e = c.encuentros[l.encuentro];
+  anotarHecho(estado, 'explorar', {
+    lugar: l.nombre, tipoLugar: c.tiposLugar[l.tipo].nombre.toLowerCase(), encuentro: e.nombre, descripcion: e.descripcion,
+    enemigos: e.enemigos.map((g) => `${g.cantidad} × ${c.enemigos[g.id].nombre}`),
   });
   return `Entras en ${l.nombre}.`;
 }

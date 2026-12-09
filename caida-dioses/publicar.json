@@ -10,10 +10,15 @@
     "codigo/guardado/migraciones.js",
     "codigo/guardado/paquete.js",
     "codigo/guardado/ranuras.js",
+    "codigo/ia/contexto.js",
+    "codigo/ia/director.js",
+    "codigo/ia/plantillas.js",
+    "codigo/ia/validar.js",
     "codigo/interfaz/creacion.js",
     "codigo/interfaz/dom.js",
     "codigo/interfaz/ficha.js",
     "codigo/interfaz/panel-guardado.js",
+    "codigo/interfaz/panel-relato.js",
     "codigo/interfaz/taller.js",
     "codigo/interfaz/vista-combate.js",
     "codigo/interfaz/vista-inventario.js",
@@ -33,12 +38,15 @@
     "codigo/sistemas/objetos.js",
     "codigo/sistemas/personaje.js",
     "codigo/sistemas/progreso.js",
+    "codigo/sistemas/relato.js",
     "codigo/sistemas/tiempo.js",
     "datos/atributos.json",
     "datos/clases.json",
     "datos/encuentros.json",
     "datos/enemigos.json",
     "datos/habilidades.json",
+    "datos/ia/director.json",
+    "datos/ia/plantillas.json",
     "datos/juego.json",
     "datos/mundo/continentes.json",
     "datos/mundo/lugares.json",
@@ -57,6 +65,7 @@
   "capacidades": {
     "db": {},
     "user": {},
-    "downloads": true
+    "downloads": true,
+    "sample": {}
   }
 }

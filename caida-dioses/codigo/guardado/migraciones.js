@@ -45,6 +45,13 @@ export const MIGRACIONES = {
     e.version = 4;
     return e;
   },
+  // v4 → v5 (etapa 6): relato narrado y ajustes (el narrador empieza en automático).
+  4: (e) => {
+    e.relato = [];
+    e.ajustes = { narrador: 'auto' };
+    e.version = 5;
+    return e;
+  },
 };
 
 export function migrar(estado, { hasta = VERSION_ESTADO, migraciones = MIGRACIONES } = {}) {

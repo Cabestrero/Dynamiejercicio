@@ -42,7 +42,17 @@ const SIMULADOR_NUBE = `(() => {
     },
   };
   const user = { id: async () => 'usuario-prueba', isOwner: async () => true };
-  window.claude = { use: async (nombre) => ({ db, user })[nombre] ?? null };
+  // Claude simulado: escribe la narración en dos trozos y apunta lo que se le pidió.
+  const sample = async (input, op = {}) => {
+    (window.__prompts ||= []).push(String(input));
+    const t = 'Narración de prueba: la niebla se abre ante ti y el camino sigue hacia el norte.';
+    await new Promise((ok) => setTimeout(ok, 40));
+    op.onText?.({ text: t.slice(0, 25), delta: t.slice(0, 25) });
+    await new Promise((ok) => setTimeout(ok, 40));
+    op.onText?.({ text: t, delta: t.slice(25) });
+    return { text: t, truncated: false, modelTierApplied: 'quick' };
+  };
+  window.claude = { use: async (nombre) => ({ db, user, sample })[nombre] ?? null };
 })();`;
 const fallos = [];
 const comprobar = (condicion, texto) => { console.log(`${condicion ? '✓' : '✗'} ${texto}`); if (!condicion) fallos.push(texto); };
@@ -92,7 +102,7 @@ try {
   comprobar(/Día 1, 08:00/.test(await pagina.textContent('#dato-momento')), 'La nueva partida empieza en el día 1');
 
   const crudo = JSON.parse(await pagina.textContent('#crudo'));
-  comprobar(crudo.version === 4 && crudo.semilla > 0, 'El estado en bruto es JSON válido');
+  comprobar(crudo.version === 5 && crudo.semilla > 0, 'El estado en bruto es JSON válido');
   comprobar(await pagina.locator('.registro li').count() >= 5, 'El registro de eventos recoge la actividad');
   comprobar((await pagina.textContent('#avisos')).trim() === '', 'Sin avisos de error en pantalla');
   comprobar(erroresConsola.length === 0, `Sin errores en consola${erroresConsola.length ? ': ' + erroresConsola.join(' | ') : ''}`);
@@ -329,6 +339,31 @@ try {
     if (capturas) await p.screenshot({ path: `${capturas}/mapa-todo.png` });
     await p.click('#ver-todo');
     comprobar(!/null|undefined|NaN/.test(await p.textContent('#mapa')), '[mapa] no aparece «null» en pantalla');
+
+    // ── Relato (etapa 6) ──
+    comprobar(await p.isVisible('#relato'), '[relato] el relato se ve sobre el mapa');
+    await p.waitForFunction(() => document.getElementById('escena-actual')?.dataset.autor === 'Claude', null, { timeout: 5000 });
+    comprobar(/Narración de prueba/.test(await p.textContent('#escena-actual')), '[relato] Claude narra la última escena');
+    comprobar(/Claude/.test(await p.textContent('#estado-narrador')), '[relato] el narrador indica que es Claude');
+    comprobar(!/\bnull\b|undefined/.test(await p.textContent('#relato')), '[relato] sin textos "null" ni "undefined"');
+    comprobar(await p.locator('#diario li').count() >= 1, '[relato] las escenas anteriores quedan en el diario');
+    const prompts = await p.evaluate(() => window.__prompts ?? []);
+    comprobar(prompts.length >= 1 && prompts.every((x) => /HECHOS DE ESTA ESCENA/.test(x) && /Ithil/.test(x) && !/undefined/.test(x)), `[relato] se pidieron ${prompts.length} narraciones con su contexto`);
+    await p.selectOption('#modo-narrador', 'no');
+    await p.click('#posada');
+    await p.waitForFunction(() => document.getElementById('escena-actual')?.dataset.autor === 'plantillas');
+    comprobar(/noche|Duermes/.test(await p.textContent('#escena-actual')), '[relato] sin IA, la escena se narra con plantillas');
+    comprobar(prompts.length === (await p.evaluate(() => window.__prompts.length)), '[relato] sin IA no se consulta a Claude');
+    comprobar(await p.locator('#narrar').count() === 0, '[relato] sin IA no se ofrece narrar con Claude');
+    await p.selectOption('#modo-narrador', 'auto');
+    await p.click('#narrar');
+    await p.waitForFunction(() => document.getElementById('escena-actual')?.dataset.autor === 'Claude');
+    comprobar(true, '[relato] «Narrar con Claude» narra la escena a petición');
+    if (capturas) await p.screenshot({ path: `${capturas}/relato.png` });
+    await p.click('[data-ir=inventario]');
+    await p.waitForSelector('.inventario');
+    comprobar(!(await p.isVisible('#relato')), '[relato] en el inventario no se muestra');
+    await p.click('[data-ir=mapa]');
     comprobar((await p.textContent('#avisos')).trim() === '', '[mapa] sin avisos de error en pantalla');
 
     // ── Combate (etapa 4) ──

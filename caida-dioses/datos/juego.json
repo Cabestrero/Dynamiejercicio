@@ -1,7 +1,7 @@
 {
   "titulo": "La caída de los dioses",
-  "versionMotor": "0.6.0",
-  "etapa": 5,
-  "nombreEtapa": "Mapa y exploración",
+  "versionMotor": "0.7.0",
+  "etapa": 6,
+  "nombreEtapa": "Director de juego",
   "semillaPorDefecto": "La caída de los dioses"
 }

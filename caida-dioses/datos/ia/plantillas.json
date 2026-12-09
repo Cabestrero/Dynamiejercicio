@@ -1,0 +1,53 @@
+{
+  "nota": "Narración sin IA: se usa cuando no hay permiso para consultar a Claude, cuando el narrador está desactivado o mientras la IA escribe. Una lista de variantes por tipo de hecho; se elige una según la escena (sin gastar el azar de la partida). {campo} se sustituye por el dato del hecho; las listas se unen con comas. Los bloques [si campo: texto] solo aparecen si el dato existe; [no campo: texto], si no existe. {Campo} con mayúscula pone en mayúscula la primera letra.",
+  "tipos": {
+    "inicio": [
+      "Tu historia empieza en {lugar} ({tipoLugar}), en {continente}, {apodo}. {descripcion} Los dioses han caído y el mundo aún no sabe qué hacer sin ellos. Tú tampoco, pero el camino te espera.",
+      "Amanece sobre {lugar}. Aquí, en {continente}, la caída de los dioses parece un rumor lejano. {descripcion} Ajustas el equipo y miras hacia el horizonte."
+    ],
+    "viaje": [
+      "Viajas durante {horas} horas a través de {terrenos}.[si destino: [si llegado: Por fin llegas a {destino}.][no llegado: {destino} queda todavía lejos.]][si noche: La noche cae mientras caminas.]",
+      "El camino te lleva por {terrenos}. Pasan {horas} horas de marcha.[si destino: [si llegado: Ante ti aparece {destino}.]][si noche: Ya es de noche y cada sombra parece moverse.]"
+    ],
+    "descubrimiento": [
+      "Descubres {lugar} ({tipoLugar}), {enTerreno}. {descripcion}",
+      "Ante ti aparece {lugar} ({tipoLugar}). {descripcion}"
+    ],
+    "emboscada": [
+      "[si acampando: Mientras montas el campamento {enTerreno}, ][no acampando: {EnTerreno}, ]algo se mueve.[si noche: La oscuridad no te deja verlo bien.] {descripcion} Te enfrentas a: {enemigos}.",
+      "{descripcion}[si noche: La noche juega en tu contra.] Frente a ti: {enemigos}. No hay tiempo para pensar."
+    ],
+    "explorar": [
+      "Entras en {lugar}. El aire huele a polvo y a abandono. {descripcion} Dentro te esperan: {enemigos}.",
+      "Cruzas el umbral de {lugar}. {descripcion} Te salen al paso: {enemigos}."
+    ],
+    "victoria": [
+      "El último enemigo cae. {encuentro} ha terminado y sigues en pie.[si despejado: {despejado} queda en silencio, libre de amenazas.][si objetos: Entre los restos encuentras: {objetos}.]",
+      "Respiras hondo: has vencido.[si despejado: Nada se mueve ya en {despejado}.][si objetos: Te llevas {objetos}.][si oro: Recoges {oro} monedas de oro.]"
+    ],
+    "derrota": [
+      "Todo se vuelve negro. Despiertas {horas} horas después, dolorido y vivo de milagro.[si oroPerdido: Alguien se ha llevado {oroPerdido} monedas de tu bolsa.]",
+      "Caes. Cuando abres los ojos han pasado {horas} horas y el mundo sigue ahí, indiferente.[si oroPerdido: Tu bolsa pesa {oroPerdido} monedas menos.]"
+    ],
+    "huida": [
+      "Corres sin mirar atrás hasta que el ruido de {encuentro} queda lejos.",
+      "Escapas por poco. A veces sobrevivir es la única victoria."
+    ],
+    "nivel": [
+      "Algo ha cambiado en ti: alcanzas el nivel {nivel}.",
+      "Cada cicatriz enseña algo. Ahora eres de nivel {nivel}."
+    ],
+    "descanso": [
+      "[si lugar: Pasas la noche en {lugar}.][no lugar: Acampas {enTerreno} y vigilas el fuego.] Al despertar, las heridas ya no duelen.[si leyenda: {leyenda}]",
+      "Duermes [si lugar: a salvo en {lugar}][no lugar: al raso, {enTerreno}]. Te levantas descansado.[si leyenda: {leyenda}]"
+    ],
+    "travesia": [
+      "Tras {dias} días de mar desde {desde}, el barco atraca en {puerto}. Has llegado a {hacia}, {apodo}. {descripcion}[si peligroso: Aquí los peligros superan lo que has visto hasta ahora.]",
+      "La costa de {hacia} aparece entre la bruma después de {dias} días de travesía. Desembarcas en {puerto}. {descripcion}[si peligroso: Notas enseguida que esta tierra es más dura que la tuya.]"
+    ],
+    "hambre": [
+      "No te queda comida. El hambre te muerde por dentro y te quita fuerzas.",
+      "Llevas el estómago vacío. Cada paso pesa más."
+    ]
+  }
+}

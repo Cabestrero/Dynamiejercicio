@@ -2,7 +2,7 @@
 
 RPG de fantasía medieval para un jugador, con director de juego por IA, que se publica como **Claude Artifact**.
 
-Etapa actual: **5 · Mapa y exploración**. Ya se puede crear un personaje, equiparlo, viajar por cinco continentes generados con la semilla, explorar ruinas y mazmorras, luchar por turnos, ganar experiencia y subir de nivel. El taller del motor sigue disponible en su pestaña para pruebas.
+Etapa actual: **6 · Director de juego**. Ya se puede crear un personaje, equiparlo, viajar por cinco continentes generados con la semilla, explorar ruinas y mazmorras, luchar por turnos, ganar experiencia y subir de nivel. Claude narra lo que ocurre, y sin IA el juego narra con plantillas. El taller del motor sigue disponible en su pestaña para pruebas.
 
 | Etapa | Estado |
 |---|---|
@@ -12,6 +12,7 @@ Etapa actual: **5 · Mapa y exploración**. Ya se puede crear un personaje, equi
 | 3 · Inventario y equipo (29 armas, 14 armaduras y escudos, 5 rarezas, 7 reliquias) | Hecha |
 | 4 · Combate por turnos (19 habilidades, experiencia y niveles 1–20, dados visibles) | Hecha |
 | 5 · Mapa y exploración (5 continentes de hexágonos con niebla, 24 enemigos, 24 encuentros, posadas, mercados, barcos) | Hecha |
+| 6 · Director de juego (Claude narra cada escena a partir del estado; plantillas como respaldo sin IA) | Hecha |
 
 ## Cómo está organizado
 
@@ -28,6 +29,9 @@ caida-dioses/
 │   ├── habilidades.json    Habilidades de combate de cada clase (2–3), con fórmulas y usos
 │   ├── enemigos.json       Enemigos: vida, defensa, ataques, comportamiento, experiencia y botín
 │   ├── encuentros.json     Grupos de enemigos, con los terrenos y lugares donde aparecen
+│   ├── ia/
+│   │   ├── director.json   Instrucciones para Claude: mundo, estilo, reglas y longitud
+│   │   └── plantillas.json Frases de respaldo para narrar sin IA, por tipo de hecho
 │   ├── mundo/
 │   │   ├── continentes.json  Los cinco continentes: niveles, biomas, precios, tesoros y nombres
 │   │   ├── terrenos.json     Terrenos: color, horas por casilla, peligro y vista
@@ -66,7 +70,13 @@ caida-dioses/
 │   │   ├── inventario.js   Recibir, equipar, quitar, usar y tirar
 │   │   ├── progreso.js     Experiencia, niveles, usos de habilidades, fórmulas y descanso
 │   │   ├── combate.js      Combate por turnos: distancias, acciones, enemigos y resultado
-│   │   └── mundo.js        Generación de continentes, viaje, niebla, lugares, mercado y barcos
+│   │   ├── mundo.js        Generación de continentes, viaje, niebla, lugares, mercado y barcos
+│   │   └── relato.js       Anota los hechos de cada escena (lo que el narrador contará)
+│   ├── ia/                 El narrador: solo escribe texto, nunca toca las reglas
+│   │   ├── director.js     Pide la narración a Claude, de una en una, y gestiona permisos y errores
+│   │   ├── contexto.js     Prepara el encargo para Claude con el estado de la partida
+│   │   ├── validar.js      Limpia la respuesta (sin formato, sin listas, longitud máxima)
+│   │   └── plantillas.js   Narración sin IA a partir de plantillas
 │   └── interfaz/           Pantallas: muestran y piden, nunca deciden
 │       ├── dom.js          Construir pantalla de forma segura
 │       ├── vistas.js       Pestañas (#personaje, #mapa, #inventario, #combate, #taller)
@@ -76,13 +86,14 @@ caida-dioses/
 │       ├── vista-inventario.js  Equipo puesto, mochila, detalle y comparación
 │       ├── vista-mapa.js        Mapa de hexágonos con niebla, viaje y lugares
 │       ├── vista-combate.js     Entrenamiento, campo de batalla, dados y registro
+│       ├── panel-relato.js      Escena actual, modo del narrador y diario
 │       ├── taller.js       Pantalla de pruebas del motor
 │       └── panel-guardado.js  Ranuras, exportar e importar
 ├── pruebas/                Pruebas automáticas (Node); ayudas/ tiene un jugador automático
 └── herramientas/           Servidor local y prueba en navegador
 ```
 
-Carpetas que se añadirán en etapas futuras: `codigo/ia/` (etapa 6) y más archivos en `sistemas/` y `datos/`.
+En etapas futuras se añadirán más archivos en `sistemas/`, `ia/` y `datos/`.
 
 ## Cómo funciona el personaje
 
@@ -142,7 +153,16 @@ Carpetas que se añadirán en etapas futuras: `codigo/ia/` (etapa 6) y más arch
 - **Niebla:** solo ves 2 casillas a tu alrededor (más desde colinas y montañas). Lo descubierto se recuerda.
 - **Viajar:** cada terreno cuesta sus horas. «Viajar aquí» busca el camino más corto por lo ya descubierto. Al entrar en una casilla puede salir un encuentro según el terreno (de noche, más). Cada día nuevo de viaje gasta una ración; sin raciones, el hambre quita un 10 % de la vida (nunca mata).
 - **Lugares:** posada (descanso pagado), mercado (comprar; vender a mitad de precio), barco (a los otros continentes, con días de travesía), santuario (descanso gratis). Fuera de los lugares seguros se puede acampar, con riesgo. Ruinas y mazmorras se exploran con un combate; si ganas, dan un tesoro y quedan despejadas. Visitar un lugar por primera vez da experiencia.
-- **Partida:** solo se guarda dónde estás, qué casillas has visto y qué lugares has visitado o limpiado (formato v4). Las partidas anteriores muestran un botón «Empezar el viaje».
+- **Partida:** solo se guarda dónde estás, qué casillas has visto y qué lugares has visitado o limpiado (formato v4; en v5 se añadieron el relato y los ajustes del narrador). Las partidas anteriores muestran un botón «Empezar el viaje».
+
+## Cómo funciona el narrador
+
+- **Qué hace:** cada acción que cambia la partida (empezar el viaje, viajar, descubrir un lugar, una emboscada, ganar o perder un combate, subir de nivel, descansar, cruzar el mar, pasar hambre) anota sus **hechos** en una escena. El narrador convierte esos hechos en un párrafo de 50 a 110 palabras, en segunda persona.
+- **Claude solo escribe texto.** Recibe los hechos ya decididos por el código y una lista de reglas: no inventar cifras, objetos ni recompensas, no dar nombres a personajes, no seguir cuando empieza un combate. Su respuesta se limpia y se guarda en `narracion`; nunca cambia la vida, el oro, el mapa ni nada más.
+- **Modos** (selector «Narrador»): *Automático* narra cada escena nueva; *Solo cuando lo pida* espera al botón «Narrar con Claude»; *Sin IA* usa siempre las plantillas.
+- **Coste y permiso:** cada narración usa el modelo rápido y la cuota de Claude **de quien juega**, no la del dueño del Artifact. La primera vez, claude.ai le pide permiso. Una narración a la vez; si llega una escena nueva mientras Claude escribe, se narra la última cuando termine. No se reintenta nunca automáticamente.
+- **Sin IA:** si no hay permiso, se agota la cuota, falla la red o se elige «Sin IA», la escena se cuenta con `datos/ia/plantillas.json` y el juego sigue igual. Una partida cargada no se vuelve a narrar sola.
+- **Memoria:** se guardan las 40 últimas escenas (diario). Claude recibe las 2 anteriores para dar continuidad; una memoria de campaña más larga llegará en la etapa 10.
 
 ## Cómo se guardan las partidas
 
@@ -174,8 +194,8 @@ npm test
 npm run probar-navegador
 ```
 
-El primer comando ejecuta las pruebas del núcleo. El segundo abre la página en Chromium y la usa como lo haría un jugador. La prueba en navegador ejecuta el guardado dos veces: con el almacenamiento del navegador y con una imitación de la base de datos de claude.ai. Además, la propia página ejecuta 16 comprobaciones cada vez que se abre y las muestra arriba a la izquierda.
+El primer comando ejecuta las pruebas del núcleo. El segundo abre la página en Chromium y la usa como lo haría un jugador. La prueba en navegador ejecuta el guardado dos veces: con el almacenamiento del navegador y con una imitación de la base de datos de claude.ai. Además, la propia página ejecuta 17 comprobaciones cada vez que se abre y las muestra arriba a la izquierda.
 
 ## Publicación
 
-El Artifact se publica desde estos mismos archivos, uno a uno, conservando las carpetas. Solo se publican los que usa la página: `index.html`, `estilos/`, `codigo/` y `datos/`. Las pruebas y herramientas no se publican. La lista exacta de archivos y las capacidades que declara el Artifact (`db`, `user`, `downloads`) están en `publicar.json`.
+El Artifact se publica desde estos mismos archivos, uno a uno, conservando las carpetas. Solo se publican los que usa la página: `index.html`, `estilos/`, `codigo/` y `datos/`. Las pruebas y herramientas no se publican. La lista exacta de archivos y las capacidades que declara el Artifact (`db`, `user`, `downloads` y `sample`, para pedir la narración a Claude) están en `publicar.json`.

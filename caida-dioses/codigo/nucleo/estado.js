@@ -10,10 +10,11 @@
 
 import { nuevoEstadoAzar } from './azar.js';
 
-export const VERSION_ESTADO = 4;
+export const VERSION_ESTADO = 5;
 // Historial: v1 (etapas 0-2) → v2 (etapa 3): el jugador gana oro, inventario y equipo.
 //            v2 → v3 (etapa 4): usos gastados de habilidades y combate en curso.
 //            v3 → v4 (etapa 5): posición en el mapa, casillas descubiertas y lugares.
+//            v4 → v5 (etapa 6): relato (escenas narradas) y ajustes del narrador.
 
 export function crearEstadoInicial({ semilla, nombre = 'Partida sin nombre', id = nuevoId(), ahora = Date.now() }) {
   if (!Number.isInteger(semilla) || semilla < 0) {
@@ -36,6 +37,8 @@ export function crearEstadoInicial({ semilla, nombre = 'Partida sin nombre', id 
     facciones: {},            // (etapa 9)
     misiones: {},             // (etapa 8)
     cronica: [],              // hechos importantes de la campaña (etapas 9-10)
+    relato: [],               // escenas recientes: hechos y su narración (etapa 6)
+    ajustes: { narrador: 'auto' }, // preferencias de la partida
   };
 }
 
@@ -133,6 +136,14 @@ export function validarEstado(estado) {
   exigir(Array.isArray(estado.cronica), 'La crónica debe ser una lista');
   exigir(estado.facciones && typeof estado.facciones === 'object', 'Faltan las facciones');
   exigir(estado.misiones && typeof estado.misiones === 'object', 'Faltan las misiones');
+
+  exigir(Array.isArray(estado.relato), 'El relato debe ser una lista');
+  for (const e of Array.isArray(estado.relato) ? estado.relato : []) {
+    const bien = e && Number.isInteger(e.id) && Number.isInteger(e.dia) && Number.isInteger(e.hora) && Array.isArray(e.hechos)
+      && e.hechos.every((x) => x && typeof x.tipo === 'string') && (e.narracion === null || typeof e.narracion === 'string');
+    exigir(bien, `Escena del relato no válida (${e?.id ?? '?'})`);
+  }
+  exigir(['auto', 'pedir', 'no'].includes(estado.ajustes?.narrador), 'Ajuste del narrador no válido');
 
   const motivo = motivoNoGuardable(estado);
   if (motivo) problemas.push(`No se puede guardar: ${motivo}`);

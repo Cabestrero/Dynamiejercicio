@@ -22,6 +22,8 @@ import { montarVistaPersonaje } from './interfaz/vista-personaje.js';
 import { montarVistaInventario } from './interfaz/vista-inventario.js';
 import { montarVistaCombate } from './interfaz/vista-combate.js';
 import { montarVistaMapa } from './interfaz/vista-mapa.js';
+import { montarPanelRelato } from './interfaz/panel-relato.js';
+import { crearDirector } from './ia/director.js';
 
 async function cargarDatos(ruta) {
   const respuesta = await fetch(ruta);
@@ -59,6 +61,8 @@ async function arrancar() {
   const gestor = crearGestorGuardado({ almacen, eventos });
   const autoguardado = activarAutoguardado({ juego, eventos, gestor });
   montarVistaPersonaje({ contenedor: document.getElementById('personaje'), catalogo, juego, eventos, gestor, autoguardado });
+  const director = crearDirector({ juego, eventos, catalogo, obtenerSample: () => usarCapacidad('sample') });
+  montarPanelRelato({ contenedor: document.getElementById('relato'), catalogo, juego, eventos, autoguardado, director });
   montarVistaMapa({ contenedor: document.getElementById('mapa'), catalogo, juego, eventos, autoguardado });
   montarVistaInventario({ contenedor: document.getElementById('inventario'), catalogo, juego, eventos, autoguardado });
   montarVistaCombate({ contenedor: document.getElementById('combate'), catalogo, juego, eventos, autoguardado });

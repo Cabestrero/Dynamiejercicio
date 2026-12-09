@@ -18,6 +18,7 @@
 // crítico (dados de daño dobles) y un 1 natural siempre falla.
 // ─────────────────────────────────────────────────────────────
 
+import { anotarHecho } from './relato.js';
 import { calcularFicha } from './personaje.js';
 import { buscarObjeto, usarObjeto, tirarObjeto, recibirObjeto } from './inventario.js';
 import { baseDe, generarObjeto, nombreObjeto } from './objetos.js';
@@ -437,6 +438,11 @@ function terminar(estado, tipo, azar, c) {
     if (tesoro) anotar(k, `${g.nombre ?? 'El lugar'} queda despejado.`, 'bien');
     for (const o of objetos) anotar(k, `${o.tesoro ? 'Tesoro' : 'Botín'}: ${o.nombre}.`, 'bien');
     for (const n of niveles) anotar(k, `¡Subes a nivel ${n}!`, 'bien');
+    anotarHecho(estado, 'victoria', {
+      encuentro: k.nombre, vencidos: muertos.map((l) => l.nombre), huidos: huidos.map((l) => l.nombre),
+      objetos: objetos.map((o) => o.nombre), oro, despejado: tesoro ? (g.nombre ?? null) : null, pvRestante: j.pv,
+    });
+    for (const n of niveles) anotarHecho(estado, 'nivel', { nivel: n });
   } else if (tipo === 'derrota') {
     const perdido = Math.floor(j.oro * c.reglas.derrota.oroPerdido);
     j.oro -= perdido;
@@ -444,9 +450,11 @@ function terminar(estado, tipo, azar, c) {
     avanzarHoras(estado, c.reglas.derrota.horas);
     k.resultado = { tipo, oroPerdido: perdido, horas: c.reglas.derrota.horas };
     anotar(k, `Caes al suelo. Despiertas ${c.reglas.derrota.horas} horas después, con 1 PV${perdido ? ` y ${perdido} de oro menos` : ''}.`, 'mal');
+    anotarHecho(estado, 'derrota', { encuentro: k.nombre, oroPerdido: perdido, horas: c.reglas.derrota.horas });
   } else {
     k.resultado = { tipo: 'huida' };
     anotar(k, 'Consigues escapar.', 'info');
+    anotarHecho(estado, 'huida', { encuentro: k.nombre });
   }
 }
 

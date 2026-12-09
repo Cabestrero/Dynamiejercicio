@@ -1,5 +1,5 @@
 {
-  "nota": "horas: lo que cuesta entrar en una casilla de este terreno. peligro: probabilidad de encuentro al entrar (de noche ×1,5). vista: casillas extra que se ven desde aquí. color: cómo se pinta en el mapa. poblable: se pueden fundar pueblos y ciudades.",
+  "nota": "horas: lo que cuesta entrar en una casilla de este terreno. peligro: probabilidad de encuentro al entrar (de noche ×1,5). vista: casillas extra que se ven desde aquí. color: cómo se pinta en el mapa. poblable: se pueden fundar pueblos y ciudades. en: cómo se dice estar allí (lo usa el narrador).",
   "lista": [
     {
       "id": "mar",
@@ -9,7 +9,8 @@
       "horas": 0,
       "peligro": 0,
       "vista": 0,
-      "poblable": false
+      "poblable": false,
+      "en": "en el mar"
     },
     {
       "id": "llanura",
@@ -20,7 +21,8 @@
       "peligro": 0.08,
       "vista": 0,
       "descripcion": "Campos abiertos y caminos de carros.",
-      "poblable": true
+      "poblable": true,
+      "en": "en la llanura"
     },
     {
       "id": "bosque",
@@ -31,7 +33,8 @@
       "peligro": 0.14,
       "vista": 0,
       "descripcion": "Árboles viejos. Se avanza despacio y no se ve lejos.",
-      "poblable": true
+      "poblable": true,
+      "en": "en el bosque"
     },
     {
       "id": "colinas",
@@ -42,7 +45,8 @@
       "peligro": 0.12,
       "vista": 1,
       "descripcion": "Lomas desde las que se divisa el terreno.",
-      "poblable": true
+      "poblable": true,
+      "en": "entre las colinas"
     },
     {
       "id": "montana",
@@ -53,7 +57,8 @@
       "peligro": 0.18,
       "vista": 2,
       "descripcion": "Sendas de cabras y cornisas. Lento, pero se ve todo.",
-      "poblable": false
+      "poblable": false,
+      "en": "en la montaña"
     },
     {
       "id": "pantano",
@@ -64,7 +69,8 @@
       "peligro": 0.18,
       "vista": 0,
       "descripcion": "Agua hasta las rodillas y cosas que se mueven debajo.",
-      "poblable": false
+      "poblable": false,
+      "en": "en el pantano"
     },
     {
       "id": "tundra",
@@ -75,7 +81,8 @@
       "peligro": 0.12,
       "vista": 0,
       "descripcion": "Tierra helada y musgo. Frío constante.",
-      "poblable": true
+      "poblable": true,
+      "en": "en la tundra"
     },
     {
       "id": "nieve",
@@ -86,7 +93,8 @@
       "peligro": 0.16,
       "vista": 0,
       "descripcion": "Nieve hasta la cintura. Cada paso cuesta.",
-      "poblable": true
+      "poblable": true,
+      "en": "en la nieve"
     },
     {
       "id": "glaciar",
@@ -97,7 +105,8 @@
       "peligro": 0.2,
       "vista": 1,
       "descripcion": "Hielo azul y grietas. Aquí cayó el padre de los dioses.",
-      "poblable": false
+      "poblable": false,
+      "en": "sobre el glaciar"
     },
     {
       "id": "ceniza",
@@ -108,7 +117,8 @@
       "peligro": 0.16,
       "vista": 0,
       "descripcion": "Ceniza gris que nunca termina de caer.",
-      "poblable": true
+      "poblable": true,
+      "en": "en la llanura de ceniza"
     },
     {
       "id": "volcan",
@@ -119,7 +129,8 @@
       "peligro": 0.22,
       "vista": 2,
       "descripcion": "Roca negra y ríos de fuego. Calor insoportable.",
-      "poblable": false
+      "poblable": false,
+      "en": "en las laderas del volcán"
     }
   ]
 }

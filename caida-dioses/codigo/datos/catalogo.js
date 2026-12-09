@@ -7,11 +7,14 @@
 // fallar más tarde de forma misteriosa.
 // ─────────────────────────────────────────────────────────────
 
+import { TIPOS_HECHO } from '../sistemas/relato.js';
+
 export const ARCHIVOS = [
   'juego', 'atributos', 'reglas', 'razas', 'clases',
   'objetos/rarezas', 'objetos/propiedades', 'objetos/armas', 'objetos/armaduras', 'objetos/otros', 'objetos/legendarios',
   'habilidades', 'enemigos', 'encuentros',
   'mundo/terrenos', 'mundo/continentes', 'mundo/lugares',
+  'ia/director', 'ia/plantillas',
 ];
 
 const CATEGORIA_A_TIPO = { ligera: 'armadura', media: 'armadura', pesada: 'armadura', escudo: 'escudo' };
@@ -47,6 +50,8 @@ export async function cargarCatalogo(leer) {
     ordenContinentes: crudo['mundo/continentes'].lista.map((x) => x.id),
     continenteInicial: crudo['mundo/continentes'].inicial,
     tiposLugar: porId(crudo['mundo/lugares'].lista),
+    director: crudo['ia/director'],
+    plantillas: crudo['ia/plantillas'],
   };
   return catalogo;
 }
@@ -118,6 +123,27 @@ export function validarCatalogo(c) {
   p.push(...problemasObjetos(c));
   p.push(...problemasCombate(c));
   p.push(...problemasMundo(c));
+  p.push(...problemasNarrador(c));
+  return p;
+}
+
+function problemasNarrador(c) {
+  const p = [];
+  const d = c.director ?? {};
+  if (!['quick', 'default', 'complex'].includes(d.modelo)) p.push('director.json: modelo no válido');
+  if (!Array.isArray(d.palabras) || !(d.palabras[0] > 0 && d.palabras[1] >= d.palabras[0])) p.push('director.json: palabras no válidas');
+  if (!Number.isInteger(d.escenasPrevias) || d.escenasPrevias < 0) p.push('director.json: escenasPrevias no válido');
+  if (!d.mundo || !d.estilo || !d.reglas?.length) p.push('director.json: faltan mundo, estilo o reglas');
+  for (const t of TIPOS_HECHO) {
+    const v = c.plantillas?.tipos?.[t];
+    if (!Array.isArray(v) || !v.length || v.some((x) => typeof x !== 'string' || !x.trim())) p.push(`plantillas.json: faltan plantillas para «${t}»`);
+    for (const x of v ?? []) {
+      let profundidad = 0;
+      for (const ch of x) { if (ch === '[') profundidad++; if (ch === ']') profundidad--; if (profundidad < 0) break; }
+      if (profundidad !== 0) p.push(`plantillas.json: corchetes desparejados en «${t}»`);
+    }
+  }
+  if (!Object.values(c.terrenos ?? {}).every((t) => typeof t.en === 'string' && t.en)) p.push('terrenos.json: falta «en» en algún terreno');
   return p;
 }
 

@@ -15,6 +15,10 @@ import { crearPersonaje, calcularFicha } from '../sistemas/personaje.js';
 import { darEquipoInicial, recibirObjeto } from '../sistemas/inventario.js';
 import { generarObjeto, nombreObjeto } from '../sistemas/objetos.js';
 import { iniciarCombate, actuar, opcionesJugador, cerrarCombate } from '../sistemas/combate.js';
+import { textoEscena } from '../ia/plantillas.js';
+import { construirPrompt } from '../ia/contexto.js';
+import { limpiarNarracion } from '../ia/validar.js';
+import { TIPOS_HECHO } from '../sistemas/relato.js';
 import { generarContinente, entrarEnMundo, mapaActual, mover, vecinos, motivoCasilla } from '../sistemas/mundo.js';
 
 export function autocomprobar({ datos, catalogo }) {
@@ -198,6 +202,35 @@ export function autocomprobar({ datos, catalogo }) {
         if (problemas.length) throw new Error(problemas[0]);
       }
       return `${pasos} pasos por ${mapa.nombre}`;
+    });
+
+    probar('El narrador sin IA cuenta cada escena y prepara el encargo para Claude', () => {
+      const faltan = TIPOS_HECHO.filter((t) => !catalogo.plantillas.tipos[t]?.length);
+      if (faltan.length) throw new Error(`sin plantillas: ${faltan.join(', ')}`);
+      const e = crearEstadoInicial({ semilla: 91 });
+      e.jugador = crearPersonaje({ nombre: 'Prueba', raza: 'elfo', clase: 'mago', reparto: catalogo.clases.mago.repartoSugerido }, catalogo);
+      darEquipoInicial(e.jugador, catalogo);
+      entrarEnMundo(e, catalogo);
+      const az = crearAzar(e.azar);
+      const mapa = mapaActual(e, catalogo);
+      for (let i = 0; i < 8 && !e.combate; i++) {
+        e.meta.cambios += 1;
+        const { x, y } = e.mundo.posicion;
+        const libres = vecinos(x, y, mapa.ancho, mapa.alto).filter(([a, b]) => !motivoCasilla(mapa, a, b, catalogo));
+        mover(e, ...libres[i % libres.length], az, catalogo);
+      }
+      if (!e.relato.length) throw new Error('no se anotó ninguna escena');
+      let mayor = 0;
+      for (const escena of e.relato) {
+        const texto = textoEscena(escena, catalogo);
+        if (!texto || /[{}[\]]|undefined|null|NaN/.test(texto)) throw new Error(`escena mal contada: «${texto}»`);
+        const encargo = construirPrompt(e, escena.id, catalogo);
+        if (/undefined|NaN/.test(encargo)) throw new Error('el encargo para Claude tiene huecos');
+        mayor = Math.max(mayor, encargo.length);
+      }
+      if (mayor > 12000) throw new Error(`encargo demasiado largo (${mayor} caracteres)`);
+      if (limpiarNarracion('**Hola**, viajero. El camino sigue al norte entre la niebla.', 1500) !== 'Hola, viajero. El camino sigue al norte entre la niebla.') throw new Error('la limpieza de respuestas falla');
+      return `${e.relato.length} escenas; encargo máximo ${mayor} caracteres`;
     });
   }
 
