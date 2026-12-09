@@ -12,13 +12,15 @@ import { nuevoEstadoAzar } from './azar.js';
 
 export const VERSION_ESTADO = 1;
 
-export function crearEstadoInicial({ semilla, ahora = Date.now() }) {
+export function crearEstadoInicial({ semilla, nombre = 'Partida sin nombre', id = nuevoId(), ahora = Date.now() }) {
   if (!Number.isInteger(semilla) || semilla < 0) {
     throw new Error('crearEstadoInicial: la semilla debe ser un entero positivo');
   }
   return {
     version: VERSION_ESTADO,
     meta: {
+      id,                     // identifica la partida aunque cambie de ranura
+      nombre: String(nombre).slice(0, 60),
       creada: ahora,          // milisegundos; solo informativo
       cambios: 0,             // cuántos cambios ha tenido la partida
     },
@@ -31,6 +33,11 @@ export function crearEstadoInicial({ semilla, ahora = Date.now() }) {
     misiones: {},             // (etapa 8)
     cronica: [],              // hechos importantes de la campaña (etapas 9-10)
   };
+}
+
+function nuevoId() {
+  if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
+  return 'p-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 }
 
 /** Copia profunda e independiente del estado. */
@@ -49,6 +56,9 @@ export function validarEstado(estado) {
   if (!estado || typeof estado !== 'object') return ['El estado no es un objeto'];
 
   exigir(estado.version === VERSION_ESTADO, `Versión ${estado.version}; se esperaba ${VERSION_ESTADO}`);
+  exigir(estado.meta && typeof estado.meta.id === 'string' && estado.meta.id, 'Falta meta.id');
+  exigir(typeof estado.meta?.nombre === 'string', 'Falta meta.nombre');
+  exigir(Number.isInteger(estado.meta?.cambios), 'Falta meta.cambios');
   exigir(Number.isInteger(estado.semilla), 'Falta la semilla');
   exigir(estado.azar && Number.isInteger(estado.azar.s), 'Falta el estado del azar');
   exigir(estado.tiempo && Number.isInteger(estado.tiempo.dia) && estado.tiempo.dia >= 1, 'Día no válido');

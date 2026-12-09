@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La caída de los dioses</title>
-<meta name="claude:search" content="Taller del motor de un juego de rol de fantasía medieval en desarrollo. Muestra las comprobaciones automáticas del núcleo, una partida de prueba con semilla, tiradas de dados reproducibles, el paso del tiempo y un registro de eventos. Pantalla oscura de diagnóstico con paneles, previa a la interfaz final del RPG.">
+<meta name="claude:search" content="Taller del motor de un juego de rol de fantasía medieval en desarrollo. Muestra las comprobaciones automáticas del núcleo, una partida de prueba con semilla, tiradas de dados reproducibles, el paso del tiempo, ranuras de guardado con autoguardado, exportación e importación de partidas y un registro de eventos. Pantalla oscura de diagnóstico con paneles, previa a la interfaz final del RPG.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
@@ -65,6 +65,7 @@
   <section class="panel">
     <h2>Partida de prueba</h2>
     <dl class="ficha">
+      <dt>Nombre</dt><dd id="dato-nombre">—</dd>
       <dt>Semilla</dt><dd id="dato-semilla">—</dd>
       <dt>Momento</dt><dd id="dato-momento">—</dd>
       <dt>Cambios</dt><dd id="dato-cambios">—</dd>
@@ -85,6 +86,28 @@
     <p class="huella-titulo">Huella de la semilla: primeras 8 tiradas de d20</p>
     <p class="huella" id="huella">—</p>
     <p class="nota">Si vuelves a escribir la misma semilla, la huella sale idéntica. Así se reproduce cualquier partida.</p>
+  </section>
+
+  <section class="panel ancho cargando" id="p-guardado">
+    <div class="cabeza-panel">
+      <h2>Guardado</h2>
+      <p class="auto" id="auto-situacion" role="status">Autoguardado: empieza o carga una partida para activarlo</p>
+    </div>
+    <p class="nota" id="almacen-desc">Conectando con el almacenamiento…</p>
+    <ul class="ranuras" id="ranuras"></ul>
+    <div class="botones">
+      <button type="button" id="exportar">Exportar partida</button>
+      <label class="boton-archivo">Importar archivo<input type="file" id="importar" accept=".json,application/json"></label>
+    </div>
+    <details id="d-texto">
+      <summary>Copiar o pegar la partida como texto</summary>
+      <textarea id="texto-partida" rows="6" spellcheck="false" aria-label="Partida como texto"></textarea>
+      <div class="botones">
+        <button type="button" id="copiar-texto">Copiar</button>
+        <button type="button" id="cargar-texto">Cargar este texto</button>
+      </div>
+    </details>
+    <p class="mensaje" id="mensaje-guardado" role="status" aria-live="polite"></p>
   </section>
 
   <section class="panel">
@@ -117,7 +140,7 @@
 
   <section class="panel ancho">
     <details>
-      <summary>Estado de la partida en bruto (lo que se guardará en la etapa 1)</summary>
+      <summary>Estado de la partida en bruto (lo que se guarda)</summary>
       <button type="button" id="copiar">Copiar</button>
       <pre id="crudo"></pre>
     </details>

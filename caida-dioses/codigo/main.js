@@ -11,6 +11,11 @@ import { crearJuego } from './nucleo/juego.js';
 import { interpretarSemilla } from './nucleo/azar.js';
 import { autocomprobar } from './nucleo/autocomprobacion.js';
 import { montarTaller } from './interfaz/taller.js';
+import { montarPanelGuardado } from './interfaz/panel-guardado.js';
+import { conectarAlmacen } from './guardado/conectar.js';
+import { crearGestorGuardado } from './guardado/ranuras.js';
+import { activarAutoguardado } from './guardado/autoguardado.js';
+import { usarCapacidad } from './plataforma/capacidades.js';
 
 async function cargarDatos(ruta) {
   const respuesta = await fetch(ruta);
@@ -29,7 +34,7 @@ async function arrancar() {
   });
 
   const juego = crearJuego({
-    estado: crearEstadoInicial({ semilla: interpretarSemilla(datos.semillaPorDefecto) }),
+    estado: crearEstadoInicial({ semilla: interpretarSemilla(datos.semillaPorDefecto), nombre: datos.semillaPorDefecto }),
     eventos,
   });
 
@@ -39,6 +44,14 @@ async function arrancar() {
 
   window.__motorListo = true;
   eventos.emitir('motor:listo', { version: datos.versionMotor });
+
+  // Guardado: se conecta después de mostrar la pantalla (puede tardar).
+  usarCapacidad('downloads'); // se pide ya para que exportar responda al instante
+  const { almacen, tipo } = await conectarAlmacen();
+  const gestor = crearGestorGuardado({ almacen, eventos });
+  activarAutoguardado({ juego, eventos, gestor });
+  await montarPanelGuardado({ juego, eventos, gestor, tipo });
+  eventos.emitir('guardado:listo', { descripcion: `almacén: ${tipo}` });
 }
 
 arrancar().catch((error) => {

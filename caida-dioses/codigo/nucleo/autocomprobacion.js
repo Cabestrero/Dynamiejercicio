@@ -9,6 +9,7 @@ import { crearAzar, nuevoEstadoAzar } from './azar.js';
 import { crearEstadoInicial, validarEstado, clonar } from './estado.js';
 import { crearEventos } from './eventos.js';
 import { crearJuego } from './juego.js';
+import { crearArchivo, leerArchivo, trocear } from '../guardado/paquete.js';
 
 export function autocomprobar({ datos }) {
   const resultados = [];
@@ -21,7 +22,7 @@ export function autocomprobar({ datos }) {
     }
   };
 
-  probar('Módulos del núcleo cargados', () => 'azar, eventos, estado, juego');
+  probar('Módulos del núcleo cargados', () => 'azar, eventos, estado, juego, guardado');
 
   probar('Datos del juego leídos', () => {
     if (!datos?.titulo) throw new Error('juego.json no tiene título');
@@ -79,6 +80,20 @@ export function autocomprobar({ datos }) {
     c.cronica.push('x');
     if (e.cronica.length) throw new Error('La copia comparte datos');
     return 'structuredClone disponible';
+  });
+
+  probar('Exportar e importar conserva la partida', () => {
+    const e = crearEstadoInicial({ semilla: 21, nombre: 'Prueba ñ 🐉' });
+    e.cronica.push({ texto: 'Cayó el primer dios' });
+    const vuelta = leerArchivo(crearArchivo(e)).estado;
+    if (JSON.stringify(vuelta) !== JSON.stringify(e)) throw new Error('La partida importada difiere');
+    return 'con acentos y emoji';
+  });
+
+  probar('Trocear para la nube no pierde nada', () => {
+    const texto = 'Vael🐉'.repeat(500);
+    if (trocear(texto, 97).join('') !== texto) throw new Error('El texto reconstruido difiere');
+    return 'reconstrucción exacta';
   });
 
   return resultados;

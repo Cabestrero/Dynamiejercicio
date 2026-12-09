@@ -35,9 +35,9 @@ export function crearJuego({ estado, eventos }) {
     },
 
     /** Sustituye la partida entera (nueva partida o carga). */
-    reemplazar(estadoNuevo, motivo = 'nueva partida') {
+    reemplazar(estadoNuevo, motivo = 'nueva partida', extra = {}) {
       actual = comprobado(clonar(estadoNuevo));
-      eventos.emitir('estado:reemplazado', { motivo });
+      eventos.emitir('estado:reemplazado', { ...extra, motivo, descripcion: motivo });
     },
   };
 }

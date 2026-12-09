@@ -3,15 +3,29 @@
   "slug": "f31ecf5f-521e-479e-81b9-045fcf7c3a99",
   "archivos": [
     "index.html",
-    "estilos/base.css",
-    "datos/juego.json",
+    "codigo/guardado/almacenes.js",
+    "codigo/guardado/autoguardado.js",
+    "codigo/guardado/conectar.js",
+    "codigo/guardado/exportar.js",
+    "codigo/guardado/migraciones.js",
+    "codigo/guardado/paquete.js",
+    "codigo/guardado/ranuras.js",
+    "codigo/interfaz/panel-guardado.js",
+    "codigo/interfaz/taller.js",
     "codigo/main.js",
-    "codigo/nucleo/azar.js",
-    "codigo/nucleo/eventos.js",
-    "codigo/nucleo/estado.js",
-    "codigo/nucleo/juego.js",
     "codigo/nucleo/autocomprobacion.js",
+    "codigo/nucleo/azar.js",
+    "codigo/nucleo/estado.js",
+    "codigo/nucleo/eventos.js",
+    "codigo/nucleo/juego.js",
+    "codigo/plataforma/capacidades.js",
     "codigo/sistemas/tiempo.js",
-    "codigo/interfaz/taller.js"
-  ]
+    "datos/juego.json",
+    "estilos/base.css"
+  ],
+  "capacidades": {
+    "db": {},
+    "user": {},
+    "downloads": true
+  }
 }

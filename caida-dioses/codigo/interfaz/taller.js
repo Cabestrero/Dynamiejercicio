@@ -14,12 +14,11 @@ const MAX_TIRADAS = 10;
 
 export function montarTaller({ raiz, datos, juego, eventos, comprobaciones }) {
   const $ = (id) => document.getElementById(id);
-  let textoSemilla = datos.semillaPorDefecto;
   const tiradas = [];
   const registro = [];
 
   $('etapa').textContent = `Etapa ${datos.etapa} · ${datos.nombreEtapa} · motor ${datos.versionMotor}`;
-  $('semilla-entrada').value = textoSemilla;
+  $('semilla-entrada').value = datos.semillaPorDefecto;
 
   // ── Comprobaciones ──────────────────────────────────────────
   const fallos = comprobaciones.filter((c) => !c.ok).length;
@@ -43,7 +42,8 @@ export function montarTaller({ raiz, datos, juego, eventos, comprobaciones }) {
   // ── Partida ─────────────────────────────────────────────────
   function pintarPartida() {
     const e = juego.leer();
-    $('dato-semilla').textContent = `${textoSemilla} → ${e.semilla}`;
+    $('dato-nombre').textContent = e.meta.nombre;
+    $('dato-semilla').textContent = String(e.semilla);
     $('dato-momento').textContent = describirMomento(e.tiempo);
     $('dato-cambios').textContent = String(e.meta.cambios);
     $('dato-version').textContent = `v${e.version}`;
@@ -57,10 +57,7 @@ export function montarTaller({ raiz, datos, juego, eventos, comprobaciones }) {
     try {
       const texto = $('semilla-entrada').value.trim();
       const semilla = interpretarSemilla(texto);
-      textoSemilla = texto;
-      tiradas.length = 0;
-      pintarTiradas();
-      juego.reemplazar(crearEstadoInicial({ semilla }), `nueva partida con semilla "${texto}"`);
+      juego.reemplazar(crearEstadoInicial({ semilla, nombre: texto }), `nueva partida con semilla "${texto}"`);
       $('error-semilla').textContent = '';
     } catch (error) {
       $('error-semilla').textContent = error.message;
@@ -140,7 +137,11 @@ export function montarTaller({ raiz, datos, juego, eventos, comprobaciones }) {
     pintarRegistro();
   });
   eventos.escuchar('estado:cambiado', pintarPartida);
-  eventos.escuchar('estado:reemplazado', pintarPartida);
+  eventos.escuchar('estado:reemplazado', () => {
+    tiradas.length = 0;
+    pintarTiradas();
+    pintarPartida();
+  });
 
   // ── Copiar el estado ────────────────────────────────────────
   $('copiar').addEventListener('click', async () => {

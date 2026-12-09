@@ -129,3 +129,32 @@ pre { overflow-x: auto; background: var(--campo); border: 1px solid var(--borde)
 @media (prefers-reduced-motion: reduce) {
   button:active { transform: none; }
 }
+
+/* Guardado (etapa 1) */
+.cabeza-panel { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.auto { margin: 0 0 12px; font-size: 14px; color: var(--suave); }
+.auto[data-situacion="al día"] { color: var(--patina); }
+.auto[data-situacion=error] { color: var(--peligro); }
+.ranuras { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.ranuras li { background: var(--campo); border: 1px solid var(--borde); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.ranuras li[data-ranura=auto] { border-color: #3f6f64; }
+.ranuras p { margin: 0 0 6px; font-size: 14px; color: var(--ink); flex: 1; }
+.ranuras p.vacio { color: var(--suave); }
+.ranuras .botones button { min-height: 40px; padding: 0 12px; font-size: 15px; }
+button.peligro[data-confirmar] { border-color: var(--peligro); color: var(--peligro); }
+.ocupado button, .ocupado .boton-archivo, .cargando button, .cargando .boton-archivo { opacity: .5; pointer-events: none; }
+.boton-archivo {
+  position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; cursor: pointer; font-weight: 500;
+  background: #2d2838; border: 1px solid #4a4357; border-radius: 8px;
+}
+.boton-archivo:hover { border-color: var(--patina); }
+.boton-archivo:focus-within { outline: 2px solid var(--patina); outline-offset: 2px; }
+.boton-archivo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#d-texto { margin-top: 14px; }
+textarea {
+  width: 100%; font: 13px/1.4 var(--mono); color: var(--ink); background: var(--campo);
+  border: 1px solid #4a4357; border-radius: 8px; padding: 10px; margin: 6px 0 8px; resize: vertical;
+}
+.mensaje { margin: 12px 0 0; min-height: 1.5em; }
+.mensaje.bien { color: var(--patina); }
+.mensaje.mal { color: var(--peligro); }
