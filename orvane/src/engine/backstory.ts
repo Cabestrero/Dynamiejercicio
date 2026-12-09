@@ -1,3 +1,4 @@
+import { gearName } from '../data/rarity';
 // Creación por trasfondo: el jugador cuenta quién es, el narrador lo convierte en ficha y el motor la valida.
 // Todo lo que llega del narrador se sanea aquí: si algo no cuadra, se corrige en vez de fallar.
 import { ATTRIBUTES, EYE_COLORS, HAIR_COLORS, HAIR_STYLES, MARKS, ORIGINS, SKILLS, SKIN_TONES, originById, tonoById, type AttrId, type OriginId, type SkillId, type TonoId } from '../data/creation';
@@ -178,6 +179,7 @@ export function campaignFromDraft(d: Draft, seed: number): CampaignState {
     attributes: a, tono: d.tono, ideal: d.ideal, skills, movements: [],
     weapon: { family: d.weapon, material: 'comun', mastery: 1, cracks: 0 }, arrows: d.weapon === 'arco' ? STARTING_ARROWS : 0,
     techniques: [], lazos: [],
+    gear: { arma: { name: gearName('arma', 0, seed, d.weapon), rarity: 'comun', tier: 0 } }, summons: [],
     hp: maxHpFor(a), maxHp: maxHpFor(a), breath: maxBreathFor(a), maxBreath: maxBreathFor(a),
     defenseBase: defenseFor(a), preparations: preparationsFor(a),
     wounds: [], pastWound: { ...d.wound },
@@ -195,6 +197,7 @@ export function campaignFromDraft(d: Draft, seed: number): CampaignState {
     codex: [...START_CODEX[d.origin]], visited: [region], bestiary: { ...START_BESTIARY[d.origin] },
     backstory: [d.trasfondo, d.apariencia].filter(Boolean).join('\n'), hilo: d.hilo, startPlace: d.place, factions: {},
     threat: { level: 0, stage: 0, clues: [] },
+    cleared: [],
     quests: [{ id: 'personal', kind: 'personal', title: d.hilo, status: 'activa', day: 1,
       steps: (d.etapas.length >= 2 ? d.etapas : ['Averigua por dónde empezar: alguien en este lugar sabe algo', 'Sigue la primera pista hasta donde lleve', 'Consigue lo que te mueve']).map(text => ({ text, done: false })) }],
     companions: d.companion ? [{ id: 'c0', name: d.companion.name, role: d.companion.role, kind: d.companion.kind, dmg: d.companion.kind === 'bestia' ? '1d4' : '1d6', since: 1 }] : [],

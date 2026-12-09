@@ -10,6 +10,9 @@ import { Rng, type RollRecord } from './rng';
 import { applyEffects, fightRound, newFight, type FightExtra } from './story';
 import { openProposal } from './open';
 import { companionAllies, threatTick } from './quests';
+import { afterDelve, delveFight, grantLoot } from './loot';
+import { beastById } from '../data/beasts';
+import { rarityOf, rarityById } from '../data/rarity';
 import { checkXp, gainXp } from './sendas';
 import { sendaOfSkill, type SendaId } from '../data/sendas';
 import type { Effect, StoryEvent } from './storyTypes';
@@ -371,7 +374,15 @@ export function libreFight(s: S, actionId: string, extra: FightExtra = {}): S {
   l.flags[`${reason}_ganado`] = won;
   if (won && heraldo && n.threat) n.threat.heraldo = true;
   push(l, { role: 'motor', text: won ? `Ganas el combate en ${rounds} ${rounds === 1 ? 'ronda' : 'rondas'}.` : b.defeat });
-  l.unnarrated.push(won ? `combate:${reason}:victoria` : `combate:${reason}:derrota`);
+  if (reason.startsWith('mazmorra:')) {
+    // En una mazmorra, el narrador cuenta el piso siguiente (o la salida), no el combate suelto.
+    const ev: StoryEvent[] = []; const t = afterDelve(n, reason, won, ev);
+    if (t) push(l, { role: 'motor', text: `${t}.`, applied: ev.map(eventLabel) });
+  } else l.unnarrated.push(won ? `combate:${reason}:victoria` : `combate:${reason}:derrota`);
+  if (won && reason.startsWith('alfa:')) {
+    const beast = beastById(reason.split(':')[1]);
+    if (beast) { const ev: StoryEvent[] = []; const tier = rarityById(beast.rarity).tier; grantLoot(n, rarityOf(tier).id, rarityOf(tier + 1).id, ev); push(l, { role: 'motor', text: `El alfa deja algo atrás.`, applied: ev.map(eventLabel) }); }
+  }
   const nextId = b.afterFight?.[reason];
   const after = nextId && b.events.find(e => e.id === nextId);
   if (after && !l.events.includes(after.id)) { const ev: StoryEvent[] = []; n = fireEvent(n, after, ev); }
@@ -414,6 +425,15 @@ export function beginNextAct(s: S): S {
  * Mundo abierto: el jugador elige destino en el mapa. El motor cuenta los días, los sucesos y los encuentros;
  * después el narrador describe la llegada (o el encuentro) sin que el jugador escriba nada.
  */
+/** Bajar al siguiente piso de la mazmorra de este lugar. */
+export function delve(s: S): S {
+  if (!B(s).open) throw new Error('Aquí no hay mazmorras.');
+  const n: S = structuredClone(s);
+  const t = delveFight(n);
+  push(n.libre!, { role: 'motor', text: `${t}.` });
+  return n;
+}
+
 export function travel(s: S, dest: string): S {
   const b = B(s); const l0 = s.libre;
   if (!b.open || !l0) throw new Error('Aquí no se viaja por el mapa.');

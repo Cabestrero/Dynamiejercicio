@@ -18,7 +18,7 @@ import { Portrait } from './Portrait';
 import { Bar, Story } from './Story';
 import { Sheet, download } from './Sheet';
 import { World } from './World';
-import { Companions, Inventory, Missions, QuestTracker, ThreatChip } from './Menus';
+import { Companions, DungeonBox, Inventory, Missions, QuestTracker, ThreatChip } from './Menus';
 
 /** «El taller» → «al taller»; «La plaza» → «a la plaza». */
 const goTo = (name: string) => /^El /.test(name) ? `al ${name.slice(3)}` : `a ${name.replace(/^(La|Los|Las) /, m => m.toLowerCase())}`;
@@ -154,6 +154,7 @@ function OpenContext({ s, blocked, talk }: { s: CampaignState; blocked: boolean;
     {here.trains.length > 0 && <div className="ctx-train"><h4>Entrenar aquí</h4>
       <div className="row wrap">{here.trains.map(t => { const x = SENDAS.find(y => y.id === t)!; return <button key={t} className="small" disabled={blocked} onClick={() => talk(`Busco a alguien que me enseñe ${x.name.toLowerCase()} y practico con él.`)}>{x.name}</button>; })}</div></div>}
     {factions.length > 0 && <><h4>Facciones aquí</h4><ul className="pc-list">{factions.map(f => <li key={f.id}>{f.name}</li>)}</ul></>}
+    <DungeonBox s={s} blocked={blocked} />
     <h4>Caminos</h4>
     <ul className="ctx-list">{routesHere(here.id).map(r => (
       <li key={r.to}><span>{r.loc.name}<span className="muted"> · {r.days ? `${r.days} d` : 'al lado'}{r.by === 'barco' ? ', barco' : ''}</span></span>

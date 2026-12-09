@@ -8,6 +8,7 @@ import { STARTING_ARROWS, weaponById, type WeaponFamily } from '../data/combat';
 import { STARTING_WEAPONS } from '../data/unlocks';
 import type { TechniqueState } from './technique';
 import { RANK_XP, SENDAS, type SendaId } from '../data/sendas';
+import { GEAR_FX, type GearSlot, type RarityId } from '../data/rarity';
 
 export type Attributes = Record<AttrId, number>;
 
@@ -33,6 +34,9 @@ export interface Weapon { family: WeaponFamily; material: 'comun' | 'estelita'; 
 /** Contrato con una criatura (Lazo). Si muere, se pierde para siempre (alive=false, la marca queda gris). */
 export interface Lazo { id: number; creature: string; name: string; size: 'pequena' | 'mediana' | 'grande' | 'colosal'; alive: boolean; level: number; inherited: string[] }
 
+export interface GearItem { name: string; rarity: RarityId; tier: number }
+export interface Summon { id: string; beast: string; name: string; rarity: RarityId; tier: number }
+
 export interface Wound { id: string; name: string; text: string; permanent: boolean }
 
 export interface Character {
@@ -43,6 +47,9 @@ export interface Character {
   weapon: Weapon; arrows: number;
   techniques: TechniqueState[];
   lazos: Lazo[];
+  /** Equipo con rareza (arma, foco, botiquín) y bestias que se pueden invocar en combate. */
+  gear?: Partial<Record<GearSlot, GearItem>>;
+  summons?: Summon[];
   hp: number; maxHp: number; breath: number; maxBreath: number;
   defenseBase: number; preparations: number;
   wounds: Wound[];
@@ -134,8 +141,18 @@ export function createCharacter(i: CreationInput): { character: Character; bonds
 
 /** Modificador de una prueba: atributo + entrenamiento (si lo tiene). */
 export function checkModifier(c: Character, attr: AttrId, skill?: SkillId): number {
-  return attrMod(c.attributes[attr]) + (skill ? c.skills[skill] ?? 0 : 0) + sendaBonus(c, skill);
+  return attrMod(c.attributes[attr]) + (skill ? c.skills[skill] ?? 0 : 0) + sendaBonus(c, skill) + gearCheckBonus(c, skill);
 }
+
+/** El foco ayuda en Aliento y Trazado; el botiquín, en Medicina. */
+export function gearCheckBonus(c: Character, skill?: SkillId): number {
+  if (!skill || !c.gear) return 0;
+  const s = SENDAS.find(x => x.skills.includes(skill))?.id;
+  if ((s === 'aliento' || s === 'trazado') && c.gear.foco) return GEAR_FX.foco.check[c.gear.foco.tier];
+  if (s === 'medicina' && c.gear.botiquin) return GEAR_FX.botiquin.check[c.gear.botiquin.tier];
+  return 0;
+}
+export const gearTier = (c: Character, slot: GearSlot) => c.gear?.[slot]?.tier ?? 0;
 
 /** Rango (0–5) de una senda según su experiencia. */
 export function sendaRank(c: Character, id: SendaId): number {

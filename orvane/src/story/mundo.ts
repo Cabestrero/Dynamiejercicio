@@ -12,6 +12,8 @@ import { LAZO_RANK, sendaCap } from '../engine/sendas';
 import { TONE } from './acto1/common';
 import { CLUES, CROSS, STAGES, THREAT_GRACE, THREAT_NAME, VIAS, viaById } from '../data/threat';
 import { CLUES_NEEDED, mainSenda, viaWhyNot } from '../engine/quests';
+import { dungeonAt } from '../data/dungeons';
+import { rarityById } from '../data/rarity';
 
 const npc = (id: string, name: string, role: string, where: string, desc: string, personality: string, wants: string, fears: string, secret: string): BibleNpc =>
   ({ id, name, role, where, desc, personality, wants, fears, secret });
@@ -108,6 +110,7 @@ FACCIONES: ${facs}
 En ${here.name}: ${here.kind}, peligro ${here.danger}/5. Servicios: ${here.services.join(', ') || 'ninguno'}. Enseñan aquí: ${here.trains.join(', ') || 'nadie'}. Facciones presentes: ${present.join(', ') || 'ninguna'}. Peligros: ${foesIn(here.region).map(f => f.id).join(', ') || '—'}.
 RUTAS desde aquí (para ir, propón "viaje"): ${routesHere(l.place).map(r => `${r.loc.name} [${r.to}] ${r.days ? `${r.days} d` : 'al lado'}${r.by === 'barco' ? ' en barco' : ''}`).join('; ')}
 Lazos posibles aquí: ${CREATURES.filter(x => x.kind === 'lazo' && x.region === here.region).map(x => `${x.id} (${x.size})`).join(', ') || '—'}.${s.hilo ? `\nHILO PERSONAL: ${s.hilo}` : ''}
+${dungeon(s)}
 ${quests(s)}
 CONTIGO (luchan a tu lado; propón "companero" si alguien se une, "despedir" si se va o muere): ${(s.companions ?? []).map(c => `${c.name} (${c.role}, ${c.kind})`).join('; ') || 'nadie'}
 ${threat(s)}`;
@@ -122,6 +125,13 @@ function quests(s: Parameters<NonNullable<Bible['context']>>[0]): string {
     const next = q.steps.find(x => !x.done);
     return `[${q.id}] ${q.title}${q.giver ? ` (de ${q.giver})` : ''} → siguiente: ${next?.text ?? '—'}`;
   }).join(' | ')}`;
+}
+
+/** Mazmorra de este lugar: el motor lleva los pisos; el narrador los describe. */
+function dungeon(s: Parameters<NonNullable<Bible['context']>>[0]): string {
+  const d = dungeonAt(s.libre!.place); if (!d) return 'MAZMORRA aquí: ninguna.';
+  if (s.cleared?.includes(d.id)) return `MAZMORRA aquí: ${d.name}, ya vaciada por el protagonista.`;
+  return `MAZMORRA aquí: ${d.name} (${d.text}) ${d.floors.length} pisos y un guardián (${d.boss.name}); guarda botín ${rarityById(d.loot.min).name}–${rarityById(d.loot.max).name}. Se entra con el botón «Bajar» (lo lleva el motor, no lo propongas)${s.delve?.id === d.id ? `; el protagonista ya ha superado ${s.delve.floor} pisos` : ''}.`;
 }
 
 /** La Llamada, para el narrador: dónde está, qué pistas hay aquí y cómo se puede acabar. */

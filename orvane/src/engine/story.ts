@@ -1,6 +1,8 @@
 // Motor de la historia: aplica decisiones, tiradas y efectos. La interfaz nunca cambia el estado por su cuenta.
 import { weaponById } from '../data/combat';
-import { attrMod, sendaRank } from './character';
+import { attrMod, gearTier, sendaRank } from './character';
+import { GEAR_FX, rarityOf } from '../data/rarity';
+import { invocables } from './summons';
 import { bondSlots } from './technique';
 import { creatureById } from '../data/world';
 import { unlockById } from '../data/unlocks';
@@ -209,6 +211,8 @@ export function fightActions(s: S, fight?: FightState): FightAction[] {
   acts.push({ id: 'defender', label: 'Cubrirte', detail: '+4 de Defensa esta ronda.' });
   const med = sendaRank(c, 'medicina');
   if (med >= 1) acts.push({ id: 'curar', label: 'Primeros auxilios', detail: `1 Aliento. Curas 1d4+${med} de Vida.`, disabled: c.breath < 1 ? 'Sin Aliento.' : c.hp >= c.maxHp ? 'No estás herido.' : undefined });
+  for (const x of invocables(c)) if (!f.used.includes(`invocar:${x.id}`))
+    acts.push({ id: `invocar:${x.id}`, label: `Invocar: ${x.name}`, detail: `${x.cost} Aliento. ${rarityOf(x.tier).name}: lucha a tu lado ${x.rounds} rondas (${x.dmg}).`, disabled: c.breath < x.cost ? 'Sin Aliento.' : undefined });
   if (s.inventory.some(i => i.startsWith('Farol de estelita')) && !f.used.includes('farol'))
     acts.push({ id: 'farol', label: 'Alzar el farol', detail: 'Una vez. La luz de estelita hace retroceder a los Huecos: atacan con desventaja dos rondas.' });
   if (s.inventory.includes('Ungüento de Sayo'))
@@ -253,9 +257,10 @@ export function fightRound(n: S, f: FightState, actionId: string, extra: FightEx
   let defBonus = 0, negate = 0, enemyDis = f.ward > 0;
   const w = weaponById(c.weapon.family)!;
 
-  const attack = (opts: { advantage?: boolean; extra?: string; label: string }) => {
+  const attack = (opts: { advantage?: boolean; extra?: string; label: string; move?: boolean }) => {
     const target = living()[0]; if (!target) return false;
-    const mod = Math.max(...w.attack.map(x => attrMod(c.attributes[x]))) + (c.skills[w.skill] ?? 0);
+    const mod = Math.max(...w.attack.map(x => attrMod(c.attributes[x]))) + (c.skills[w.skill] ?? 0) + GEAR_FX.arma.hit[gearTier(c, 'arma')];
+    const plus = GEAR_FX.arma.dmg[gearTier(c, 'arma')] + (opts.move ? GEAR_FX.foco.move[gearTier(c, 'foco')] : 0);
     const strikes = w.damage.includes('×2') ? 2 : 1;
     const dmgNotation = w.damage.replace(/\s*×2/, '');
     let hitAny = false;
@@ -268,6 +273,7 @@ export function fightRound(n: S, f: FightState, actionId: string, extra: FightEx
         let dmg = rollAmount(rng, dmgNotation, 'Daño').total;
         if (r.crit === 'exito') dmg += rollAmount(rng, dmgNotation, 'Crítico').total;
         if (opts.extra) dmg += rollAmount(rng, opts.extra, 'Daño extra').total;
+        dmg += plus;
         target.hp = Math.max(0, target.hp - dmg);
         lines.push(`${opts.label}: ${r.kept}${mod >= 0 ? '+' : ''}${mod} = ${r.total} contra ${target.def}. Aciertas: ${dmg} de daño${target.hp === 0 ? `. ${target.name} se deshace en humo.` : '.'}`);
       } else lines.push(`${opts.label}: ${r.kept}${mod >= 0 ? '+' : ''}${mod} = ${r.total} contra ${target.def}. Fallas.`);
@@ -291,21 +297,27 @@ export function fightRound(n: S, f: FightState, actionId: string, extra: FightEx
   else if (actionId.startsWith('mov:')) {
     const id = actionId.slice(4); c.breath -= 1;
     const name = MOVE_FX[id].label;
-    if (id === 'forma-genzo') { attack({ label: name, advantage: true }); negate = 1; }
-    else if (id === 'destello') { const t = living()[0]; if (attack({ label: name, advantage: true }) && t && t.hp > 0) { f.used.push(`aturdido:${f.round}:${t.id}`); } }
-    else if (id === 'chispa') attack({ label: name, extra: '1d6' });
-    else if (id === 'paso-de-viento') { attack({ label: name }); enemyDis = true; }
-    else if (id === 'raiz') { attack({ label: name }); defBonus += 2; }
+    if (id === 'forma-genzo') { attack({ move: true, label: name, advantage: true }); negate = 1; }
+    else if (id === 'destello') { const t = living()[0]; if (attack({ move: true, label: name, advantage: true }) && t && t.hp > 0) { f.used.push(`aturdido:${f.round}:${t.id}`); } }
+    else if (id === 'chispa') attack({ move: true, label: name, extra: '1d6' });
+    else if (id === 'paso-de-viento') { attack({ move: true, label: name }); enemyDis = true; }
+    else if (id === 'raiz') { attack({ move: true, label: name }); defBonus += 2; }
     else if (id === 'corriente') { const h = rollAmount(rng, '1d6', 'Curación').total; c.hp = Math.min(c.maxHp, c.hp + h); negate = 1; lines.push(`${name}: recuperas ${h} de Vida y preparas el desvío.`); }
-    else if (id === 'hueco-de-aire') { attack({ label: name }); negate = 1; }
+    else if (id === 'hueco-de-aire') { attack({ move: true, label: name }); negate = 1; }
   } else if (actionId === 'defender') { defBonus += 4; lines.push('Te cubres y esperas el golpe.'); }
   else if (actionId === 'farol') { f.used.push('farol'); f.ward = 2; enemyDis = true; lines.push('Alzas el farol. La luz de estelita los hace retroceder.'); }
-  else if (actionId === 'curar') { const med = sendaRank(c, 'medicina'); c.breath -= 1; const h = rollAmount(rng, `1d4+${med}`, 'Primeros auxilios').total; c.hp = Math.min(c.maxHp, c.hp + h); lines.push(`Aprietas el vendaje entre golpe y golpe: +${h} de Vida.`); }
+  else if (actionId.startsWith('invocar:')) {
+    const x = invocables(c).find(y => `invocar:${y.id}` === actionId)!;
+    c.breath -= x.cost; f.used.push(actionId);
+    f.allies = [...(f.allies ?? []), { name: x.name, dmg: x.dmg, from: f.round, until: f.round + x.rounds - 1 }];
+    lines.push(`Invocas a ${x.name}: el sello se enciende y la bestia sale de la luz.`);
+  }
+  else if (actionId === 'curar') { const med = sendaRank(c, 'medicina') + GEAR_FX.botiquin.heal[gearTier(c, 'botiquin')]; c.breath -= 1; const h = rollAmount(rng, `1d4+${med}`, 'Primeros auxilios').total; c.hp = Math.min(c.maxHp, c.hp + h); lines.push(`Aprietas el vendaje entre golpe y golpe: +${h} de Vida.`); }
   else if (actionId === 'unguento') { const h = rollAmount(rng, '1d6', 'Ungüento').total; c.hp = Math.min(c.maxHp, c.hp + h); n.inventory = n.inventory.filter(i => i !== 'Ungüento de Sayo'); lines.push(`El ungüento de Sayo escuece y cierra: +${h} de Vida.`); }
 
   // Aliado
   for (const ally of [f.ally, ...(f.allies ?? [])]) {
-    if (!ally || f.round < ally.from || !living().length) continue;
+    if (!ally || f.round < ally.from || ((ally as { until?: number }).until ?? Infinity) < f.round || !living().length) continue;
     const t = living()[0]; const d = rollAmount(rng, ally.dmg, `Golpe de ${ally.name}`).total;
     t.hp = Math.max(0, t.hp - d);
     lines.push(`${ally.name} golpea: ${d} de daño${t.hp === 0 ? `. ${t.name} cae.` : '.'}`);

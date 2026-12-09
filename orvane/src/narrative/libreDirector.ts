@@ -9,6 +9,9 @@ import { bibleOf } from '../story/libres';
 import { locationById } from '../data/map';
 import { CREATURES } from '../data/world';
 import { STAGES, viaById, type ViaId } from '../data/threat';
+import { DUNGEONS } from '../data/dungeons';
+import { rarityOf } from '../data/rarity';
+import { invocables } from '../engine/summons';
 import type { CampaignState } from '../state/types';
 import { extractJson, getSample } from './director';
 import { MANEUVERS, sanitize, type Interpretation } from '../engine/free';
@@ -23,7 +26,7 @@ Propuestas (el motor valida y rechaza lo ilegal):
 tiempo{franjas} · lugar{id} · viaje{id} (mundo abierto: ir a otro lugar por las rutas; el motor cuenta los días y los encuentros) · reputacion{faccion,delta −10..10} · unirse{faccion} · ascender{faccion} · abandonar{faccion} · practica{senda} (entrenar de verdad, una vez por franja) · npc{npc,lugar} · vinculo{npc,delta −15..15} · memoria{npc,nota} · marca{id,valor} · saber{texto} · objeto{texto,cantidad ±1} · vida{delta: −1..−6 solo tras prueba fallada; +1..4} · combate{enemigos:[{id,n}],motivo,aliado?,sorpresa?:"jugador"|"enemigo"} · hito{id} · lazo{criatura,nombre} · muerte{npc} · codice{id} · estudio{criatura,nivel 1-3} · hecho{texto} · personaje{nombre,papel,nota} · hilo{texto}|hilo{cerrar:ID} · fin{texto}
 Ejemplo: {"type":"marca","id":"x"}. "senda" en la prueba: la disciplina que se ejercita (armas,aliento,bestias,medicina,trazado,sombra) si no se deduce de la habilidad.`;
 
-const OPEN_PROTOCOL = `MUNDO ABIERTO, además: pista{id} (el protagonista descubre de verdad una pista de la Llamada; solo las que se pueden descubrir AQUÍ) · desenlace{via} (acabar con la Llamada: solo si el contexto dice que esa vía es POSIBLE AQUÍ y el jugador lo intenta en serio) · mision{titulo,pasos:["2-4 pasos"],de?} (alguien le encarga algo y lo acepta) · paso{mision:ID} (cumple el siguiente paso) · mision_fin{mision:ID,exito,texto} · companero{nombre,papel,tipo:"persona"|"bestia"} (alguien se une al viaje; solo si quiere y confía) · despedir{nombre,muere?}
+const OPEN_PROTOCOL = `MUNDO ABIERTO, además: pista{id} (el protagonista descubre de verdad una pista de la Llamada; solo las que se pueden descubrir AQUÍ) · desenlace{via} (acabar con la Llamada: solo si el contexto dice que esa vía es POSIBLE AQUÍ y el jugador lo intenta en serio) · mision{titulo,pasos:["2-4 pasos"],de?} (alguien le encarga algo y lo acepta) · paso{mision:ID} (cumple el siguiente paso) · mision_fin{mision:ID,exito,texto} · companero{nombre,papel,tipo:"persona"|"bestia"} (alguien se une al viaje; solo si quiere y confía) · despedir{nombre,muere?} · botin{tipo?:"arma"|"foco"|"botiquin"|"invocable"} (un hallazgo valioso SOLO tras una prueba superada de dificultad 15+; el motor decide qué y de qué rareza)
 La LLAMADA no es «la trama»: es lo que pasa en el mundo. Crúzala con lo que persigue el protagonista (su misión personal), sin obligarle; sus efectos se ven en bestias, gente y caminos.`;
 
 function rules(tone: string, open = false) {
@@ -47,7 +50,7 @@ function character(s: S) {
   return `${s.backstory ? `TRASFONDO: ${s.backstory.slice(0, 700)}
 ` : ''}PROTAGONISTA: ${c.name}, ${c.age} años. Vida ${c.hp}/${c.maxHp}, Aliento ${c.breath}/${c.maxBreath}. ${ATTRIBUTES.map(a => `${a.id} ${c.attributes[a.id]} (${modText(c.attributes[a.id])})`).join(', ')}. Entrenado: ${Object.keys(c.skills).join(', ')}.
 Tono ${tono}. Movimientos: ${list(c.movements.map(m => m.name))}. Arma: ${c.weapon.family}. Ideal: ${c.ideal}. Desbloqueado: ${list(s.unlocks.map(u => unlockById(u)?.name ?? u))}.${c.lazos.length ? ` Lazos: ${c.lazos.map(z => `${z.name} (${z.creature})`).join(', ')}.` : ''}
-Lleva: ${list(s.inventory)}.${c.wounds.length ? ` Heridas: ${c.wounds.map(w => w.name).join(', ')}.` : ''} Sabe: ${list(s.knowledge.slice(-8).map(k => k.text))}`;
+Lleva: ${list(s.inventory)}.${c.gear ? ` Equipo: ${Object.values(c.gear).map(g => `${g!.name} (${rarityOf(g!.tier).name})`).join(', ')}.` : ''}${invocables(c).length ? ` Puede invocar: ${invocables(c).map(x => `${x.name} (${rarityOf(x.tier).name})`).join(', ')}.` : ''}${c.wounds.length ? ` Heridas: ${c.wounds.map(w => w.name).join(', ')}.` : ''} Sabe: ${list(s.knowledge.slice(-8).map(k => k.text))}`;
 }
 
 function line(e: ChronicleEntry, long: boolean) {
@@ -127,6 +130,7 @@ export function worldPrompt(s: S): string {
     if (kind === 'llegada') return `LLEGADA: el protagonista acaba de llegar a ${placeName(s, reason)} tras el viaje. Describe el lugar con lo que ve, oye y huele, y quién hay.`;
     if (kind === 'amenaza') { const st = STAGES.find(x => x.id === reason); return st ? `LA LLAMADA AVANZA — ${st.name}: ${st.text} Muéstralo en lo que el protagonista ve u oye aquí, y crúzalo con lo que persigue (${s.hilo ?? 'su misión'}).` : ''; }
     if (kind === 'desenlace') { const v = viaById(reason as ViaId); return v ? `DESENLACE DE LA LLAMADA — ${v.name}: ${v.ending} Narra este final con peso y con lo que ha vivido el protagonista; propón fin{texto} con un epílogo de una frase.` : ''; }
+    if (kind === 'mazmorra') { const d = DUNGEONS.find(x => x.id === reason); if (!d) return ''; return res === 'fin' ? `MAZMORRA VENCIDA: ${d.name}. El guardián ha caído; el botín ya está en la crónica. Cuenta la salida.` : res === 'huida' ? `HUIDA DE ${d.name}: el protagonista sale malherido, arrastrándose.` : `MAZMORRA ${d.name}: piso ${res} superado. Describe lo que hay más abajo${Number(res) >= d.floors.length ? ` (el guardián, ${d.boss.name}, espera)` : ''}; puede seguir bajando o salir.`; }
     if (kind === 'viaje') return `ENCUENTRO EN EL CAMINO a ${placeName(s, reason)}: ${res}.`;
     return `FIN DEL COMBATE (${reason}): ${res === 'victoria' ? 'el protagonista ganó' : 'el protagonista cayó (sigue vivo, malherido)'}.`;
   });

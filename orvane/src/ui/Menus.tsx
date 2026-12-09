@@ -8,7 +8,11 @@ import { locationById } from '../data/map';
 import { appearanceFor } from '../engine/backstory';
 import { CLUES_NEEDED, MAX_COMPANIONS, viaWhyNot } from '../engine/quests';
 import { bibleOf } from '../story/libres';
-import { librePlay, setApp, useLibreStatus } from '../state/store';
+import { libreDelve, libreLeaveDelve, librePlay, setApp, useLibreStatus } from '../state/store';
+import { dungeonAt } from '../data/dungeons';
+import { GEAR_FX as FX, SLOT_NAME, describeGear, rarityById, rarityOf, type GearSlot } from '../data/rarity';
+import { invocables } from '../engine/summons';
+import { beastById } from '../data/beasts';
 import type { CampaignState, Companion, Quest } from '../state/types';
 import { Portrait } from './Portrait';
 import { WeaponIcon } from './WeaponIcon';
@@ -20,6 +24,31 @@ function useAct(s: CampaignState) {
   const blocked = !l || !!busy || !!l.fight || !!l.pending || !!l.ended;
   const act = (text: string) => { if (blocked) return; setApp({ view: 'historia' }); void librePlay(text); };
   return { blocked, act };
+}
+
+export const Rarity = ({ tier }: { tier: number }) => <span className="rarity" style={{ ['--rc' as string]: rarityOf(tier).color }}>{rarityOf(tier).name}</span>;
+
+/** Mazmorra del lugar: bajar piso a piso hasta el guardián. */
+export function DungeonBox({ s, blocked }: { s: CampaignState; blocked: boolean }) {
+  const d = s.libre ? dungeonAt(s.libre.place) : undefined;
+  const [msg, setMsg] = useState('');
+  if (!d) return null;
+  const done = s.cleared?.includes(d.id);
+  const floor = s.delve?.id === d.id ? s.delve.floor : 0;
+  const total = d.floors.length + 1;
+  return <div className="dungeon">
+    <h4>Mazmorra: {d.name}</h4>
+    <p className="small muted">{d.text}</p>
+    <p className="small">Botín: <Rarity tier={rarityById(d.loot.min).tier} /> a <Rarity tier={rarityById(d.loot.max).tier} />{d.seal ? <> · sello de {beastById(d.seal)?.name}</> : null}</p>
+    {done ? <p className="small">Ya la vaciaste.</p> : <>
+      <div className="floors" aria-label={`Piso ${floor} de ${total}`}>{Array.from({ length: total }, (_, i) => <i key={i} className={i < floor ? 'done' : i === floor ? 'now' : ''} />)}</div>
+      <div className="row">
+        <button className="small" disabled={blocked} onClick={async () => { setMsg(''); const e = await libreDelve(); if (e) setMsg(e); }}>{floor === 0 ? 'Entrar' : floor >= d.floors.length ? 'Enfrentar al guardián' : `Bajar al piso ${floor + 1}`}</button>
+        {floor > 0 && <button className="small ghost" disabled={blocked} onClick={() => libreLeaveDelve()}>Salir</button>}
+      </div>
+    </>}
+    {msg && <p className="error small" role="alert">{msg}</p>}
+  </div>;
 }
 
 const hash = (t: string) => [...t].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
@@ -103,10 +132,12 @@ export function Inventory({ s }: { s: CampaignState }) {
       <section className="paper inv-weapon">
         <div className="weapon-art" data-material={c.weapon.material}><WeaponIcon family={c.weapon.family} size={96} /></div>
         <div>
-          <h2>{w.name}{c.weapon.material === 'estelita' ? ' de estelita' : ''}</h2>
+          <h2>{c.gear?.arma?.name ?? w.name}{c.weapon.material === 'estelita' ? ' (estelita)' : ''}</h2>
+          {c.gear?.arma && <Rarity tier={c.gear.arma.tier} />}
           <p className="small">{w.trait}</p>
           <dl className="stat-row">
-            <div><dt>Daño</dt><dd>{w.damage}</dd></div>
+            <div><dt>Daño</dt><dd>{w.damage}{FX.arma.dmg[c.gear?.arma?.tier ?? 0] ? ` +${FX.arma.dmg[c.gear!.arma!.tier]}` : ''}</dd></div>
+            {FX.arma.hit[c.gear?.arma?.tier ?? 0] > 0 && <div><dt>Ataque</dt><dd>+{FX.arma.hit[c.gear!.arma!.tier]}</dd></div>}
             <div><dt>Maestría</dt><dd>{c.weapon.mastery}</dd></div>
             <div><dt>Defensa</dt><dd>{c.defenseBase}</dd></div>
             {c.weapon.family === 'arco' && <div><dt>Flechas</dt><dd>{c.arrows}</dd></div>}
@@ -114,6 +145,24 @@ export function Inventory({ s }: { s: CampaignState }) {
           </dl>
           <p className="small muted">Maniobras: {w.maneuvers.join(', ')}.</p>
         </div>
+      </section>
+      <section className="paper">
+        <h2>Equipo</h2>
+        <ul className="gear-grid">{(['arma', 'foco', 'botiquin'] as GearSlot[]).map(slot => {
+          const g = c.gear?.[slot];
+          return <li key={slot} className={`gear ${g ? '' : 'empty'}`} style={{ ['--rc' as string]: g ? rarityOf(g.tier).color : undefined }}>
+            <span className="gear-slot small">{SLOT_NAME[slot]}</span>
+            {g ? <><b>{g.name}</b><Rarity tier={g.tier} /><span className="small">{describeGear(slot, g.tier)}</span></>
+              : <span className="small muted">Vacío. Se gana en mazmorras, misiones y contra bestias alfa.</span>}
+          </li>;
+        })}</ul>
+        <h3>Bestias invocables</h3>
+        {invocables(c).length ? <ul className="gear-grid">{invocables(c).map(x => (
+          <li key={x.id} className="gear" style={{ ['--rc' as string]: rarityOf(x.tier).color }}>
+            <span className="gear-slot small">{x.id.startsWith('lazo') ? 'Lazo' : 'Sello'}</span>
+            <b>{x.name}</b><Rarity tier={x.tier} />
+            <span className="small">{x.cost} Aliento · {x.rounds} rondas · {x.dmg}</span>
+          </li>))}</ul> : <p className="small muted">Ninguna todavía. Los sellos se ganan en mazmorras; un Lazo también se puede invocar.</p>}
       </section>
       <section className="paper">
         <h2>Llevas</h2>

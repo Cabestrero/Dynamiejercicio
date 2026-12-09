@@ -1,3 +1,4 @@
+import { BEASTS } from './beasts';
 // El mundo de Orvane en el juego: regiones del mapa, Códice y Bestiario. Fuente: docs/MUNDO.md.
 // Regla: lo que el personaje no ha descubierto NO se muestra (ni siquiera el título de una verdad oculta).
 import type { OriginId } from './creation';
@@ -207,6 +208,8 @@ export const CREATURES: Creature[] = [
   { id: 'guardian-eclipse', name: 'El Guardián del Último Eclipse', kind: 'lazo', region: '?', size: 'colosal', tame: 'nunca',
     lore: ['Una leyenda: una bestia que nadie ha domado jamás.', 'Quien la llama sin Lazo la arrastra al combate, y ataca a todos.', 'Si alguien la vence en ese mismo combate, acepta al que la llamó.'] },
 ];
+// Las bestias salvajes (data/beasts) también van al bestiario.
+CREATURES.push(...BEASTS.map(b => ({ id: b.id, name: b.name, kind: 'bestia' as const, region: b.regions[0] ?? '?', size: b.size, lore: b.lore, tame: 'nunca' as const })));
 export const creatureById = (id: string) => CREATURES.find(c => c.id === id);
 export const START_BESTIARY: Record<OriginId, Record<string, number>> = {
   kirasame: { 'hueco-menor': 2, 'zorro-lluvia': 1, 'lobo-ceniciento': 1 },

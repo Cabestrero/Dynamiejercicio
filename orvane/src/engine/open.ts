@@ -9,6 +9,9 @@ import { visitRegion, canUnlock, unlock } from './progress';
 import { Rng } from './rng';
 import { gainXp } from './sendas';
 import { newFight } from './story';
+import { BEASTS, beastById } from '../data/beasts';
+import { rarityById } from '../data/rarity';
+import { grantLoot, type LootSlot } from './loot';
 import type { EnemyDef, StoryEvent } from './storyTypes';
 import { unlockById } from '../data/unlocks';
 import type { Bible } from './bibleTypes';
@@ -57,7 +60,11 @@ export const FOES: Record<string, (EnemyDef & { regions: string[] })[]> = {
   llamada: [{ id: 'bestia-llamada', name: 'Bestia de la Llamada', hp: 9, def: 12, atk: 4, dmg: '1d8', regions: ['hjaldmark', 'vaskar', 'aurelia', 'kirasame', 'ishmer', 'mirr', 'vael', 'velas'] }],
   heraldo: [{ id: 'heraldo', name: 'Heraldo del Pastor', hp: 34, def: 15, atk: 6, dmg: '2d6', regions: [] }],
 };
-export const foesIn = (region: string) => Object.values(FOES).flat().filter(f => f.regions.includes(region));
+/** Enemigos de una región: gente, Huecos y las bestias salvajes que viven allí (las épicas, solo en sitios muy peligrosos). */
+export const foesIn = (region: string, danger = 5) => [
+  ...Object.values(FOES).flat().filter(f => f.regions.includes(region)),
+  ...BEASTS.filter(b => b.regions.includes(region) && rarityById(b.rarity).tier <= (danger >= 4 ? 3 : 2)).map(b => ({ id: b.id, name: b.name, hp: b.hp, def: b.def, atk: b.atk, dmg: b.dmg, regions: b.regions })),
+];
 
 // ------------------------------------------------------------------ Propuestas del mundo abierto
 
@@ -89,14 +96,17 @@ export function openProposal(s: S, p: P, ctx: { check?: { ok: boolean; dc: numbe
       if (path.days > 0) {
         const rng = new Rng(n.rng); const d = rng.die(20); n.rng = rng.state();
         // La Llamada vuelve los caminos más peligrosos y suelta bestias por todas partes.
-        const pool = threatStage(n) >= 1 && !n.threat?.resolved ? [...foesIn(dest.region), ...FOES.llamada] : foesIn(dest.region).filter(f => f.id !== 'bestia-llamada');
+        const pool = threatStage(n) >= 1 && !n.threat?.resolved ? [...foesIn(dest.region, dest.danger), ...FOES.llamada] : foesIn(dest.region, dest.danger).filter(f => f.id !== 'bestia-llamada');
         if (pool.length && d <= (dest.danger + threatDanger(n)) * 2 + Math.min(3, path.days) - 2) {
-          const foe = pool[d % pool.length]; const count = dest.danger >= 4 ? 2 : 1;
-          ln.fight = newFight(Array.from({ length: count }, (_, i) => ({ id: `${foe.id}-${i + 1}`, name: count > 1 ? `${foe.name} ${i + 1}` : foe.name, hp: foe.hp, def: foe.def, atk: foe.atk, dmg: foe.dmg })), null, null);
+          const foe = pool[d % pool.length];
+          // Una bestia salvaje puede ser un alfa: más dura, sola, y deja botín de su rareza.
+          const beast = beastById(foe.id); const alfa = !!beast && d % 5 === 0;
+          const count = alfa ? 1 : dest.danger >= 4 ? 2 : 1;
+          ln.fight = newFight(Array.from({ length: count }, (_, i) => ({ id: `${foe.id}-${i + 1}`, name: alfa ? `${foe.name} alfa` : count > 1 ? `${foe.name} ${i + 1}` : foe.name, hp: alfa ? Math.ceil(foe.hp * 1.5) : foe.hp, def: foe.def, atk: foe.atk + (alfa ? 1 : 0), dmg: foe.dmg })), null, null);
           ln.fight.allies = companionAllies(n);
-          ln.fightReason = 'encuentro';
+          ln.fightReason = alfa ? `alfa:${beast!.id}` : 'encuentro';
           ln.unnarrated.push(`viaje:${dest.id}:${foe.id}`);
-          text += `. Te sale al paso: ${foe.name}${count > 1 ? ' (2)' : ''}`;
+          text += `. Te sale al paso: ${foe.name}${alfa ? ' alfa' : ''}${count > 1 ? ' (2)' : ''}`;
         }
       }
       return { s: n, text };
@@ -156,12 +166,21 @@ export function openProposal(s: S, p: P, ctx: { check?: { ok: boolean; dc: numbe
       n = resolve(n, via, events);
       return { s: n, text: 'La Llamada termina' };
     }
+    case 'botin': {
+      // Un hallazgo de verdad (un cofre, un maestro agradecido) tras una prueba difícil superada. El motor tira la rareza.
+      if (!ctx.check?.ok || ctx.check.dc < 15) throw new Error('el botín se gana: hace falta una prueba superada de dificultad 15 o más');
+      const key = `botin:${l.day}:${l.franja}`; if (l.flags[key]) throw new Error('ya hubo botín en este rato');
+      l.flags[key] = true;
+      const slot = ['arma', 'foco', 'botiquin', 'invocable'].includes(String(p.tipo)) ? p.tipo as LootSlot : undefined;
+      grantLoot(n, 'comun', ctx.check.dc >= 18 ? 'epica' : 'rara', events, slot);
+      return { s: n };
+    }
     case 'mision': {
       const q = addQuest(n, String(p.titulo ?? ''), Array.isArray(p.pasos) ? p.pasos.map(String) : [], typeof p.de === 'string' ? p.de : undefined);
       return { s: n, text: `Misión nueva: ${q.title}` };
     }
     case 'paso': { const r = stepQuest(n, String(p.mision ?? p.id ?? ''), events); return r; }
-    case 'mision_fin': return { s: n, text: closeQuest(n, String(p.mision ?? p.id ?? ''), p.exito !== false, String(p.texto ?? '')) };
+    case 'mision_fin': return { s: n, text: closeQuest(n, String(p.mision ?? p.id ?? ''), p.exito !== false, String(p.texto ?? ''), events) };
     case 'companero': {
       if (!b) throw new Error('sin biblia');
       return { s: n, text: addCompanion(n, b, String(p.nombre ?? p.npc ?? ''), String(p.papel ?? ''), p.tipo === 'bestia' ? 'bestia' : p.tipo === 'persona' ? 'persona' : undefined) };

@@ -58,6 +58,9 @@ export interface CampaignState {
   companions?: Companion[];
   /** La amenaza del mundo abierto (data/threat.ts). */
   threat?: ThreatState;
+  /** Mazmorra en la que estás (y el piso al que llegas) y las que ya has vaciado. */
+  delve?: { id: string; floor: number };
+  cleared?: string[];
 }
 
 export interface QuestStep { text: string; done: boolean }

@@ -1,3 +1,6 @@
+import { beastById } from '../data/beasts';
+import { rarityById } from '../data/rarity';
+import { Rarity } from './Menus';
 // El mundo: mapa con niebla de guerra, Códice por capas y Bestiario. Solo muestra lo que el personaje sabe.
 import { useState } from 'react';
 import { CODEX, CREATURES, PLACES, REGIONS, SIZE_NAME, TAME_NAME, regionById, type CodexCat } from '../data/world';
@@ -95,7 +98,7 @@ function Bestiary({ levels }: { levels: Record<string, number> }) {
       {seen.map(c => { const lv = levels[c.id]; return (
         <article key={c.id} className="paper codex-entry">
           <h3>{c.name} <span className="tag">{LEVEL_NAME[lv]}</span></h3>
-          <p className="small muted">{c.kind === 'hueco' ? 'Hueco' : 'Criatura'} · {SIZE_NAME[c.size]}{c.region !== '?' ? ` · ${regionById(c.region)?.name}` : ''}{c.tame && lv >= 2 ? ` · Lazo: ${TAME_NAME[c.tame]}` : ''}</p>
+          <p className="small muted">{c.kind === 'hueco' ? 'Hueco' : c.kind === 'bestia' ? 'Bestia salvaje' : 'Criatura'} · {SIZE_NAME[c.size]}{c.region !== '?' ? ` · ${regionById(c.region)?.name}` : ''}{c.tame && c.tame !== 'nunca' && lv >= 2 ? ` · Lazo: ${TAME_NAME[c.tame]}` : ''}{beastById(c.id) ? <> · <Rarity tier={rarityById(beastById(c.id)!.rarity).tier} /></> : null}</p>
           <ul>{c.lore.slice(0, lv).map((l, i) => <li key={i}>{l}</li>)}</ul>
           {lv < 3 && <p className="small codex-more">Estudiándola sabrás más.</p>}
         </article>); })}

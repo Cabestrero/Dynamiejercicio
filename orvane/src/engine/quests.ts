@@ -5,6 +5,7 @@ import { locationById } from '../data/map';
 import type { Bible } from './bibleTypes';
 import { sendaRank } from './character';
 import { gainXp } from './sendas';
+import { grantLoot } from './loot';
 import type { StoryEvent } from './storyTypes';
 import type { CampaignState, Companion, Quest } from '../state/types';
 import type { LibreState } from './libreTypes';
@@ -114,7 +115,7 @@ export function resolve(s: S, id: ViaId, events: StoryEvent[]): S {
   const t = s.threat!; let n = s;
   t.resolved = id;
   n.libre!.unnarrated.push(`desenlace:${id}`);
-  if (id !== 'niebla') n = gainXp(n, mainSenda(n), 10, events);
+  if (id !== 'niebla') { n = gainXp(n, mainSenda(n), 10, events); grantLoot(n, 'legendaria', 'legendaria', events); }
   syncLlamada(n);
   return n;
 }
@@ -139,17 +140,23 @@ export function stepQuest(s: S, id: string, events: StoryEvent[]): { s: S; text:
   const st = q.steps.find(x => !x.done); if (!st) throw new Error('no le quedan pasos');
   st.done = true;
   n = gainXp(n, mainSenda(n), 3, events);
-  if (q.steps.every(x => x.done)) { q.status = 'cumplida'; n = gainXp(n, mainSenda(n), 6, events); return { s: n, text: `Misión cumplida: ${q.title}` }; }
+  if (q.steps.every(x => x.done)) {
+    q.status = 'cumplida'; n = gainXp(n, mainSenda(n), 6, events);
+    // Recompensa: un encargo largo da mejor botín; tu misión personal, lo mejor que hay fuera de la Llamada.
+    const got = q.kind === 'personal' ? grantLoot(n, 'rara', 'epica', events) : grantLoot(n, q.steps.length >= 3 ? 'poco' : 'comun', 'rara', events);
+    return { s: n, text: `Misión cumplida: ${q.title}. Recompensa: ${got}` };
+  }
   return { s: n, text: `${q.title}: ${cap(st.text.slice(0, 60))}${st.text.length > 60 ? '…' : ''}` };
 }
 
-export function closeQuest(s: S, id: string, ok: boolean, result: string): string {
+export function closeQuest(s: S, id: string, ok: boolean, result: string, events: StoryEvent[] = []): string {
   const q = quest(s, id);
   if (!q) throw new Error(`misión desconocida: ${id}`);
   if (q.kind === 'amenaza') throw new Error('la Llamada solo se cierra con un desenlace');
   if (q.status !== 'activa') throw new Error(`«${q.title}» ya está cerrada`);
   q.status = ok ? 'cumplida' : 'fallida'; q.result = result.slice(0, 200) || undefined;
-  return `${ok ? 'Cumplida' : 'Fallida'}: ${q.title}`;
+  if (ok) return `Cumplida: ${q.title}. Recompensa: ${grantLoot(s, 'comun', q.kind === 'personal' ? 'epica' : 'poco', events)}`;
+  return `Fallida: ${q.title}`;
 }
 
 // ------------------------------------------------------------------ Compañeros

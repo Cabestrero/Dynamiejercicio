@@ -8,7 +8,7 @@ import { has } from '../engine/progress';
 import { beginStory, choose, fightAct } from '../engine/story';
 import { applyFree } from '../engine/free';
 import { interpret } from '../narrative/director';
-import { applyResponse, beginLibre, travel, beginNextAct, endLibre, libreFight, needsWorldTurn, rollPending } from '../engine/libre';
+import { applyResponse, beginLibre, delve, travel, beginNextAct, endLibre, libreFight, needsWorldTurn, rollPending } from '../engine/libre';
 import { askFightMove, askFollowup, askPlayer, askWorld, needsSummary, summarize } from '../narrative/libreDirector';
 import { campaignFromDraft, type Draft } from '../engine/backstory';
 import { SAVE_VERSION, type CampaignState } from './types';
@@ -285,6 +285,19 @@ export async function libreTravel(dest: string): Promise<string | null> {
   window.scrollTo?.(0, 0);
   await afterFight();
   return null;
+}
+
+/** Mazmorra: bajar al siguiente piso (empieza un combate). */
+export async function libreDelve(): Promise<string | null> {
+  const g = app.game; if (!g?.libre || libreBusy) return null;
+  try { setApp({ game: delve(g), view: 'historia' }); } catch (e) { return (e as Error).message; }
+  window.scrollTo?.(0, 0);
+  await saveGame(AUTOSAVE_SLOT);
+  return null;
+}
+export async function libreLeaveDelve() {
+  const g = app.game; if (!g?.delve) return;
+  setApp({ game: { ...g, delve: undefined } }); await saveGame(AUTOSAVE_SLOT);
 }
 
 /** Del prólogo cerrado al Acto I. */

@@ -933,3 +933,21 @@ button,input,.attr,.weapon,.skill,.ideal,.creation-card,.rite-stage,.builder,.se
 @media (max-width:900px){.missions{grid-template-columns:1fr}.inv-weapon{grid-template-columns:1fr}.weapon-art{width:100%;height:110px}}
 @media (prefers-reduced-motion:reduce){.gauge-track i,.shell::before,.item{transition:none}.threat-chip .threat-eye{animation:none}}
 .weapon-art .weapon-icon{color:var(--paper);opacity:1}.weapon-art[data-material="estelita"] .weapon-icon{color:var(--star)}
+
+/* ---------- Rarezas, equipo y mazmorras ---------- */
+.rarity{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;color:var(--rc);border:1px solid var(--rc);background:color-mix(in srgb,var(--rc) 12%,transparent);white-space:nowrap}
+.paper .rarity{color:color-mix(in srgb,var(--rc) 70%,#1c1b20)}
+.inv-weapon h2 + .rarity{margin:-4px 0 8px}
+.gear-grid{list-style:none;padding:0 !important;margin:0 0 6px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.gear{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px 14px;border-radius:var(--r);border:1px solid #c9bea6;border-top:3px solid var(--rc,#c9bea6);background:#fffaf066}
+.gear.empty{border-style:dashed;border-top-width:1px}
+.gear b{font-family:var(--display);font-size:16px;line-height:1.2}
+.gear-slot{color:var(--sumi2)}
+.gear[style*="--rc:#e8b04a"]{box-shadow:0 0 0 1px #e8b04a55,0 6px 20px -10px #e8b04a}
+.dungeon{margin:10px 0;padding:10px 12px;border-radius:var(--r);border:1px solid #6b4e8a;background:linear-gradient(#2a223322,#2a2233aa)}
+.dungeon h4{margin-top:0}
+.dungeon p{margin:0 0 6px}
+.floors{display:flex;gap:4px;margin:6px 0 8px}
+.floors i{flex:1;height:6px;border-radius:3px;background:#ffffff1a}
+.floors i.done{background:var(--star-deep)}.floors i.now{background:#b07ce8}
+.floors i:last-child{flex:1.6}

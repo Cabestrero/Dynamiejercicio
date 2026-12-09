@@ -155,3 +155,47 @@ Propuestas que las mueven: `mision`, `paso` y `mision_fin`. Cada paso da 3 de ex
 - La barra superior muestra cuánto ha avanzado la Llamada.
 - El panel derecho sigue tus misiones.
 - El fondo se tiñe a medida que crece la amenaza.
+
+## Rarezas, bestias y mazmorras
+
+**Rarezas** (`data/rarity.ts`): Común, Poco común, Rara, Épica y Legendaria. Las tiene el equipo (arma, foco de Aliento y botiquín) y también las bestias invocables.
+
+Lo que suma cada pieza, de común a legendaria:
+
+| Pieza | Bonificación (común → legendaria) |
+|---|---|
+| **Arma** | Ataque +0/1/1/2/3; daño +0/0/1/2/3 |
+| **Foco** | Pruebas de Aliento y Trazado +0/1/1/2/3; Aliento máximo +0/0/1/2/3; daño de los Movimientos +0/0/1/1/2 |
+| **Botiquín** | Pruebas de Medicina +0/1/1/2/3; primeros auxilios curan +0/1/2/3/4 |
+
+- Se empieza con un arma común.
+- Una pieza mejor sustituye a la que llevas; una peor no.
+- Cuando el botín no dice de qué hueco es, el motor elige según tu senda principal. Por ejemplo, con Bestias suelen salir sellos de invocación.
+
+**Bestias salvajes** (`data/beasts.ts`): diez bestias, de comunes a legendaria, repartidas por regiones.
+- Salen en los caminos. Las épicas solo salen en sitios de peligro 4 o más.
+- Algunas son **alfa**: más duras, van solas y dejan botín de su rareza o una por encima.
+- Están en el bestiario con su rareza.
+
+**Invocables:**
+- Los sellos se ganan como botín. Los Lazos vivos también cuentan, y su rareza depende de su tamaño.
+- En combate, «Invocar» cuesta Aliento según la rareza (1–2) y solo se puede hacer una vez por combate.
+- La bestia lucha a tu lado de 2 a 4 rondas, con un daño de 1d4 a 2d8.
+
+**Mazmorras** (`data/dungeons.ts`): ocho, cada una en un lugar del mapa.
+- Tienen de 2 a 4 pisos de combate y un guardián al fondo. Los pisos profundos son más duros.
+- Las lleva el motor: botones «Entrar», «Bajar» y «Salir» en el panel del lugar. No pasan por el narrador.
+- Cada piso es un combate. Al vencer al guardián, la mazmorra da botín de su rango de rareza y a veces el sello de su bestia; después queda vaciada.
+- Si pierdes un combate, sales de la mazmorra.
+- La galería sellada del Cráter tiene como guardián al Heraldo: vencerlo cuenta para la vía de matar al dios.
+
+**Recompensas:**
+
+| Cómo se gana | Rareza |
+|---|---|
+| Encargo cumplido | Común–Rara (Poco común como mínimo si tiene 3 pasos o más) |
+| Misión personal cumplida | Rara–Épica |
+| Detener la Llamada | Legendaria |
+| Propuesta `botin{tipo?}` del narrador | Común–Rara (Épica si la dificultad es 18 o más) |
+
+La propuesta `botin` solo vale tras una prueba superada de dificultad 15 o más, y una vez por franja. La rareza la tira siempre el motor.
