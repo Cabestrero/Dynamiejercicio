@@ -84,6 +84,18 @@
     "desenlace": [
       "[si opcion: Decides: {opcion}.] {texto}[si efectos:  ({efectos})]",
       "{texto}[si efectos:  ({efectos})]"
+    ],
+    "intento": [
+      "[si lugar: En {lugar}, ][no lugar: {EnTerreno}, ]intentas {intento}. [si exito: Lo consigues.][no exito: No sale como esperabas.][si efectos:  ({efectos})][si combate:  Y entonces aparece: {combate}.]",
+      "Te propones {intento}. [si exito: Sale bien.][no exito: Sale mal.][si efectos:  ({efectos})][si combate:  Lo que has despertado te ataca: {combate}.]"
+    ],
+    "espera": [
+      "Dejas pasar {horas} horas[si lugar:  en {lugar}][no lugar:  {enTerreno}]. El mundo sigue a lo suyo.",
+      "Esperas {horas} horas. [si noche: Cae la noche.][no noche: El sol se mueve despacio en el cielo.]"
+    ],
+    "gesto": [
+      "{Texto}",
+      "Un momento de calma. {Texto}"
     ]
   }
 }

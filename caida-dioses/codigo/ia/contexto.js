@@ -11,6 +11,7 @@ import { describirMomento } from '../sistemas/tiempo.js';
 import { generarContinente, lugarEn } from '../sistemas/mundo.js';
 import { textoEscena, textoVisible } from './plantillas.js';
 import { bloqueSugerencias } from './acciones.js';
+import { memoriaParaPrompt } from '../sistemas/memoria.js';
 
 const recortar = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
 
@@ -51,6 +52,8 @@ export function construirPrompt(estado, escenaId, c) {
     partes.push(`DÓNDE: ${sitio.lugar ? `${sitio.lugar}; ` : ''}terreno: ${sitio.terreno.toLowerCase()} (${sitio.descripcionTerreno}). Continente: ${sitio.continente}. ${sitio.descripcionContinente}`);
   }
   partes.push(`CUÁNDO: ${momento}.`);
+
+  partes.push(...memoriaParaPrompt(estado, c));
 
   const previas = estado.relato.filter((e) => e.id < escena.id).slice(-d.escenasPrevias);
   if (previas.length) {

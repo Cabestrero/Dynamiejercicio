@@ -1,0 +1,38 @@
+{
+  "nota": "Memoria de la campaña (etapa 10). El relato guarda las escenas recientes; cuando pasa de «guardarEscenas», las «porCapitulo» más antiguas se cierran en un CAPÍTULO de la crónica: un resumen del juego (siempre) y, si el narrador es Claude, un resumen escrito por Claude (una consulta rápida por capítulo). Los HITOS son lo importante que nunca se olvida. De cada persona con la que hablas se recuerdan unas «notasPorPersona» notas, que Claude recibe cuando vuelve a hablar contigo. enPrompt: cuánto de todo esto recibe Claude en cada encargo. notas: qué se apunta según lo que pasa en una conversación ({campo} = dato de esa línea).",
+  "guardarEscenas": 24,
+  "porCapitulo": 12,
+  "maxCapitulos": 80,
+  "fuenteMax": 5000,
+  "fuentesPendientes": 3,
+  "maxHitos": 80,
+  "maxConocidos": 150,
+  "notasPorPersona": 6,
+  "enPrompt": { "capitulos": 3, "hitos": 10, "notas": 5 },
+  "cronista": {
+    "modelo": "quick",
+    "palabras": [50, 110],
+    "reglas": [
+      "Escribe en español, en segunda persona («llegaste», «venciste»), en pasado, como un cronista que repasa lo vivido.",
+      "Cuenta solo lo que aparece en el texto: no inventes hechos, nombres ni lugares.",
+      "Quédate con lo importante (lugares, personas, combates, decisiones, encargos) y deja fuera lo menudo.",
+      "Sin listas, sin markdown, sin comillas alrededor del texto.",
+      "Primera línea: «TÍTULO: » y un título breve (de 2 a 6 palabras) para el capítulo. Después, el resumen."
+    ]
+  },
+  "notas": {
+    "aceptar.si": "le aceptaste el encargo «{titulo}»",
+    "entregar.cobro": "le cumpliste un encargo y te pagó",
+    "entregar.paquete": "le entregaste un paquete que le traías",
+    "favor.curar": "te curó las heridas",
+    "favor.objeto": "te regaló {objeto}",
+    "regatear.exito": "regateaste y te hizo una rebaja",
+    "rumor.exito": "te habló de {destino}",
+    "amenazar.descuento": "le amenazaste y te rebajó el precio por miedo",
+    "amenazar.rumor": "le amenazaste y te contó lo que sabía",
+    "amenazar.fallo": "le amenazaste, pero no le diste miedo",
+    "insultar.mal": "le insultaste",
+    "charlar.bien": "charlasteis a gusto"
+  },
+  "hitos": ["capitulo", "nivel", "fama", "encargo", "fallido", "altercado", "travesia", "descubrimiento", "victoria"]
+}

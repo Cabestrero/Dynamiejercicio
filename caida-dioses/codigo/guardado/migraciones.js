@@ -78,6 +78,14 @@ export const MIGRACIONES = {
     e.version = 8;
     return e;
   },
+  // v8 → v9 (etapa 10): intentos improvisados del día y memoria de la
+  // campaña (empieza vacía: lo anterior sigue en el relato reciente).
+  8: (e) => {
+    e.improvisado = null;
+    e.memoria = { capitulos: [], hitos: [], conocidos: {} };
+    e.version = 9;
+    return e;
+  },
 };
 
 export function migrar(estado, { hasta = VERSION_ESTADO, migraciones = MIGRACIONES } = {}) {

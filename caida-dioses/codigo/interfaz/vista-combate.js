@@ -7,6 +7,7 @@
 // esta pantalla solo pregunta qué se puede hacer y lo muestra.
 // ─────────────────────────────────────────────────────────────
 
+import { vistaAnterior } from './vistas.js';
 import { h } from './dom.js';
 import { calcularFicha } from '../sistemas/personaje.js';
 import {
@@ -107,7 +108,7 @@ export function montarVistaCombate({ contenedor, catalogo: c, juego, eventos, au
 
     contenedor.replaceChildren(...[
       h('header', { class: 'inv-cabecera' }, h('h2', {}, 'Combate')),
-      h('p', { class: 'nota' }, 'Los combates de verdad ocurren al viajar por el ', h('a', { href: '#mapa' }, 'mapa'),
+      h('p', { class: 'nota' }, 'Los combates de verdad ocurren al viajar por el ', h('a', { href: '#aventura' }, 'aventura'),
         ' y al explorar ruinas y mazmorras. Perder no es la muerte: despiertas horas después con 1 PV y algo menos de oro.'),
       h('p', { class: `mensaje ${aviso.clase}`, role: 'status', id: 'mensaje-combate' }, aviso.texto),
       j.pv < f.pvMax.valor / 2 ? h('p', { class: 'mensaje mal' }, 'Estás malherido: conviene descansar antes de luchar.') : null,
@@ -259,7 +260,7 @@ export function montarVistaCombate({ contenedor, catalogo: c, juego, eventos, au
           aviso = { texto: '', clase: '' };
           const origen = juego.leer().combate?.origen;
           hacer('Cerrar combate', (b) => { cerrarCombate(b); });
-          if (['mapa', 'lugar', 'guardia'].includes(origen)) location.hash = '#mapa';
+          if (['mapa', 'lugar', 'guardia'].includes(origen)) location.hash = `#${['aventura', 'mapa'].includes(vistaAnterior()) ? vistaAnterior() : 'aventura'}`;
         },
       }, 'Continuar'));
   }

@@ -20,6 +20,7 @@ import { iniciarCombate } from './combate.js';
 import { anotarHecho } from './relato.js';
 import { mapaActual, lugarActual, descubiertas, distanciaHex, revelarZona } from './mundo.js';
 import { proscritoHasta, actitudActual, nivelActitud, descuentoVigente, generarPnj, oficiosDeLugar, actitudInicial } from './trato.js';
+import { recordarPersona, notaDeLinea } from './memoria.js';
 import { teRechazan, cambiarReputacion, anotarNoticia, noticiasConocidas, faccionDeOficio, nombreFaccion } from './facciones.js';
 import { ofertaDe, aceptarEncargo, pendientesCon, cerrarConPersonaje, textoRecompensa } from './misiones.js';
 
@@ -151,6 +152,7 @@ export function empezarConversacion(estado, pnjId, c) {
   const nivel = nivelActitud(actitudDe(estado, pnj, c), c);
   if (!nivel.habla) throw new Error(`${pnj.nombre} no quiere hablar contigo`);
   relacion(estado, pnj, c);
+  recordarPersona(estado, pnj, null, c);
   estado.conversacion = { pnj: pnj.id, lugar: l.id, lineas: [], siguiente: 1, pendiente: null, cerrada: false, oferta: null };
   const k = estado.conversacion;
   const clave = nivel.id === 'desconfia' ? 'saludo.receloso' : ['amigable', 'leal'].includes(nivel.id) ? 'saludo.amigable' : 'saludo.normal';
@@ -242,7 +244,7 @@ export function encuentroGuardia(nivel, c) {
   return [...c.gente.guardias].sort((a, b) => lejania(c.encuentros[a]) - lejania(c.encuentros[b]))[0];
 }
 
-function llamarGuardia(estado, pnj, motivo, azar, c) {
+export function llamarGuardia(estado, pnj, motivo, azar, c) {
   const l = lugarActual(estado, c);
   const ef = c.gente.efectos;
   const hasta = estado.tiempo.dia + ef.proscritoDias;
@@ -254,6 +256,7 @@ function llamarGuardia(estado, pnj, motivo, azar, c) {
     r.descuento = null;
   }
   estado.conversacion = null;
+  if (pnj) recordarPersona(estado, pnj, `acabó llamando a la guardia contra ti (por ${motivo})`, c);
   const id = encuentroGuardia(l.nivel, c);
   iniciarCombate(estado, id, azar, c, { origen: 'guardia' });
   const e = c.encuentros[id];
@@ -293,6 +296,7 @@ export function hablar(estado, { intencion, tono = 'neutral', texto = null }, az
   const { k, pnj } = exigirConversacion(estado, c);
   const def = c.gente.intenciones.find((i) => i.id === intencion);
   const dicho = typeof texto === 'string' ? texto.replace(/\s+/g, ' ').trim().slice(0, c.conversacion.maxMensaje) : '';
+  const primeraNueva = k.siguiente;
   linea(k, dicho ? { quien: 'jugador', texto: dicho } : { quien: 'jugador', texto: def.jugador, accion: true });
   k.pendiente = null;
 
@@ -476,6 +480,11 @@ export function hablar(estado, { intencion, tono = 'neutral', texto = null }, az
     }
     default:
       dice(k, 'otro.otro', datos, ['Lo que dices no tiene efecto en el juego. Responde según tu carácter, sin conceder nada. Si te piden comprar o vender, que lo hagan en el mercado.', ...extra]);
+  }
+
+  for (const l of k.lineas.filter((x) => x.id >= primeraNueva && x.quien === 'pnj')) {
+    const nota = notaDeLinea(l, c);
+    if (nota) recordarPersona(estado, pnj, nota, c);
   }
 
   const delta = r.actitud - antes;

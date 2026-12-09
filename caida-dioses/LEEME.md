@@ -2,7 +2,7 @@
 
 RPG de fantasía medieval para un jugador, con director de juego por IA, que se publica como **Claude Artifact**.
 
-Etapa actual: **8 · Misiones**. Ya se puede crear un personaje, equiparlo, viajar por cinco continentes generados con la semilla, explorar ruinas y mazmorras, luchar por turnos, ganar experiencia y subir de nivel. Claude narra lo que ocurre y da voz a la gente de pueblos y ciudades, con quien se puede hablar escribiendo libremente. La gente da encargos con plazo, y una historia de 11 capítulos recorre los cinco continentes hasta un combate final; sin IA, el juego narra con plantillas y se habla con botones. El taller del motor sigue disponible en su pestaña para pruebas.
+Etapa actual: **10 · Memoria de campaña**. Se crea un personaje, se viaja por cinco continentes generados con la semilla, se lucha por turnos, se habla con la gente, se aceptan encargos y se sigue una historia de 11 capítulos hasta un combate final. La pestaña **Aventura** es donde transcurre la partida: el relato, «¿Qué haces?» (se puede escribir casi cualquier cosa) y el libro de la campaña. El **Mapa** queda para mirar y viajar. Claude narra, da voz a la gente y resume cada tramo de la historia; sin IA, el juego narra con plantillas y se juega con botones.
 
 | Etapa | Estado |
 |---|---|
@@ -16,6 +16,9 @@ Etapa actual: **8 · Misiones**. Ya se puede crear un personaje, equiparlo, viaj
 | 7 · Gente y conversaciones (6 oficios, texto libre interpretado por Claude y resuelto por el código, actitud, rumores, regateo, favores, guardias) | Hecha |
 | 8 · Misiones (4 tipos de encargo con plazo en días, historia de 11 capítulos por los 5 continentes, jefe final) | Hecha |
 | 9 · Mundo vivo (acciones libres escritas o sugeridas, 14 situaciones con tiradas, 5 facciones con reputación, 7 sucesos del mundo, noticias de lo que haces) | Hecha |
+| 9b · Más libertad y nuevo aspecto (acciones improvisadas con tirada, comprar, vender, usar, esperar y cazar escribiendo; pestaña Aventura separada del Mapa; diseño medieval) | Hecha |
+| 10 · Memoria de campaña (capítulos de la crónica resumidos por Claude, hitos del personaje, la gente recuerda lo que hiciste con ella; todo llega a los encargos de Claude) | Hecha |
+| 11 · Contenido y pulido | Pendiente |
 
 ## Cómo está organizado
 
@@ -25,6 +28,8 @@ caida-dioses/
 ├── estilos/base.css        Aspecto visual
 ├── datos/                  CONTENIDO del juego, sin lógica
 │   ├── juego.json          Título, versión y etapa
+│   ├── improvisar.json     Acciones improvisadas: dificultades, premios, riesgos y límite diario
+│   ├── memoria.json        Memoria de campaña: tamaño de los capítulos, notas, hitos y reglas del cronista
 │   ├── atributos.json      Los seis atributos, coste del reparto y límites
 │   ├── reglas.json         Defensa base y competencia por nivel
 │   ├── razas.json          Razas: trasfondo, bonos y rasgos
@@ -84,6 +89,8 @@ caida-dioses/
 │   │   ├── sucesos.js      Sucesos del mundo (ferias, escasez, bandidos…) que duran unos días
 │   │   ├── mundo-vivo.js   Al pasar los días: sucesos nuevos y noticias del mundo
 │   │   ├── situaciones.js  Situaciones que salen al paso, con opciones y tiradas
+│   │   ├── improvisar.js   Acciones improvisadas («intento robarle la bolsa…»): tirada, premio y riesgo
+│   │   ├── memoria.js      Capítulos de la crónica, hitos y lo que recuerda cada persona
 │   │   └── aventura.js     Las acciones posibles («¿Qué haces?») y su ejecución
 │   ├── ia/                 El narrador: solo escribe texto, nunca toca las reglas
 │   │   ├── director.js     Pide la narración a Claude, de una en una, y gestiona permisos y errores
@@ -94,20 +101,23 @@ caida-dioses/
 │   │   ├── charla.js       Encargos para Claude en las conversaciones (intérprete y personaje)
 │   │   ├── conversador.js  Lleva las conversaciones: interpretar, resolver y dar voz
 │   │   ├── acciones.js     Encargos para Claude: interpretar acciones libres y proponer sugerencias
-│   │   └── aventurero.js   Lleva las acciones libres: interpretar y ejecutar
+│   │   ├── aventurero.js   Lleva las acciones libres: interpretar y ejecutar
+│   │   └── cronista.js     Pide a Claude el título y el resumen de cada capítulo de la crónica
 │   └── interfaz/           Pantallas: muestran y piden, nunca deciden
 │       ├── dom.js          Construir pantalla de forma segura
-│       ├── vistas.js       Pestañas (#personaje, #mapa, #misiones, #mundo, #inventario, #combate, #taller)
+│       ├── vistas.js       Pestañas (#personaje, #aventura, #mapa, #misiones, #mundo, #inventario, #combate, #taller)
+│       ├── barra-estado.js Franja con PV, oro, hora y lugar, visible en todas las pestañas
 │       ├── vista-personaje.js  Inicio, creación o ficha según la partida
 │       ├── creacion.js     Creación en cuatro pasos
 │       ├── ficha.js        Ficha con cada valor desglosado
 │       ├── vista-inventario.js  Equipo puesto, mochila, detalle y comparación
 │       ├── vista-mapa.js        Mapa de hexágonos con niebla, viaje y lugares
 │       ├── vista-misiones.js    Capítulo de la historia, encargos con su plazo y terminados
-│       ├── vista-mundo.js       Reputación, sucesos del mundo y lo que se cuenta de ti
+│       ├── vista-mundo.js       Reputación, sucesos, lo que se cuenta de ti y gente que conoces
 │       ├── vista-combate.js     Entrenamiento, campo de batalla, dados y registro
 │       ├── panel-relato.js      Escena actual, modo del narrador y diario
 │       ├── panel-aventura.js    «¿Qué haces?»: situación, sugerencias y texto libre
+│       ├── panel-libro.js       Libro de la campaña: capítulos e hitos
 │       ├── panel-conversacion.js  Gente del lugar y conversación (texto libre y botones)
 │       ├── taller.js       Pantalla de pruebas del motor
 │       └── panel-guardado.js  Ranuras, exportar e importar
@@ -175,7 +185,7 @@ En etapas futuras se añadirán más archivos en `sistemas/`, `ia/` y `datos/`.
 - **Niebla:** solo ves 2 casillas a tu alrededor (más desde colinas y montañas). Lo descubierto se recuerda.
 - **Viajar:** cada terreno cuesta sus horas. «Viajar aquí» busca el camino más corto por lo ya descubierto. Al entrar en una casilla puede salir un encuentro según el terreno (de noche, más). Cada día nuevo de viaje gasta una ración; sin raciones, el hambre quita un 10 % de la vida (nunca mata).
 - **Lugares:** posada (descanso pagado), mercado (comprar; vender a mitad de precio), barco (a los otros continentes, con días de travesía), santuario (descanso gratis). Fuera de los lugares seguros se puede acampar, con riesgo. Ruinas y mazmorras se exploran con un combate; si ganas, dan un tesoro y quedan despejadas. Visitar un lugar por primera vez da experiencia.
-- **Partida:** solo se guarda dónde estás, qué casillas has visto y qué lugares has visitado o limpiado (formato v4; en v5 se añadieron el relato y los ajustes del narrador; en v6, el trato con la gente y la conversación en curso; en v7, las misiones; en v8, facciones, noticias y situaciones). Las partidas anteriores muestran un botón «Empezar el viaje».
+- **Partida:** solo se guarda dónde estás, qué casillas has visto y qué lugares has visitado o limpiado (formato v4; en v5 se añadieron el relato y los ajustes del narrador; en v6, el trato con la gente y la conversación en curso; en v7, las misiones; en v8, facciones, noticias y situaciones; en v9, el límite de las acciones improvisadas y la memoria de campaña). Las partidas anteriores muestran un botón «Empezar el viaje».
 
 ## Cómo funciona el narrador
 
@@ -214,8 +224,10 @@ En etapas futuras se añadirán más archivos en `sistemas/`, `ia/` y `datos/`.
 
 ## Cómo funcionan las acciones libres
 
-- **«¿Qué haces?»:** debajo del relato, en el mapa. Puedes escribir lo que quieres hacer («voy al bosque», «busco setas», «sigo hacia el norte») o pulsar una sugerencia.
+- **«¿Qué haces?»:** debajo del relato, en la pestaña Aventura. Puedes escribir lo que quieres hacer («voy al bosque», «busco setas», «sigo hacia el norte») o pulsar una sugerencia.
 - **Qué hace Claude:** lee lo que escribes y elige **una** acción de una lista cerrada que le da el juego: ir a un lugar conocido, ir hacia un terreno (el más cercano de ese tipo), avanzar en una dirección, buscar por la zona, explorar, acampar, descansar, hablar con alguien, embarcar, enfrentarse al jefe o responder a una situación. Si pides algo que el juego no sabe hacer, te lo dice y te propone ideas. **El resultado lo decide siempre el código**, con sus dados. Es una consulta rápida a Claude por mensaje.
+- **Acciones improvisadas:** si lo que escribes no es ninguna de esas acciones pero es posible («intento robarle la bolsa al mercader», «trepo al campanario para ver el pueblo», «busco hierbas medicinales»), Claude lo convierte en un **intento**: elige el atributo, la dificultad (fácil, normal, difícil o heroica), un premio y un riesgo **de listas cerradas** (`datos/improvisar.json`). El código tira el dado: con éxito recibes el premio (oro, comida, un objeto común, experiencia, curación, reputación o una pista); al fallar pagas el riesgo (tiempo, una herida, oro, reputación, un combate o la guardia). Solo los 4 primeros premios de cada día cuentan, para que no se pueda repetir lo mismo sin fin. Lo imposible o las trampas («me hago rey», «aparece una espada legendaria») se rechazan.
+- **Más cosas escribiendo:** comprar, vender y usar objetos («me bebo una poción», «vendo la espada vieja»), esperar unas horas y cazar.
 - **Sugerencias:** Claude las propone en la misma respuesta con la que narra la escena (no cuesta nada más). El juego comprueba cada una y descarta las que no sean posibles. Sin IA, el juego propone las suyas.
 - **Situaciones:** al viajar, al buscar o al acampar a veces te sale algo al paso (un carro volcado, un peaje de bandidos, unos cultistas…). Cada una tiene opciones; muchas piden una **tirada** (d20 + atributo, + competencia si tu clase es buena en ello) contra una dificultad que sube con el nivel de la zona. El éxito o el fallo da oro, experiencia, objetos, curación, heridas (nunca te matan), reputación o un combate. Si haces otra cosa o te mueves, la dejas atrás. Están en `datos/situaciones.json`, así que se pueden añadir más sin tocar el código.
 
@@ -224,6 +236,24 @@ En etapas futuras se añadirán más archivos en `sistemas/`, `ia/` y `datos/`.
 - **Facciones** (`datos/facciones.json`): Fieles de los dioses caídos (sacerdotes), Gremio de los Caminos (mercaderes, posaderos, capitanes), Guardia de los reinos, Hermandad de los Saqueadores (viajeros y bandidos) y Culto de la Ceniza. La reputación va de −100 a 100 y empieza según tu raza. Sube o baja al cumplir o fallar encargos, al vencer a sus miembros o a sus rivales, al limpiar mazmorras, con la historia y con las situaciones. Cambia la actitud inicial de su gente (y por tanto los precios); con nivel «Enemigo» no te hablan; con «Amistoso» o más, sus bandas armadas te dejan pasar en los caminos.
 - **Sucesos del mundo** (`datos/sucesos.json`): cada 5 días, cada continente puede tener uno (feria, escasez, bandidos, patrullas, tumbas inquietas, peregrinos, lluvia de ceniza). Duran unos días y cambian precios, peligro de los caminos, situaciones o hacen que las mazmorras se repueblen. Salen de la semilla: la misma partida tiene los mismos sucesos.
 - **Noticias:** lo que haces (hazañas y fechorías) se cuenta. Se sabe primero en el continente donde pasó y a los 5 días en los demás; se olvida a los 40. Quien habla contigo puede haber oído algo, y Claude lo usa al darle voz. La pestaña **Mundo** muestra tu reputación, los sucesos activos y lo que se cuenta de ti.
+
+## Aventura y mapa
+
+- **Aventura** es la pestaña donde se juega: a la izquierda, en una página de pergamino, el relato y «¿Qué haces?»; a la derecha, la conversación con la gente y el libro de la campaña.
+- **Mapa** sirve para mirar el continente, viajar casilla a casilla y ver los lugares conocidos. Al moverte, el relato sigue en Aventura.
+- Una **barra de estado** (PV, oro, día y hora, lugar) se ve en todas las pestañas.
+
+## Aspecto
+
+Colores de manuscrito y heráldica: fondo de madera oscura, cabecera en rojo de gules con filete de oro, títulos en letra gótica (UnifrakturMaguntia) y en IM Fell English, texto en Alegreya. El relato se lee sobre una página de vitela con letra capital, y el mapa parece una carta antigua. Los colores están en variables al principio de `estilos/base.css`, así que es fácil retocarlos.
+
+## Memoria de campaña
+
+- **Capítulos:** el relato guarda las últimas escenas a mano. Cuando hay muchas, las 12 más antiguas se cierran en un **capítulo** con un resumen hecho por el juego. Si el narrador está en automático, Claude escribe un título y un resumen de ese capítulo (una consulta rápida cada 12 escenas, sin reintentos). Si no, el capítulo se queda con el resumen del juego y se puede pedir con el botón «Escribirlo con Claude».
+- **Hitos:** subir de nivel, cumplir o fallar encargos, cerrar capítulos de la historia, cambios de reputación, cruzar el mar, grandes descubrimientos…
+- **La gente te recuerda:** cada persona con la que hablas guarda unas notas (qué le pediste, si le pagaste, si la amenazaste, si llamó a la guardia). Al darle voz, Claude recibe esas notas.
+- **Qué recibe Claude:** al narrar, los últimos capítulos y los hitos, para que haya continuidad aunque hayan pasado muchos días. Todo está en la partida, así que se guarda, se exporta y viaja con ella.
+- Se ve en el **Libro de la campaña** (pestaña Aventura) y en **Gente que conoces** (pestaña Mundo).
 
 ## Cómo se guardan las partidas
 
@@ -255,7 +285,7 @@ npm test
 npm run probar-navegador
 ```
 
-El primer comando ejecuta las pruebas del núcleo. El segundo abre la página en Chromium y la usa como lo haría un jugador. La prueba en navegador ejecuta el guardado dos veces: con el almacenamiento del navegador y con una imitación de la base de datos de claude.ai. Además, la propia página ejecuta 20 comprobaciones cada vez que se abre y las muestra arriba a la izquierda.
+El primer comando ejecuta las pruebas del núcleo. El segundo abre la página en Chromium y la usa como lo haría un jugador. La prueba en navegador ejecuta el guardado dos veces: con el almacenamiento del navegador y con una imitación de la base de datos de claude.ai. Además, la propia página ejecuta 21 comprobaciones cada vez que se abre y las muestra arriba a la izquierda.
 
 ## Publicación
 

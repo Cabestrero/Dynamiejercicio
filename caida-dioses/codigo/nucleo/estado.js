@@ -10,7 +10,7 @@
 
 import { nuevoEstadoAzar } from './azar.js';
 
-export const VERSION_ESTADO = 8;
+export const VERSION_ESTADO = 9;
 // Historial: v1 (etapas 0-2) → v2 (etapa 3): el jugador gana oro, inventario y equipo.
 //            v2 → v3 (etapa 4): usos gastados de habilidades y combate en curso.
 //            v3 → v4 (etapa 5): posición en el mapa, casillas descubiertas y lugares.
@@ -40,11 +40,18 @@ export function crearEstadoInicial({ semilla, nombre = 'Partida sin nombre', id 
     misiones: crearMisiones(), // encargos e historia principal (etapa 8)
     cronica: [],              // noticias: lo que se cuenta de ti y sucesos del mundo (etapa 9)
     situacion: null,          // situación pendiente en el camino (etapa 9)
+    improvisado: null,        // { dia, premios }: intentos premiados hoy (etapa 9b)
+    memoria: crearMemoria(),  // memoria de la campaña (etapa 10)
     relato: [],               // escenas recientes: hechos y su narración (etapa 6)
     ajustes: { narrador: 'auto' }, // preferencias de la partida
     gente: {},                // cómo te llevas con cada personaje (etapa 7)
     conversacion: null,       // conversación en curso (etapa 7)
   };
+}
+
+/** Memoria de la campaña (etapa 10): capítulos resumidos, hitos y gente conocida. */
+export function crearMemoria() {
+  return { capitulos: [], hitos: [], conocidos: {} };
 }
 
 /** Misiones: capítulo de la historia, encargos en curso y terminados (etapa 8). */
@@ -159,6 +166,16 @@ export function validarEstado(estado) {
   const s = estado.situacion;
   exigir(s === null || (s && typeof s.id === 'string' && typeof s.continente === 'string' && Number.isInteger(s.x) && Number.isInteger(s.y)
     && Number.isInteger(s.dia) && Number.isInteger(s.nivel)), 'Situación no válida');
+  const im = estado.improvisado;
+  exigir(im === null || (im && Number.isInteger(im.dia) && Number.isInteger(im.premios) && im.premios >= 0), 'Intentos del día no válidos');
+  const mem = estado.memoria;
+  exigir(mem && Array.isArray(mem.capitulos) && mem.capitulos.every((k) => k && Number.isInteger(k.n) && Number.isInteger(k.desde) && Number.isInteger(k.hasta)
+    && typeof k.resumen === 'string' && (k.narracion === null || typeof k.narracion === 'string') && (k.fuente === null || typeof k.fuente === 'string')),
+  'Memoria: capítulos no válidos');
+  exigir(Array.isArray(mem?.hitos) && mem.hitos.every((x) => x && Number.isInteger(x.dia) && typeof x.texto === 'string'), 'Memoria: hitos no válidos');
+  exigir(mem?.conocidos && typeof mem.conocidos === 'object' && !Array.isArray(mem.conocidos)
+    && Object.values(mem.conocidos).every((p) => p && typeof p.nombre === 'string' && Array.isArray(p.notas) && Number.isInteger(p.ultima)),
+  'Memoria: gente conocida no válida');
   const M = estado.misiones;
   exigir(M && typeof M === 'object' && M.historia && Number.isInteger(M.historia.capitulo) && M.historia.capitulo >= 0
     && typeof M.historia.terminada === 'boolean' && typeof M.historia.jefe === 'boolean', 'Misiones: historia no válida');

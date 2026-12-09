@@ -28,10 +28,14 @@ import { crearConversador } from './ia/conversador.js';
 import { montarPanelConversacion } from './interfaz/panel-conversacion.js';
 import { revisarPlazos } from './sistemas/misiones.js';
 import { avanzarMundo } from './sistemas/mundo-vivo.js';
+import { archivarRelato } from './sistemas/memoria.js';
 import { montarVistaMisiones } from './interfaz/vista-misiones.js';
 import { montarVistaMundo } from './interfaz/vista-mundo.js';
 import { crearAventurero } from './ia/aventurero.js';
 import { montarPanelAventura } from './interfaz/panel-aventura.js';
+import { montarBarraEstado } from './interfaz/barra-estado.js';
+import { crearCronista } from './ia/cronista.js';
+import { montarPanelLibro } from './interfaz/panel-libro.js';
 
 async function cargarDatos(ruta) {
   const respuesta = await fetch(ruta);
@@ -53,7 +57,7 @@ async function arrancar() {
   const juego = crearJuego({
     estado: crearEstadoInicial({ semilla: interpretarSemilla(datos.semillaPorDefecto), nombre: datos.semillaPorDefecto }),
     eventos,
-    trasCambio: (borrador) => { revisarPlazos(borrador, catalogo); avanzarMundo(borrador, catalogo); },
+    trasCambio: (borrador) => { revisarPlazos(borrador, catalogo); avanzarMundo(borrador, catalogo); archivarRelato(borrador, catalogo); },
   });
 
   const comprobaciones = autocomprobar({ datos, catalogo });
@@ -70,10 +74,13 @@ async function arrancar() {
   const gestor = crearGestorGuardado({ almacen, eventos });
   const autoguardado = activarAutoguardado({ juego, eventos, gestor });
   montarVistaPersonaje({ contenedor: document.getElementById('personaje'), catalogo, juego, eventos, gestor, autoguardado });
+  montarBarraEstado({ contenedor: document.getElementById('barra-estado'), catalogo, juego, eventos, autoguardado });
   const director = crearDirector({ juego, eventos, catalogo, obtenerSample: () => usarCapacidad('sample') });
   montarPanelRelato({ contenedor: document.getElementById('relato'), catalogo, juego, eventos, autoguardado, director });
   const aventurero = crearAventurero({ juego, eventos, catalogo, obtenerSample: () => usarCapacidad('sample') });
-  montarPanelAventura({ contenedor: document.getElementById('aventura'), catalogo, juego, eventos, autoguardado, aventurero, director });
+  montarPanelAventura({ contenedor: document.getElementById('que-haces'), catalogo, juego, eventos, autoguardado, aventurero, director });
+  const cronista = crearCronista({ juego, eventos, catalogo, obtenerSample: () => usarCapacidad('sample') });
+  montarPanelLibro({ contenedor: document.getElementById('libro'), catalogo, juego, eventos, autoguardado, cronista });
   const conversador = crearConversador({ juego, eventos, catalogo, obtenerSample: () => usarCapacidad('sample') });
   montarPanelConversacion({ contenedor: document.getElementById('conversacion'), catalogo, juego, eventos, autoguardado, conversador });
   montarVistaMapa({ contenedor: document.getElementById('mapa'), catalogo, juego, eventos, autoguardado });

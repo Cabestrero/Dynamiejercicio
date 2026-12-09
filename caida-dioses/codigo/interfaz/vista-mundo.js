@@ -9,6 +9,7 @@
 import { h } from './dom.js';
 import { describirFacciones } from '../sistemas/facciones.js';
 import { describirSucesos } from '../sistemas/sucesos.js';
+import { gente } from '../sistemas/memoria.js';
 
 export function montarVistaMundo({ contenedor, catalogo: c, juego, eventos, autoguardado }) {
   function dibujar() {
@@ -30,6 +31,7 @@ export function montarVistaMundo({ contenedor, catalogo: c, juego, eventos, auto
 
     const sucesos = describirSucesos(estado, c);
     const cronica = (estado.cronica ?? []).slice().reverse().slice(0, 20);
+    const conocidos = gente(estado).slice(0, 30);
 
     contenedor.replaceChildren(
       h('header', { class: 'inv-cabecera' }, h('div', {}, h('h2', {}, 'El mundo'),
@@ -50,7 +52,15 @@ export function montarVistaMundo({ contenedor, catalogo: c, juego, eventos, auto
           cronica.length
             ? h('ul', { class: 'lista-cronica', id: 'cronica' }, cronica.map((n) => h('li', { class: `cronica-${n.tipo}` },
               h('small', {}, `Día ${n.dia} · ${c.continentes[n.continente]?.nombre ?? ''} `), n.texto)))
-            : h('p', { class: 'nota' }, 'Aún nadie habla de ti. Lo que hagas (bueno o malo) correrá de boca en boca.'))));
+            : h('p', { class: 'nota' }, 'Aún nadie habla de ti. Lo que hagas (bueno o malo) correrá de boca en boca.')),
+        h('section', { class: 'inv-bloque', id: 'conocidos' },
+          h('h3', {}, 'Gente que conoces'),
+          conocidos.length
+            ? h('ul', { class: 'lista-cronica' }, conocidos.map((p) => h('li', { dataset: { conocido: p.id } },
+              h('strong', {}, p.nombre), ` ${[p.oficio, p.lugar].filter(Boolean).join(', ')} `,
+              h('small', {}, p.primera === p.ultima ? `(día ${p.primera})` : `(días ${p.primera} a ${p.ultima})`),
+              p.notas.length ? h('ul', { class: 'notas-conocido' }, p.notas.map((t) => h('li', {}, t))) : null)))
+            : h('p', { class: 'nota' }, 'Aún no has hablado con nadie. Quien te conozca se acordará de lo que hiciste con él.'))));
   }
 
   eventos.escuchar('estado:cambiado', dibujar);

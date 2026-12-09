@@ -41,9 +41,9 @@ export function crearAventurero({ juego, eventos, catalogo: c, obtenerSample }) 
   }
 
   /** Ejecuta una clave de acción. Devuelve true si se hizo. */
-  function hacer(clave, descripcion = 'Acción') {
+  function hacer(clave, descripcion = 'Acción', intento = null) {
     try {
-      const texto = juego.cambiar(descripcion, (b, azar) => ejecutar(b, clave, azar, c));
+      const texto = juego.cambiar(descripcion, (b, azar) => ejecutar(b, clave, azar, c, intento));
       resultado = { texto: typeof texto === 'string' ? texto : '', clase: 'bien' };
       return true;
     } catch (e) {
@@ -98,11 +98,11 @@ export function crearAventurero({ juego, eventos, catalogo: c, obtenerSample }) 
       }
       if (!clave) {
         const ideas = candidatas(juego.leer(), c).slice(0, 3).map((x) => x.texto.toLowerCase()).join('; ');
-        resultado = { texto: `El juego no sabe hacer eso. Puedes, por ejemplo: ${ideas || 'moverte por el mapa'}.`, clase: 'mal' };
+        resultado = { texto: `Eso no se puede hacer en este mundo (o sería hacer trampas). Prueba, por ejemplo: ${ideas || "moverte por el mapa"}.`, clase: "mal" };
         avisar();
         return false;
       }
-      return hacer(clave);
+      return typeof clave === 'string' ? hacer(clave) : hacer('intentar', 'Intento', clave.intento);
     },
 
     detener: () => ctl?.abort(),

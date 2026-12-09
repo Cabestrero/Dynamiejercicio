@@ -110,10 +110,10 @@ function partidaV1(conJugador) {
   return e;
 }
 
-test('conversión real v1 → v8: inventario, equipo, oro, usos de habilidades y mundo', () => {
+test('conversión real v1 → v9: inventario, equipo, oro, usos de habilidades y mundo', () => {
   const { estado, pasos } = migrar(partidaV1(true));
-  assert.deepEqual(pasos, ['v1 → v2', 'v2 → v3', 'v3 → v4', 'v4 → v5', 'v5 → v6', 'v6 → v7', 'v7 → v8']);
-  assert.equal(estado.version, 8);
+  assert.deepEqual(pasos, ['v1 → v2', 'v2 → v3', 'v3 → v4', 'v4 → v5', 'v5 → v6', 'v6 → v7', 'v7 → v8', 'v8 → v9']);
+  assert.equal(estado.version, 9);
   assert.equal(estado.misiones.historia.capitulo, 0);
   assert.deepEqual(estado.gente, {});
   assert.equal(estado.conversacion, null);
@@ -137,7 +137,7 @@ test('una partida v1 guardada se carga convertida', () => {
   const vieja = partidaV1(true);
   const archivo = crearArchivoSinValidar(vieja);
   const { estado, pasos } = leerArchivo(archivo);
-  assert.deepEqual(pasos, ['v1 → v2', 'v2 → v3', 'v3 → v4', 'v4 → v5', 'v5 → v6', 'v6 → v7', 'v7 → v8']);
+  assert.deepEqual(pasos, ['v1 → v2', 'v2 → v3', 'v3 → v4', 'v4 → v5', 'v5 → v6', 'v6 → v7', 'v7 → v8', 'v8 → v9']);
   assert.equal(estado.jugador.nombre, 'Brokk');
 });
 

@@ -96,7 +96,7 @@ export function dejarSituacion(estado) {
 // ── Efectos ───────────────────────────────────────────────────
 
 /** Aplica un efecto. Devuelve los textos cortos de lo que ha cambiado. */
-function aplicar(estado, ef, nivel, azar, c) {
+export function aplicarEfectos(estado, ef, nivel, azar, c) {
   const j = estado.jugador;
   const v = valoresFormula(j, c);
   const textos = [];
@@ -158,7 +158,7 @@ function aplicar(estado, ef, nivel, azar, c) {
   return textos;
 }
 
-function combateDe(estado, ef, nivel, azar, c) {
+export function combateDeEfecto(estado, ef, nivel, azar, c) {
   if (!ef.combate) return null;
   let id = ef.combate;
   if (id === 'zona') {
@@ -168,6 +168,23 @@ function combateDe(estado, ef, nivel, azar, c) {
   }
   iniciarCombate(estado, id, azar, c, { origen: 'mapa' });
   return c.encuentros[id].nombre;
+}
+
+/**
+ * Tirada de atributo: d20 + modificador (+ competencia si tu clase es de
+ * las competentes) contra una dificultad. El 20 siempre sale, el 1 nunca.
+ */
+export function tiradaAtributo(estado, atributo, cd, competentes, azar, c) {
+  const f = calcularFicha(estado.jugador, c);
+  const atr = f.atributos[atributo];
+  const comp = (competentes ?? []).includes(estado.jugador.clase) ? f.competencia : 0;
+  const dado = azar.dado(20);
+  const total = dado + atr.mod + comp;
+  const exito = dado === 20 || (dado !== 1 && total >= cd);
+  const partes = [`d20 (${dado})`];
+  if (atr.mod) partes.push(`${atr.mod > 0 ? '+' : '−'} ${Math.abs(atr.mod)} ${atr.nombre}`);
+  if (comp) partes.push(`+ ${comp} competencia`);
+  return { exito, dado, total, cd, atributo: atr.nombre, texto: `Tirada de ${atr.nombre}: ${partes.join(' ')} = ${total} contra ${cd}: ${exito ? 'éxito' : 'fallo'}.` };
 }
 
 /** Elegir una opción de la situación pendiente. Devuelve el texto de lo que ha pasado. */
@@ -181,21 +198,12 @@ export function resolverOpcion(estado, opcionId, azar, c) {
   let ef = o.efecto;
   let tirada = null;
   if (o.tirada) {
-    const f = calcularFicha(estado.jugador, c);
-    const atr = f.atributos[o.tirada.atributo];
-    const comp = (o.tirada.competentes ?? []).includes(estado.jugador.clase) ? f.competencia : 0;
-    const cd = dificultad(o, s.nivel);
-    const dado = azar.dado(20);
-    const total = dado + atr.mod + comp;
-    const exito = dado === 20 || (dado !== 1 && total >= cd);
-    const partes = [`d20 (${dado})`];
-    if (atr.mod) partes.push(`${atr.mod > 0 ? '+' : '−'} ${Math.abs(atr.mod)} ${atr.nombre}`);
-    if (comp) partes.push(`+ ${comp} competencia`);
-    tirada = { exito, dado, texto: `Tirada de ${atr.nombre}: ${partes.join(' ')} = ${total} contra ${cd}: ${exito ? 'éxito' : 'fallo'}.` };
+    tirada = tiradaAtributo(estado, o.tirada.atributo, dificultad(o, s.nivel), o.tirada.competentes, azar, c);
+    const { exito } = tirada;
     ef = exito ? o.exito : o.fallo;
   }
-  const efectos = aplicar(estado, ef, s.nivel, azar, c);
-  const combate = combateDe(estado, ef, s.nivel, azar, c);
+  const efectos = aplicarEfectos(estado, ef, s.nivel, azar, c);
+  const combate = combateDeEfecto(estado, ef, s.nivel, azar, c);
   anotarHecho(estado, 'desenlace', {
     titulo: d.titulo, opcion: o.texto, tirada: tirada ? (tirada.exito ? 'éxito' : 'fallo') : null, texto: ef.texto,
     efectos: efectos.join(', ') || null, combate,

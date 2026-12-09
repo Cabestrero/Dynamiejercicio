@@ -8,7 +8,6 @@
 
 import { h } from './dom.js';
 import { calcularFicha } from '../sistemas/personaje.js';
-import { describirMomento } from '../sistemas/tiempo.js';
 import { nombreObjeto, baseDe } from '../sistemas/objetos.js';
 import { ranuraDe } from '../sistemas/inventario.js';
 import {
@@ -329,9 +328,6 @@ export function montarVistaMapa({ contenedor, catalogo: c, juego, eventos, autog
     const cabecera = h('header', { class: 'inv-cabecera mapa-cabecera' },
       h('div', {}, h('h2', {}, `${def.nombre} · ${def.apodo}`), h('p', { class: 'nota' }, `Continente de niveles ${def.nivel[0]}–${def.nivel[1]}. ${def.descripcion}`)),
       h('ul', { class: 'mapa-datos' },
-        h('li', { dataset: { dato: 'momento' } }, noche ? '☾ ' : '☀ ', describirMomento(estado.tiempo)),
-        h('li', { dataset: { dato: 'pv-mapa' } }, `PV ${j.pv} / ${f.pvMax.valor}`),
-        h('li', { dataset: { dato: 'oro' } }, `${j.oro} de oro`),
         h('li', { dataset: { dato: 'raciones' }, class: raciones ? '' : 'falta' }, `${raciones} raciones`)));
 
     const combate = estado.combate
@@ -347,7 +343,8 @@ export function montarVistaMapa({ contenedor, catalogo: c, juego, eventos, autog
       noche ? h('p', { class: 'nota noche' }, 'Es de noche: viajar ahora es más peligroso.') : null,
       j.pv < f.pvMax.valor / 2 ? h('p', { class: 'mensaje mal' }, 'Estás malherido: busca una posada o acampa antes de seguir.') : null,
       combate,
-      aviso.texto ? h('p', { class: `mensaje ${aviso.clase}`, role: 'status', id: 'mensaje-mapa' }, aviso.texto) : null,
+      aviso.texto ? h('p', { class: `mensaje ${aviso.clase}`, role: 'status', id: 'mensaje-mapa' }, aviso.texto, ' ',
+        h('a', { href: '#aventura' }, 'Seguir en la aventura')) : null,
       h('div', { class: 'mapa-rejilla' },
         h('div', { class: 'mapa-marco' },
           dibujarSVG(estado, mapa),

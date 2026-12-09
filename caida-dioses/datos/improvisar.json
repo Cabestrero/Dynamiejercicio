@@ -1,0 +1,34 @@
+{
+  "nota": "Acciones improvisadas: cuando lo que escribes no es una acción de la lista, Claude lo describe con datos de estas listas cerradas (qué atributo se pone a prueba, lo difícil que es, qué se puede ganar y qué se arriesga) y el juego tira el dado y aplica el efecto. dificultades: la tirada a superar (d20 + atributo), a la que se suma un punto por cada 4 niveles de la zona. horas: lo que tarda un intento. premiosPorDia: cuántos intentos al día pueden dar premio (los demás salen bien pero sin ganancia, para que no se pueda repetir lo mismo sin fin). premios y riesgos: el efecto de cada uno; usan los mismos campos que las situaciones (oro, xp, pv, curar, objeto, cantidad, rareza, horas, combate). «reputacion» se aplica a la facción que diga Claude. «pista» descubre en el mapa el lugar más cercano que no conocías. «guardia» solo puede pasar en un lugar con guardia (si no, se convierte en «herida»).",
+  "dificultades": { "facil": 8, "normal": 12, "dificil": 15, "heroica": 18 },
+  "horas": 1,
+  "premiosPorDia": 4,
+  "premios": {
+    "nada": { "descripcion": "no busca ganar nada: solo hacerlo (cantar, mirar, rezar, entrenar…)" },
+    "oro": { "descripcion": "algo de dinero", "efecto": { "oro": "1d6+{mitadNivel}" } },
+    "comida": { "descripcion": "comida (cazar, pescar, recolectar)", "efecto": { "objeto": "raciones", "cantidad": 2 } },
+    "objeto": { "descripcion": "un objeto útil o curioso", "efecto": { "rareza": "comun" } },
+    "experiencia": { "descripcion": "aprender algo, ganar práctica", "efecto": { "xp": "{nivel*6}" } },
+    "curacion": { "descripcion": "recuperarse, curarse, reponer fuerzas", "efecto": { "curar": "1d6+{nivel}" } },
+    "reputacion": { "descripcion": "ganarse el aprecio de una facción", "efecto": { "reputacion": 3 } },
+    "pista": { "descripcion": "descubrir un lugar o un camino", "efecto": {} }
+  },
+  "riesgos": {
+    "nada": { "descripcion": "no hay peligro real: si sale mal, simplemente no lo consigue" },
+    "tiempo": { "descripcion": "perder el tiempo", "efecto": { "horas": 2 } },
+    "herida": { "descripcion": "hacerse daño (caídas, golpes, frío)", "efecto": { "pv": "1d6+{mitadNivel}" } },
+    "oro": { "descripcion": "perder dinero (apuestas, timos)", "efecto": { "oro": "-{nivel*3}" } },
+    "reputacion": { "descripcion": "quedar mal con una facción", "efecto": { "reputacion": -4 } },
+    "combate": { "descripcion": "despertar a algo peligroso o provocar una pelea fuera de los pueblos", "efecto": { "combate": "zona" } },
+    "guardia": { "descripcion": "un delito en un pueblo (robar, forzar, colarse): si sale mal, la guardia", "efecto": {} }
+  },
+  "competentes": {
+    "fue": ["guerrero", "paladin"],
+    "des": ["picaro", "explorador"],
+    "con": ["guerrero"],
+    "int": ["mago", "brujo"],
+    "sab": ["sacerdote", "explorador"],
+    "car": ["bardo", "paladin", "brujo"]
+  },
+  "cazar": { "intento": "cazar algo para comer", "atributo": "sab", "dificultad": "normal", "premio": "comida", "riesgo": "combate" }
+}

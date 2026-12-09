@@ -51,6 +51,7 @@ const SIMULADOR_NUBE = `(() => {
       const accion = /guardia/.test(s.split('LO QUE QUIERE HACER EL JUGADOR').pop()) ? 'hablar:guardia' : 'otro';
       return { text: JSON.stringify({ accion }), truncated: false };
     }
+    if (/Eres el CRONISTA/.test(s)) return { text: 'TÍTULO: Capítulo de prueba\\nRecorriste los caminos y volviste con historias que contar.', truncated: false };
     if (/INTÉRPRETE/.test(s)) return { text: JSON.stringify({ intencion: 'rumor', tono: 'amable' }), truncated: false };
     const t = /PERSONAJE QUE HABLA/.test(s)
       ? 'Respuesta de prueba: dicen que el camino del norte no es seguro.'
@@ -111,7 +112,7 @@ try {
   comprobar(/Día 1, 08:00/.test(await pagina.textContent('#dato-momento')), 'La nueva partida empieza en el día 1');
 
   const crudo = JSON.parse(await pagina.textContent('#crudo'));
-  comprobar(crudo.version === 8 && crudo.semilla > 0, 'El estado en bruto es JSON válido');
+  comprobar(crudo.version === 9 && crudo.semilla > 0, 'El estado en bruto es JSON válido');
   comprobar(await pagina.locator('.registro li').count() >= 5, 'El registro de eventos recoge la actividad');
   comprobar((await pagina.textContent('#avisos')).trim() === '', 'Sin avisos de error en pantalla');
   comprobar(erroresConsola.length === 0, `Sin errores en consola${erroresConsola.length ? ': ' + erroresConsola.join(' | ') : ''}`);
@@ -350,7 +351,11 @@ try {
     comprobar(!/null|undefined|NaN/.test(await p.textContent('#mapa')), '[mapa] no aparece «null» en pantalla');
 
     // ── Relato (etapa 6) ──
-    comprobar(await p.isVisible('#relato'), '[relato] el relato se ve sobre el mapa');
+    comprobar(!(await p.isVisible('#relato')), '[relato] el mapa ya no lleva el relato: está en Aventura');
+    await p.click('[data-ir=aventura]');
+    await p.waitForSelector('#relato:not([hidden])');
+    comprobar(await p.isVisible('#barra-estado') && /PV/.test(await p.textContent('#barra-estado')), '[aventura] la barra de estado muestra vida, oro y lugar');
+    comprobar(await p.isVisible('#relato'), '[relato] el relato se ve en la pestaña Aventura');
     await p.waitForFunction(() => document.getElementById('escena-actual')?.dataset.autor === 'Claude', null, { timeout: 5000 });
     comprobar(/Narración de prueba/.test(await p.textContent('#escena-actual')), '[relato] Claude narra la última escena');
     comprobar(/Claude/.test(await p.textContent('#estado-narrador')), '[relato] el narrador indica que es Claude');
@@ -359,7 +364,9 @@ try {
     const prompts = await p.evaluate(() => window.__prompts ?? []);
     comprobar(prompts.length >= 1 && prompts.every((x) => /HECHOS DE ESTA ESCENA/.test(x) && /Ithil/.test(x) && !/undefined/.test(x)), `[relato] se pidieron ${prompts.length} narraciones con su contexto`);
     await p.selectOption('#modo-narrador', 'no');
+    await p.click('[data-ir=mapa]');
     await p.click('#posada');
+    await p.click('[data-ir=aventura]');
     await p.waitForFunction(() => document.getElementById('escena-actual')?.dataset.autor === 'plantillas');
     comprobar(/noche|Duermes/.test(await p.textContent('#escena-actual')), '[relato] sin IA, la escena se narra con plantillas');
     comprobar(prompts.length === (await p.evaluate(() => window.__prompts.length)), '[relato] sin IA no se consulta a Claude');
@@ -430,7 +437,7 @@ try {
     comprobar(await p.locator('#encargos [data-encargo]').count() === 1, '[misiones] el encargo aparece en la lista');
     comprobar(/Quedan? \d+ días?|último día/.test(await p.textContent('#encargos')), '[misiones] se ve el plazo');
     comprobar(!/\bnull\b|undefined|NaN/.test(await p.textContent('#misiones')), '[misiones] sin textos «null» ni «undefined»');
-    comprobar(await p.isVisible('#relato'), '[misiones] el relato también se ve aquí');
+    comprobar(!(await p.isVisible('#relato')), '[misiones] el relato no estorba aquí');
     if (capturas) await p.screenshot({ path: `${capturas}/misiones.png`, fullPage: true });
     await p.click('#encargos .peligro');
     await p.click('#encargos .peligro');
@@ -440,8 +447,9 @@ try {
     await p.waitForSelector('#mapa-svg');
 
     // ── Aventura y mundo vivo (etapa 9) ──
-    await p.waitForSelector('#aventura:not([hidden]) #sugerencias');
-    comprobar(/¿Qué haces\?/.test(await p.textContent('#aventura')), '[aventura] el panel «¿Qué haces?» se ve en el mapa');
+    await p.click('[data-ir=aventura]');
+    await p.waitForSelector('#que-haces:not([hidden]) #sugerencias');
+    comprobar(/¿Qué haces\?/.test(await p.textContent('#que-haces')), '[aventura] el panel «¿Qué haces?» se ve en Aventura');
     comprobar(await p.locator('#sugerencias [data-sugerencia]').count() > 0, '[aventura] hay sugerencias de acciones');
     await p.click('#narrar');
     await p.waitForSelector('#sugerencias[data-autor=Claude]');
@@ -451,11 +459,12 @@ try {
     await p.fill('#accion-libre', 'Quiero volar hasta la luna');
     await p.click('#hacer-accion');
     await p.waitForSelector('#resultado-accion.mal');
-    comprobar(/no sabe hacer eso/.test(await p.textContent('#resultado-accion')), '[aventura] lo imposible se rechaza con ideas de lo que sí se puede hacer');
+    comprobar(/no se puede hacer en este mundo/.test(await p.textContent('#resultado-accion')), '[aventura] lo imposible se rechaza con ideas de lo que sí se puede hacer');
     await p.fill('#accion-libre', 'Voy a charlar con la guardia del pueblo');
     await p.click('#hacer-accion');
     await p.waitForSelector('#conversacion-activa');
     comprobar(true, '[aventura] escribir una acción libre la interpreta y la ejecuta (hablar con la guardia)');
+    comprobar(await p.isVisible('#libro') && /Libro de la campaña/.test(await p.textContent('#libro')), '[memoria] el libro de la campaña se ve junto a la aventura');
     if (capturas) await p.screenshot({ path: `${capturas}/aventura.png`, fullPage: true });
     await p.click('[data-intencion=despedirse]');
     await p.click('#cerrar-charla');
@@ -468,8 +477,9 @@ try {
     await p.click('[data-ir=mundo]');
     await p.waitForSelector('#facciones');
     comprobar(await p.locator('#facciones [data-faccion]').count() === 5, '[mundo] se ven las 5 facciones con tu reputación');
+    comprobar(await p.locator('#conocidos [data-conocido]').count() >= 1, '[memoria] quien te ha hablado aparece en «Gente que conoces»');
     comprobar(!/\bnull\b|undefined|NaN/.test(await p.textContent('#mundo')), '[mundo] sin textos «null» ni «undefined»');
-    comprobar(!(await p.isVisible('#aventura')), '[aventura] fuera del mapa el panel no se ve');
+    comprobar(!(await p.isVisible('#que-haces')), '[aventura] fuera de Aventura el panel no se ve');
     if (capturas) await p.screenshot({ path: `${capturas}/mundo.png`, fullPage: true });
     await p.click('[data-ir=mapa]');
     await p.waitForSelector('#mapa-svg');
@@ -585,6 +595,11 @@ try {
       const ancho5 = await movil.evaluate(() => document.documentElement.scrollWidth);
       comprobar(ancho5 <= 375, `[mapa] en móvil sin desbordar (${ancho5}px)`);
       await movil.screenshot({ path: `${capturas}/movil-mapa.png`, fullPage: true });
+      await movil.click('[data-ir=aventura]');
+      await movil.waitForSelector('#relato:not([hidden])');
+      const ancho6 = await movil.evaluate(() => document.documentElement.scrollWidth);
+      comprobar(ancho6 <= 375, `[aventura] en móvil sin desbordar (${ancho6}px)`);
+      await movil.screenshot({ path: `${capturas}/movil-aventura.png`, fullPage: true });
       await movil.click('[data-ir=combate]');
       await movil.click('#practica summary');
       await movil.click('[data-luchar=lobos]');

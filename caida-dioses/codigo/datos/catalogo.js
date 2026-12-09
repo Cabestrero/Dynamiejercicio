@@ -7,8 +7,8 @@
 // fallar más tarde de forma misteriosa.
 // ─────────────────────────────────────────────────────────────
 
-import { TIPOS_HECHO } from '../sistemas/relato.js';
 import { INTENCIONES, CLAVES_RESPUESTA } from '../sistemas/gente.js';
+import { TIPOS_HECHO } from '../sistemas/relato.js';
 import { resolverFormula } from '../sistemas/progreso.js';
 
 export const ARCHIVOS = [
@@ -18,7 +18,7 @@ export const ARCHIVOS = [
   'mundo/terrenos', 'mundo/continentes', 'mundo/lugares',
   'ia/director', 'ia/plantillas',
   'gente', 'ia/conversacion',
-  'misiones', 'facciones', 'sucesos', 'situaciones', 'ia/aventura',
+  'misiones', 'facciones', 'sucesos', 'situaciones', 'ia/aventura', 'improvisar', 'memoria',
 ];
 
 const CATEGORIA_A_TIPO = { ligera: 'armadura', media: 'armadura', pesada: 'armadura', escudo: 'escudo' };
@@ -63,6 +63,8 @@ export async function cargarCatalogo(leer) {
     sucesos: crudo.sucesos,
     situaciones: crudo.situaciones,
     aventura: crudo['ia/aventura'],
+    improvisar: crudo.improvisar,
+    memoria: crudo.memoria,
   };
   return catalogo;
 }
@@ -140,11 +142,47 @@ export function validarCatalogo(c) {
   p.push(...problemasFacciones(c));
   p.push(...problemasSucesos(c));
   p.push(...problemasSituaciones(c));
+  p.push(...problemasImprovisar(c));
+  p.push(...problemasMemoria(c));
   return p;
 }
 
 const CAMPOS_EFECTO = ['texto', 'oro', 'xp', 'pv', 'curar', 'objeto', 'cantidad', 'rareza', 'reputacion', 'horas', 'combate', 'revelar'];
 const VALORES_PRUEBA = { nivel: 5, mitadNivel: 3, escala: 2, comp: 3, poder: 3, fue: 1, des: 1, con: 1, int: 1, sab: 1, car: 1 };
+
+function problemasMemoria(c) {
+  const M = c.memoria;
+  if (!M) return ['falta memoria.json'];
+  const p = [];
+  for (const k of ['guardarEscenas', 'porCapitulo', 'maxCapitulos', 'fuenteMax', 'fuentesPendientes', 'maxHitos', 'maxConocidos', 'notasPorPersona']) {
+    if (!Number.isInteger(M[k]) || M[k] < 1) p.push(`memoria.json: «${k}» no válido`);
+  }
+  if (M.guardarEscenas + M.porCapitulo > 40) p.push('memoria.json: guardarEscenas + porCapitulo no puede pasar de 40 (el máximo del relato)');
+  for (const t of M.hitos ?? []) if (!TIPOS_HECHO.includes(t)) p.push(`memoria.json: tipo de hito desconocido «${t}»`);
+  if (!Array.isArray(M.cronista?.reglas) || !Array.isArray(M.cronista?.palabras)) p.push('memoria.json: falta el cronista');
+  return p;
+}
+
+function problemasImprovisar(c) {
+  const I = c.improvisar;
+  if (!I) return ['falta improvisar.json'];
+  const p = [];
+  const formula = (f, donde) => { try { resolverFormula(f, VALORES_PRUEBA); } catch { p.push(`${donde}: fórmula no válida «${f}»`); } };
+  for (const [k, v] of Object.entries(I.dificultades ?? {})) if (!Number.isInteger(v)) p.push(`improvisar.json: dificultad «${k}» no válida`);
+  for (const lista of ['premios', 'riesgos']) {
+    if (!I[lista]?.nada) p.push(`improvisar.json: ${lista} necesita «nada»`);
+    for (const [k, v] of Object.entries(I[lista] ?? {})) {
+      const ef = v.efecto ?? {};
+      for (const campo of ['oro', 'xp', 'pv', 'curar']) if (ef[campo] !== undefined) formula(ef[campo], `improvisar.json: ${lista}.${k}.${campo}`);
+      if (ef.objeto && !c.objetos[ef.objeto]) p.push(`improvisar.json: ${lista}.${k}: objeto desconocido «${ef.objeto}»`);
+    }
+  }
+  for (const a of c.atributos.lista) for (const cl of I.competentes?.[a.id] ?? []) if (!c.clases[cl]) p.push(`improvisar.json: clase desconocida «${cl}»`);
+  const z = I.cazar;
+  if (!z || !(z.dificultad in (I.dificultades ?? {})) || !(z.premio in (I.premios ?? {})) || !(z.riesgo in (I.riesgos ?? {}))) p.push('improvisar.json: «cazar» no es válido');
+  if (!Number.isInteger(I.premiosPorDia) || !Number.isInteger(I.horas)) p.push('improvisar.json: faltan horas o premiosPorDia');
+  return p;
+}
 
 function problemasSituaciones(c) {
   const p = [];

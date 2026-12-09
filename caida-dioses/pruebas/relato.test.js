@@ -140,6 +140,9 @@ test('todas las plantillas se rellenan bien con datos de ejemplo', () => {
     suceso: { nombre: 'Feria', descripcion: 'Los precios bajan.', continente: 'Valdris' },
     situacion: { titulo: 'Un carro volcado', texto: 'Un carro yace en el camino.' },
     desenlace: { opcion: 'Ayudar', texto: 'Levantáis el carro.', efectos: '+5 de oro' },
+    intento: { intento: 'trepar a la torre', atributo: 'Fuerza', tirada: 'éxito', exito: true, efectos: '+3 de oro', combate: null, enTerreno: 'en el bosque', lugar: null },
+    espera: { horas: 3, lugar: 'Elston', enTerreno: 'en la llanura', noche: null },
+    gesto: { texto: 'En el mercado de Elston: compras una poción por 50 de oro.' },
     capitulo: { titulo: 'La diosa que no responde', cierre: 'Las flores se inclinan.', recompensa: '+20 de oro', final: false, siguiente: 'Lo que respira', encargo: 'Baja a la mazmorra.' },
   };
   for (const tipo of TIPOS_HECHO) {

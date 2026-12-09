@@ -28,6 +28,8 @@ import { candidatas, ejecutar } from '../sistemas/aventura.js';
 import { cambiarReputacion, reputacion } from '../sistemas/facciones.js';
 import { avanzarMundo } from '../sistemas/mundo-vivo.js';
 import { leerAccion } from '../ia/acciones.js';
+import { anotarHecho } from '../sistemas/relato.js';
+import { archivarRelato, memoriaParaPrompt } from '../sistemas/memoria.js';
 
 export function autocomprobar({ datos, catalogo }) {
   const resultados = [];
@@ -332,6 +334,24 @@ export function autocomprobar({ datos, catalogo }) {
       const problemas = validarEstado(e);
       if (problemas.length) throw new Error(problemas[0]);
       return `${hechas} acciones seguidas sin fallos; ${catalogo.situaciones.lista.length} situaciones, ${catalogo.facciones.lista.length} facciones`;
+    });
+
+    probar('Memoria de campaña: capítulos e hitos', () => {
+      const e = crearEstadoInicial({ semilla: 31 });
+      e.jugador = crearPersonaje({ nombre: 'Prueba', raza: 'humano', clase: 'guerrero', reparto: catalogo.clases.guerrero.repartoSugerido }, catalogo);
+      entrarEnMundo(e, catalogo);
+      const M = catalogo.memoria;
+      for (let i = 0; i < M.guardarEscenas + M.porCapitulo * 2; i++) {
+        e.meta.cambios++;
+        e.tiempo.dia++;
+        anotarHecho(e, i === 1 ? 'nivel' : 'espera', i === 1 ? { nivel: 2 } : { horas: 1, lugar: null, enTerreno: 'en la llanura', noche: null });
+        archivarRelato(e, catalogo);
+      }
+      if (e.memoria.capitulos.length < 2) throw new Error('el relato largo no se archiva');
+      if (!memoriaParaPrompt(e, catalogo).some((l) => /nivel 2/.test(l))) throw new Error('los hitos no llegan al narrador');
+      const problemas = validarEstado(e);
+      if (problemas.length) throw new Error(problemas[0]);
+      return `${e.memoria.capitulos.length} capítulos archivados; ${e.relato.length} escenas recientes a mano`;
     });
   }
 

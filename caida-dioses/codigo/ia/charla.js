@@ -15,6 +15,7 @@ import { buscarPnj, actitudDe, INTENCIONES, TONOS } from '../sistemas/gente.js';
 import { nivelActitud } from '../sistemas/trato.js';
 import { lugarActual } from '../sistemas/mundo.js';
 import { textoLinea } from './plantillas.js';
+import { recuerdosDe } from '../sistemas/memoria.js';
 
 const recortar = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
 const comillas = (t) => `«${String(t).replace(/[«»]/g, '"')}»`;
@@ -33,6 +34,7 @@ function quienEs(estado, pnj, c) {
   return [
     `PERSONAJE QUE HABLA: ${pnj.nombre}, ${pnj.oficioNombre} (${pnj.razaNombre.toLowerCase()}, ${pnj.genero === 'f' ? 'mujer' : 'hombre'}). Carácter: ${pnj.rasgo}. ${oficio.sabe}`,
     `ACTITUD HACIA EL JUGADOR: ${nivel.nombre.toLowerCase()}.`,
+    ...((r) => (r.length ? [`LO QUE RECUERDA DEL JUGADOR (de otras veces; úsalo si viene a cuento, sin inventar más): ${r.join(' · ')}`] : []))(recuerdosDe(estado, pnj.id, c)),
   ];
 }
 

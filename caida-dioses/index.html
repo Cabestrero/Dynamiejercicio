@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La caída de los dioses</title>
-<meta name="claude:search" content="Juego de rol de fantasía medieval en desarrollo, para un jugador, ambientado en un mundo donde los dioses han caído. Se crea un personaje en cuatro pasos (raza, clase, reparto de puntos de atributo y nombre) y se consulta su ficha con cada valor desglosado. Incluye guardado de partidas en ranuras con autoguardado, exportar e importar, y un taller del motor con dados y comprobaciones. Pantalla oscura con pestañas.">
+<meta name="claude:search" content="Juego de rol medieval para un jugador en un mundo donde los dioses han caído. Se crea un personaje y se vive una aventura escribiendo lo que haces o eligiendo sugerencias; Claude narra la crónica y el juego tira los dados. Mapa de hexágonos como carta antigua, combate por turnos, inventario, misiones, facciones y guardado. Aspecto de códice: vitela, cuero, gules y oro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Alegreya:ital,wght@0,400;0,500;1,400&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="estilos/base.css">
 <script>
   // Red de seguridad: si el motor (módulos JavaScript) no arranca, se avisa en pantalla.
@@ -36,25 +36,26 @@
   <div class="titulo">
     <p class="etapa" id="etapa">Etapa 0 · Cimientos</p>
     <h1>La caída de los dioses</h1>
-    <p class="lema">RPG de fantasía en construcción. Cada pieza del juego se prueba antes de construir encima de ella.</p>
+    <p class="lema">Los dioses han caído. Lo que pase ahora lo escribes tú.</p>
   </div>
   <svg class="emblema" viewBox="0 0 120 120" aria-hidden="true">
     <defs>
       <radialGradient id="halo" cx="50%" cy="40%" r="60%">
-        <stop offset="0" stop-color="#f3e7c4"/><stop offset="1" stop-color="#6cc3ad" stop-opacity="0"/>
+        <stop offset="0" stop-color="#f3dca0"/><stop offset="1" stop-color="#d6a640" stop-opacity="0"/>
       </radialGradient>
     </defs>
     <circle cx="60" cy="52" r="44" fill="url(#halo)" opacity=".35"/>
-    <path d="M24 52a36 36 0 0 1 58-28" fill="none" stroke="#e9dfc6" stroke-width="5" stroke-linecap="round"/>
-    <path d="M90 32a36 36 0 0 1 4 30" fill="none" stroke="#e9dfc6" stroke-width="5" stroke-linecap="round" transform="translate(4 6) rotate(8 92 46)"/>
-    <path d="M28 70a36 36 0 0 0 22 16" fill="none" stroke="#e9dfc6" stroke-width="5" stroke-linecap="round" opacity=".55" transform="translate(-3 10)"/>
-    <path d="M78 92l6 14 6-14-6 4z" fill="#6cc3ad"/>
-    <line x1="84" y1="58" x2="84" y2="88" stroke="#6cc3ad" stroke-width="2" stroke-dasharray="3 5"/>
+    <path d="M24 52a36 36 0 0 1 58-28" fill="none" stroke="#f0dfb8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M90 32a36 36 0 0 1 4 30" fill="none" stroke="#f0dfb8" stroke-width="5" stroke-linecap="round" transform="translate(4 6) rotate(8 92 46)"/>
+    <path d="M28 70a36 36 0 0 0 22 16" fill="none" stroke="#f0dfb8" stroke-width="5" stroke-linecap="round" opacity=".55" transform="translate(-3 10)"/>
+    <path d="M78 92l6 14 6-14-6 4z" fill="#d6a640"/>
+    <line x1="84" y1="58" x2="84" y2="88" stroke="#d6a640" stroke-width="2" stroke-dasharray="3 5"/>
   </svg>
 </header>
 
 <nav class="pestanas" aria-label="Secciones">
   <a href="#personaje" data-ir="personaje">Personaje</a>
+  <a href="#aventura" data-ir="aventura">Aventura</a>
   <a href="#mapa" data-ir="mapa">Mapa</a>
   <a href="#misiones" data-ir="misiones">Misiones</a>
   <a href="#mundo" data-ir="mundo">Mundo</a>
@@ -65,14 +66,24 @@
 
 <div id="avisos" class="avisos" role="alert" aria-live="assertive"></div>
 
-<aside class="band relato-banda" id="relato" aria-label="Relato" hidden></aside>
-
-<aside class="band aventura-banda" id="aventura" aria-label="¿Qué haces?" hidden></aside>
-
-<aside class="band conversacion-banda" id="conversacion" aria-label="Gente y conversaciones" hidden></aside>
+<div class="barra-estado" id="barra-estado" hidden></div>
 
 <section class="band vista-juego" data-vista="personaje" aria-label="Personaje">
   <div id="personaje"><p class="nota">Preparando el juego…</p></div>
+</section>
+
+<section class="band vista-juego" data-vista="aventura" aria-label="Aventura" hidden>
+  <div id="aventura" class="aventura-rejilla">
+    <div class="folio">
+      <div id="relato" class="relato-panel" hidden></div>
+      <div id="que-haces" class="que-haces" hidden></div>
+      <p class="nota sin-partida" id="aventura-vacia">Todavía no hay personaje. <a href="#personaje">Empieza o continúa una partida</a> para vivir la aventura.</p>
+    </div>
+    <div class="margen">
+      <div id="conversacion" class="gente-panel" hidden></div>
+      <div id="libro" class="libro-panel" hidden></div>
+    </div>
+  </div>
 </section>
 
 <section class="band vista-juego" data-vista="mapa" aria-label="Mapa" hidden>

@@ -6,6 +6,9 @@
 //   buscar · explorar · acampar · descansar
 //   hablar:<oficio> · opcion:<id> (de la situación pendiente)
 //   zarpar:<continente> · jefe · historia
+//   usar:<objeto> · esperar:<horas> · cazar
+//   comprar:<objeto> · vender:<objeto>
+//   intentar (cualquier otra cosa: ver sistemas/improvisar.js)
 // La clave sale de un botón de sugerencia o de Claude, que interpreta
 // lo que escribes. Este archivo comprueba que la clave tiene sentido
 // AHORA y la ejecuta con las reglas de siempre (mundo, combate,
@@ -21,7 +24,10 @@ import { anotarHecho } from './relato.js';
 import {
   mapaActual, lugarActual, lugarEn, descubiertas, ruta, viajar, mover, distanciaHex, motivoCasilla, vecinos,
   describirLugar, precioPosada, descansarEnPosada, descansarEnTemplo, acampar, explorarLugar, viajesEnBarco, zarpar, esDeNoche,
+  tienda, comprar, vender,
 } from './mundo.js';
+import { usarObjeto, ranuraDe } from './inventario.js';
+import { improvisar, validarIntento } from './improvisar.js';
 import { gentePresente, empezarConversacion, direccion } from './gente.js';
 import { describirCapitulo, enfrentarJefe, continuarHistoria, marcasDelMapa } from './misiones.js';
 import { situacionActual, describirSituacion, intentarSituacion, resolverOpcion, dejarSituacion } from './situaciones.js';
@@ -91,6 +97,10 @@ export function candidatas(estado, c) {
   const hayPosada = d?.servicios.includes('posada') && !d.proscrito;
   if (herido && hayPosada) add('descansar', `Dormir en la posada (${precioPosada(estado, c)} de oro)`);
   if (herido && d?.servicios.includes('templo')) add('descansar', 'Descansar en el santuario');
+  if (herido) {
+    const pocion = curativos(estado, c)[0];
+    if (pocion) add(`usar:${pocion.base}`, `Beber ${c.objetos[pocion.base].nombre.toLowerCase()}`);
+  }
   // Objetivos marcados en este continente.
   const conocidos = lugaresConocidos(estado, mapa);
   for (const m of marcasDelMapa(estado, mapa.id, c)) {
@@ -107,11 +117,29 @@ export function candidatas(estado, c) {
       if (refugio) add(`ir:${refugio.id}`, textoIr(estado, refugio, c));
     }
     for (const t of terrenosCerca(estado, mapa, c).slice(0, 2)) add(`ir:${t.id}`, `Ir ${hacia(c.terrenos[t.id])} (al ${direccion(estado.mundo.posicion, t)})`);
+    if (!d?.seguro) add('cazar', 'Cazar o recolectar algo de comer');
     if (!d?.seguro) add('acampar', 'Acampar y descansar');
     else if (hayPosada) add('descansar', `Dormir en la posada (${precioPosada(estado, c)} de oro)`);
     for (const v of viajesEnBarco(estado, c).filter((x) => !x.motivo)) add(`zarpar:${v.id}`, `Embarcar hacia ${v.nombre} (${v.precio} de oro)`);
   }
   return lista;
+}
+
+/** Consumibles que curan, de menor a mayor. */
+function curativos(estado, c) {
+  return estado.jugador.inventario.filter((o) => c.objetos[o.base]?.tipo === 'consumible' && c.objetos[o.base].cura)
+    .sort((a, b) => c.objetos[a.base].valor - c.objetos[b.base].valor);
+}
+
+/** Objetos que se pueden usar, comprar o vender aquí (para el intérprete). */
+export function objetosPosibles(estado, c) {
+  const j = estado.jugador;
+  const usar = [...new Set(curativos(estado, c).map((o) => o.base))].map((b) => ({ clave: `usar:${b}`, texto: `Usar ${c.objetos[b].nombre.toLowerCase()}` }));
+  const comprarL = tienda(estado, c).map((a) => ({ clave: `comprar:${a.id}`, texto: `Comprar ${a.nombre.toLowerCase()} (${a.precio} de oro)` }));
+  const venderL = comprarL.length
+    ? [...new Set(j.inventario.filter((o) => !ranuraDe(j, o.uid)).map((o) => o.base))].map((b) => ({ clave: `vender:${b}`, texto: `Vender ${c.objetos[b].nombre.toLowerCase()}` }))
+    : [];
+  return { usar, comprar: comprarL, vender: venderL };
 }
 
 /** Cuatro sugerencias del juego (sin IA). */
@@ -144,7 +172,12 @@ export function validarClave(estado, clave, c) {
     return null;
   }
   if (tipo === 'hablar' && gentePresente(estado, c).some((p) => p.oficio === arg && p.habla)) return k;
-  if (['buscar', 'acampar', 'descansar', 'explorar'].includes(k)) return k;
+  if (['buscar', 'acampar', 'descansar', 'explorar', 'cazar'].includes(k)) return k;
+  if (tipo === 'esperar' && /^\d{1,2}$/.test(arg ?? '') && Number(arg) >= 1 && Number(arg) <= 12) return k;
+  if (['usar', 'comprar', 'vender'].includes(tipo)) {
+    const o = objetosPosibles(estado, c);
+    if ([...o.usar, ...o.comprar, ...o.vender].some((x) => x.clave === k)) return k;
+  }
   return null;
 }
 
@@ -223,6 +256,17 @@ function buscar(estado, azar, c) {
   return 'No encuentras nada.';
 }
 
+function esperar(estado, horas, c) {
+  const l = lugarActual(estado, c);
+  const mapa = mapaActual(estado, c);
+  const { x, y } = estado.mundo.posicion;
+  avanzarHoras(estado, horas);
+  anotarHecho(estado, 'espera', {
+    horas, lugar: l?.nombre ?? null, enTerreno: c.terrenos[mapa.terreno[y * mapa.ancho + x]].en, noche: esDeNoche(estado.tiempo, c) || null,
+  });
+  return `Esperas ${horas} hora${horas === 1 ? '' : 's'}.`;
+}
+
 function descansar(estado, c) {
   const l = lugarActual(estado, c);
   const servicios = l ? c.tiposLugar[l.tipo].servicios ?? [] : [];
@@ -243,7 +287,13 @@ export function trasMoverse(estado, texto, azar, c) {
 }
 
 /** Ejecuta una acción (clave ya validada o de un botón). Devuelve el texto del resultado. */
-export function ejecutar(estado, clave, azar, c) {
+export function ejecutar(estado, clave, azar, c, intento = null) {
+  if (clave === 'intentar') {
+    const v = validarIntento(intento, c);
+    if (!v) throw new Error('No se entiende qué quieres intentar');
+    if (situacionActual(estado, c)) dejarSituacion(estado);
+    return improvisar(estado, v, azar, c);
+  }
   const k = validarClave(estado, clave, c);
   if (!k) throw new Error('Eso no se puede hacer ahora');
   const [tipo, arg] = k.split(':');
@@ -266,6 +316,32 @@ export function ejecutar(estado, clave, azar, c) {
       return empezarConversacion(estado, `${l.id}:${arg}`, c);
     }
     case 'zarpar': return zarpar(estado, arg, c);
+    case 'cazar': {
+      const l = lugarActual(estado, c);
+      if (l && c.tiposLugar[l.tipo].seguro) throw new Error('Aquí no hay nada que cazar: sal del pueblo');
+      return improvisar(estado, validarIntento(c.improvisar.cazar, c), azar, c);
+    }
+    case 'esperar': return esperar(estado, Number(arg), c);
+    case 'usar': {
+      const o = curativos(estado, c).find((x) => x.base === arg);
+      if (!o) throw new Error('No llevas eso');
+      const r = usarObjeto(estado.jugador, o.uid, azar, c);
+      anotarHecho(estado, 'gesto', { texto: `${r.texto}.` });
+      return `${r.texto}.`;
+    }
+    case 'comprar': {
+      const t = comprar(estado, arg, c);
+      anotarHecho(estado, 'gesto', { texto: `En el mercado de ${lugarActual(estado, c).nombre}: ${t.replace(/^C/, 'c')}` });
+      return t;
+    }
+    case 'vender': {
+      const j = estado.jugador;
+      const o = j.inventario.find((x) => x.base === arg && !ranuraDe(j, x.uid));
+      if (!o) throw new Error('No llevas eso para vender (quítatelo antes si lo llevas puesto)');
+      const t = vender(estado, o.uid, c);
+      anotarHecho(estado, 'gesto', { texto: `En el mercado de ${lugarActual(estado, c).nombre}: ${t.replace(/^V/, 'v')}` });
+      return t;
+    }
     case 'jefe': return enfrentarJefe(estado, azar, c);
     case 'historia': return continuarHistoria(estado, azar, c);
     default: throw new Error('Eso no se puede hacer ahora');

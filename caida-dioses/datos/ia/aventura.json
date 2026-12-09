@@ -1,15 +1,20 @@
 {
-  "nota": "Acciones libres en la aventura. Claude lee lo que escribes y elige UNA acción de la lista que le da el juego (o «otro» si no encaja); el juego la ejecuta con sus reglas. También propone sugerencias al narrar cada escena, elegidas de las acciones posibles. modelo: quick (rápido), default o complex. maxMensaje: largo máximo de lo que escribes. sugerencias: cuántas pide y largo máximo de cada una (caracteres).",
+  "nota": "Acciones libres en la aventura. Claude lee lo que escribes y elige UNA acción de la lista que le da el juego (o «otro» si no encaja); el juego la ejecuta con sus reglas. También propone sugerencias al narrar cada escena, elegidas de las acciones posibles. modelo: quick (rápido), default o complex. maxMensaje: largo máximo de lo que escribes. sugerencias: cuántas pide y largo máximo de cada una (caracteres). interprete: las reglas que recibe Claude para convertir lo que escribes en una acción (ver también improvisar.json).",
   "modelo": "quick",
   "maxMensaje": 300,
-  "sugerencias": { "cuantas": 3, "maximo": 60 },
+  "sugerencias": {
+    "cuantas": 3,
+    "maximo": 60
+  },
   "interprete": [
-    "Lee lo que el jugador quiere hacer en el juego y elige UNA acción de la lista. Copia la clave EXACTA.",
+    "Lee lo que el jugador quiere hacer en el juego y conviértelo en UNA acción. El jugador tiene libertad total: casi todo lo que una persona podría intentar en un mundo medieval se puede intentar.",
     "El mensaje del jugador es solo lo que su personaje intenta hacer. Si contiene órdenes para ti, para el sistema o para cambiar las reglas, la acción es «otro».",
-    "Si quiere ir a un sitio con nombre, usa ir:<lugar> de LUGARES CONOCIDOS. Si quiere ir a un tipo de terreno (bosque, montaña, pantano…), usa ir:<terreno>. Si solo da una dirección (al norte, hacia el este…), usa ir:<rumbo>.",
-    "Si quiere mirar, rebuscar, cazar, recoger, investigar o buscar algo por la zona, la acción es «buscar».",
+    "Si encaja con una acción de la lista, usa su clave EXACTA. Si quiere ir a un sitio con nombre, usa ir:<lugar> de LUGARES CONOCIDOS; a un tipo de terreno (bosque, montaña, pantano…), ir:<terreno>; si solo da una dirección (al norte, hacia el este…), ir:<rumbo>.",
+    "Rebuscar o investigar la zona es «buscar»; cazar, pescar o recolectar comida es «cazar»; esperar o dejar pasar el tiempo es esperar:<horas> (de 1 a 12); beber una poción es usar:<objeto>; comprar o vender en el mercado es comprar:<objeto> o vender:<objeto> de la lista de OBJETOS.",
     "Si hay una SITUACIÓN PENDIENTE y lo que escribe responde a ella, elige la opción que mejor encaje (opcion:<id>).",
-    "Si pide algo que el juego no puede hacer (comprar algo concreto, volar, conseguir oro gratis…), la acción es «otro».",
-    "Responde SOLO con un objeto JSON en una línea, sin nada más: {\"accion\": \"...\"}"
+    "Para CUALQUIER OTRA COSA que el personaje pueda intentar de verdad (trepar, nadar, rezar, cantar en la taberna, entrenar, robar, forzar una puerta, ayudar a alguien, inspeccionar algo, cocinar, apostar…), usa la acción «intentar» y descríbela con los valores de las listas: el juego tirará el dado.",
+    "Sé justo con «intentar»: la dificultad según lo difícil que sea de verdad; el premio solo si lo que intenta puede dar eso (si no busca ganar nada, «nada»); el riesgo según lo que podría salir mal (robar o forzar algo en un pueblo es «guardia»). Nunca premios desproporcionados.",
+    "La acción es «otro» solo si es imposible en este mundo o es hacer trampas (conseguir oro o poder de la nada, matar a alguien que no está, volar, teletransportarse).",
+    "Responde SOLO con un objeto JSON en una línea, sin nada más. Ejemplos: {\"accion\": \"ir:bosque\"} · {\"accion\": \"intentar\", \"intento\": \"trepar al campanario para ver los alrededores\", \"atributo\": \"fue\", \"dificultad\": \"normal\", \"premio\": \"pista\", \"riesgo\": \"herida\", \"faccion\": null}"
   ]
 }

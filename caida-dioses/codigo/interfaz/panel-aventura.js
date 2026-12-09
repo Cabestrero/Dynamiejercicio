@@ -52,6 +52,19 @@ export function montarPanelAventura({ contenedor, catalogo: c, juego, eventos, a
     const estado = juego.leer();
     const activo = autoguardado.activo && estado.jugador && estado.mundo.continente && !estado.combate;
     contenedor.hidden = !activo;
+    const vacio = document.getElementById('aventura-vacia');
+    if (vacio) {
+      vacio.hidden = Boolean(activo) || Boolean(estado.combate && autoguardado.activo);
+      if (autoguardado.activo && estado.jugador && !estado.mundo.continente) {
+        vacio.replaceChildren('Tu viaje aún no ha empezado. ', h('a', { href: '#mapa' }, 'Ve al mapa para empezarlo'), '.');
+      } else if (!activo) {
+        vacio.replaceChildren('Todavía no hay personaje. ', h('a', { href: '#personaje' }, 'Empieza o continúa una partida'), ' para vivir la aventura.');
+      }
+    }
+    if (estado.combate && autoguardado.activo && vacio) {
+      vacio.hidden = false;
+      vacio.replaceChildren('Estás en pleno combate. ', h('a', { href: '#combate' }, 'Vuelve a la pelea'), '.');
+    }
     if (!activo) { dinamico.replaceChildren(); return; }
     const a = aventurero.info();
     const d = director.info();
