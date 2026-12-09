@@ -10,8 +10,9 @@
 
 import { nuevoEstadoAzar } from './azar.js';
 
-export const VERSION_ESTADO = 2;
+export const VERSION_ESTADO = 3;
 // Historial: v1 (etapas 0-2) → v2 (etapa 3): el jugador gana oro, inventario y equipo.
+//            v2 → v3 (etapa 4): usos gastados de habilidades y combate en curso.
 
 export function crearEstadoInicial({ semilla, nombre = 'Partida sin nombre', id = nuevoId(), ahora = Date.now() }) {
   if (!Number.isInteger(semilla) || semilla < 0) {
@@ -29,6 +30,7 @@ export function crearEstadoInicial({ semilla, nombre = 'Partida sin nombre', id 
     azar: nuevoEstadoAzar(semilla),
     tiempo: { dia: 1, hora: 8 }, // calendario de juego (etapa 5)
     jugador: null,            // personaje (etapa 2)
+    combate: null,            // pelea en curso, si la hay (etapa 4)
     mundo: { cambios: {} },   // solo lo que difiere del mundo generado (etapa 5)
     facciones: {},            // (etapa 9)
     misiones: {},             // (etapa 8)
@@ -86,6 +88,8 @@ export function validarEstado(estado) {
       exigir(bien, `Objeto del inventario no válido (${o?.uid ?? '?'})`);
       uids.add(o?.uid);
     }
+    exigir(j?.usosGastados && typeof j.usosGastados === 'object' && Object.values(j.usosGastados).every((v) => enteroDesde(v, 0)),
+      'Usos gastados de habilidades no válidos');
     const equipo = j?.equipo;
     exigir(equipo && typeof equipo === 'object', 'Falta el equipo');
     const usados = new Set();
@@ -93,6 +97,15 @@ export function validarEstado(estado) {
       exigir(uid === null || (uids.has(uid) && !usados.has(uid)), `Equipo no válido en ${ranura}`);
       if (uid) usados.add(uid);
     }
+  }
+  if (estado.combate !== null) {
+    const k = estado.combate;
+    exigir(estado.jugador !== null, 'Hay un combate sin personaje');
+    exigir(k && typeof k === 'object' && k.luchadores && typeof k.luchadores === 'object' && k.luchadores.jugador, 'Combate no válido');
+    exigir(Array.isArray(k?.orden) && k.orden.every((id) => k.luchadores?.[id]), 'Orden de turnos no válido');
+    exigir(Number.isInteger(k?.turno) && k.turno >= 0 && k.turno < (k?.orden?.length ?? 0), 'Turno de combate no válido');
+    exigir(Number.isInteger(k?.ronda) && k.ronda >= 1, 'Ronda de combate no válida');
+    exigir(Array.isArray(k?.registro), 'Registro de combate no válido');
   }
   exigir(estado.mundo && typeof estado.mundo.cambios === 'object', 'Falta mundo.cambios');
   exigir(Array.isArray(estado.cronica), 'La crónica debe ser una lista');

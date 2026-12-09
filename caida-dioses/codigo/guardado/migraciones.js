@@ -31,6 +31,13 @@ export const MIGRACIONES = {
     e.version = 2;
     return e;
   },
+  // v2 → v3 (etapa 4): habilidades con usos y combates que se guardan a medias.
+  2: (e) => {
+    if (e.jugador) e.jugador.usosGastados = {};
+    e.combate = null;
+    e.version = 3;
+    return e;
+  },
 };
 
 export function migrar(estado, { hasta = VERSION_ESTADO, migraciones = MIGRACIONES } = {}) {

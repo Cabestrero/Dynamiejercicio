@@ -6,7 +6,7 @@
       "propiedades": [{ "propiedad": "halcon", "valor": 2 }, { "nombre": "Ira del dios guerrero", "efecto": { "tipo": "dano_extra", "dano": "1d8", "elemento": "radiante" }, "descripcion": "+1d8 radiante al golpear." }] },
     { "id": "cadena_caida", "nombre": "Cadena de la Caída", "base": "mangual",
       "historia": "Forjado por los enanos con los eslabones que sobraron de las cadenas que derribaron a los dioses.",
-      "propiedades": [{ "propiedad": "verdugo", "valor": 2 }, { "nombre": "Atadura", "efecto": { "tipo": "especial" }, "descripcion": "Puede inmovilizar al enemigo golpeado (etapa 4)." }] },
+      "propiedades": [{ "propiedad": "verdugo", "valor": 2 }, { "nombre": "Atadura", "efecto": { "tipo": "al_impactar", "estado": "inmovilizado", "salvacion": "fue", "cd": 15, "rondas": 1 }, "descripcion": "Al golpear, el enemigo debe superar una salvación (CD 15) o queda inmovilizado una ronda." }] },
     { "id": "arco_ocaso", "nombre": "Arco del Ocaso", "base": "arco_largo",
       "historia": "Tensado con el último rayo de luz que cayó del cielo cuando murió la diosa del sol.",
       "propiedades": [{ "propiedad": "celeridad", "valor": 2 }, { "nombre": "Último rayo", "efecto": { "tipo": "dano_extra", "dano": "1d6", "elemento": "radiante" }, "descripcion": "+1d6 radiante al acertar." }] },

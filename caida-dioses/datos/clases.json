@@ -32,7 +32,7 @@
       "rasgos": [
         {
           "nombre": "Segundo aliento",
-          "descripcion": "Una vez por combate, recupera vida al límite de sus fuerzas (etapa 4)."
+          "descripcion": "Aguanta lo que otros no: en combate usa «Segundo aliento» y «Golpe demoledor»."
         }
       ],
       "equipoInicial": [
@@ -85,7 +85,7 @@
       "rasgos": [
         {
           "nombre": "Ataque furtivo",
-          "descripcion": "Daño extra al atacar a un enemigo desprevenido (etapa 4)."
+          "descripcion": "Sabe dónde duele: en combate usa «Ataque furtivo» y «Retirada ágil»."
         }
       ],
       "equipoInicial": [
@@ -138,7 +138,7 @@
       "rasgos": [
         {
           "nombre": "Libro de conjuros",
-          "descripcion": "Aprende conjuros arcanos y los anota en su libro (etapa 4)."
+          "descripcion": "Sus conjuros salen de su libro: «Rayo de escarcha», «Proyectil mágico» y «Escudo arcano»."
         }
       ],
       "equipoInicial": [
@@ -192,7 +192,7 @@
       "rasgos": [
         {
           "nombre": "Plegaria al dios caído",
-          "descripcion": "Conjuros divinos; el dios elegido marcará la historia (etapas 4 y 9)."
+          "descripcion": "Reza a un dios muerto y algo responde: «Llama sagrada», «Curar heridas» y «Bendición». El dios elegido marcará la historia (etapa 9)."
         }
       ],
       "equipoInicial": [
@@ -365,7 +365,7 @@
       "rasgos": [
         {
           "nombre": "Inspiración",
-          "descripcion": "Sus palabras dan ánimo a aliados y abren puertas en las conversaciones (etapas 4 y 7)."
+          "descripcion": "Sus palabras hieren, curan y animan: «Burla cruel», «Palabra curativa» e «Inspiración». También abrirán puertas en las conversaciones (etapa 7)."
         }
       ],
       "equipoInicial": [
@@ -417,7 +417,7 @@
       "rasgos": [
         {
           "nombre": "Pacto",
-          "descripcion": "Su patrón le da poder... y le pedirá favores (etapas 4 y 8)."
+          "descripcion": "Su patrón le da «Descarga sobrenatural» y «Maleficio»... y le pedirá favores (etapa 8)."
         }
       ],
       "equipoInicial": [

@@ -113,7 +113,7 @@ export function montarVistaPersonaje({ contenedor, catalogo, juego, eventos, ges
       dibujarFicha(jugador, catalogo),
       h('div', { class: 'acciones-ficha' },
         h('p', { class: 'nota' }, 'Mientras el juego está en construcción puedes borrar el personaje para probar otras combinaciones.'),
-        botonConfirmar('Borrar personaje', () => juego.cambiar('Borrar personaje', (b) => { b.jugador = null; }))),
+        botonConfirmar('Borrar personaje', () => juego.cambiar('Borrar personaje', (b) => { b.jugador = null; b.combate = null; }))),
     );
   }
 

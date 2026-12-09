@@ -117,7 +117,8 @@ export function competenteArmadura(clase, base) {
 function calcularArma(e, { atr, competencia, clase, raza, manoLibre }) {
   if (!e) {
     return {
-      nombre: 'Sin arma (puños)', modo: 'cuerpo', tipoDano: 'contundente', extras: [], competente: true,
+      nombre: 'Sin arma (puños)', modo: 'cuerpo', tipoDano: 'contundente', extras: [], extrasDados: [], alImpactar: [], rasgos: [],
+      atributo: 'fue', modAtributo: atr.fue.mod, competente: true,
       ataque: valorDe([{ texto: 'Competencia', valor: competencia }, { texto: 'Fuerza', valor: atr.fue.mod }]),
       dano: { dados: null, ...valorDe([{ texto: 'Golpe', valor: 1 }, { texto: 'Fuerza', valor: atr.fue.mod }], 1) },
     };
@@ -140,9 +141,15 @@ function calcularArma(e, { atr, competencia, clase, raza, manoLibre }) {
   if (ench) dano.push({ texto: 'Encantamiento', valor: ench });
   for (const p of e.props) if (p.efecto.tipo === 'dano' && p.efecto.valor) dano.push({ texto: p.nombre, valor: p.efecto.valor });
 
-  const extras = e.props.filter((p) => p.efecto.tipo === 'dano_extra').map((p) => `${p.efecto.dano} ${p.efecto.elemento}`);
+  const extrasDados = e.props.filter((p) => p.efecto.tipo === 'dano_extra').map((p) => ({ dados: p.efecto.dano, elemento: p.efecto.elemento }));
   return {
-    nombre: e.nombre, modo: b.modo, tipoDano: b.tipoDano, extras, competente, aDosManos: Boolean(b.versatil && manoLibre),
+    nombre: e.nombre, modo: b.modo, tipoDano: b.tipoDano, competente, aDosManos: Boolean(b.versatil && manoLibre),
+    extras: extrasDados.map((x) => `${x.dados} ${x.elemento}`),
+    extrasDados,
+    alImpactar: e.props.filter((p) => p.efecto.tipo === 'al_impactar').map((p) => ({ ...p.efecto, nombre: p.nombre })),
+    rasgos: b.rasgos ?? [],
+    atributo,
+    modAtributo: atr[atributo].mod,
     ataque: valorDe(ataque),
     dano: { dados, ...valorDe(dano) },
   };
@@ -164,6 +171,8 @@ export function calcularFicha(personaje, catalogo) {
   if (nivel > 1) pvPartes.push({ texto: `${nivel - 1} niveles × ${medio}`, valor: (nivel - 1) * medio });
   if (atr.con.mod) pvPartes.push({ texto: `Constitución × ${nivel}`, valor: atr.con.mod * nivel });
   for (const e of efectosDeRaza(raza, 'pv_por_nivel')) pvPartes.push({ texto: `${e.texto} × ${nivel}`, valor: e.valor * nivel });
+  const aguante = catalogo.reglas.aguanteHeroico;
+  if (aguante) pvPartes.push({ texto: 'Aguante de héroe', valor: aguante.base + aguante.porNivel * (nivel - 1) });
   pvPartes.push(...efectosEquipo(equipo, 'pv_max'));
 
   // Defensa: armadura (o 10) + Destreza según el tipo + escudo + magia + rasgos.
@@ -202,7 +211,10 @@ export function calcularFicha(personaje, catalogo) {
   const secundaria = ranura('manoSecundaria');
   const contexto = { atr, competencia, clase, raza, manoLibre: !secundaria };
 
-  const resistencias = equipo.flatMap((e) => e.props.filter((p) => p.efecto.tipo === 'resistencia').map((p) => p.efecto.elemento));
+  const resistencias = [
+    ...(raza.rasgos ?? []).flatMap((r) => (r.efectos ?? []).filter((x) => x.tipo === 'resistencia').map((x) => x.elemento)),
+    ...equipo.flatMap((e) => e.props.filter((p) => p.efecto.tipo === 'resistencia').map((p) => p.efecto.elemento)),
+  ];
 
   return {
     raza,
@@ -266,6 +278,7 @@ export function crearPersonaje(eleccion, catalogo) {
     equipo: Object.fromEntries(RANURAS.map((r) => [r, null])),
     contadorObjetos: 0,
     equipoInicialRecibido: false,
+    usosGastados: {},
   };
   personaje.pv = calcularFicha(personaje, catalogo).pvMax.valor; // empieza con la vida completa
   return personaje;

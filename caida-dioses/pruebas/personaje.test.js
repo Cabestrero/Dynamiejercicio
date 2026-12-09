@@ -75,22 +75,22 @@ test('ficha de un enano guerrero calculada a mano', () => {
   // FUE 15+1=16 (+3), CON 14+2=16 (+3), DES 13 (+1), CAR 10−1=9 (−1)
   assert.equal(f.atributos.fue.valor, 16);
   assert.equal(f.atributos.car.valor, 9);
-  assert.equal(f.pvMax.valor, 10 + 3 + 1); // d10 + CON + Robustez
-  assert.equal(p.pv, 14);
+  assert.equal(f.pvMax.valor, 10 + 3 + 1 + 6); // d10 + CON + Robustez + aguante de héroe
+  assert.equal(p.pv, 20);
   assert.equal(f.defensa.valor, 11);
   assert.equal(f.iniciativa.valor, 1);
   assert.equal(f.arma.nombre, 'Sin arma (puños)'); // sin equipo inicial todavía
   assert.equal(f.arma.ataque.valor, 2 + 3);
   assert.equal(f.arma.dano.valor, 1 + 3);
   assert.equal(f.poder, null);
-  assert.deepEqual(f.pvMax.partes.map((x) => x.texto), ['Dado de golpe (d10)', 'Constitución × 1', 'Robustez × 1']);
+  assert.deepEqual(f.pvMax.partes.map((x) => x.texto), ['Dado de golpe (d10)', 'Constitución × 1', 'Robustez × 1', 'Aguante de héroe']);
 });
 
 test('ficha de un mediano bardo y de un eco sacerdote', () => {
   const bardo = calcularFicha(crearPersonaje({ nombre: 'Pip', raza: 'mediano', clase: 'bardo', reparto: sugerido('bardo') }, catalogo), catalogo);
   // DES 14+2=16 (+3), CAR 15+1=16 (+3), CON 13 (+1)
   assert.equal(bardo.defensa.valor, 10 + 3 + 1); // + Escurridizo
-  assert.equal(bardo.pvMax.valor, 8 + 1);
+  assert.equal(bardo.pvMax.valor, 8 + 1 + 6);
   assert.equal(bardo.poder.valor, 2 + 3);
   const eco = calcularFicha(crearPersonaje({ nombre: 'Sela', raza: 'eco', clase: 'sacerdote', reparto: sugerido('sacerdote') }, catalogo), catalogo);
   // SAB 15+2=17 (+3), DES 10 (+0)
@@ -110,7 +110,7 @@ test('la vida nunca baja de 1, aunque la Constitución sea pésima', () => {
 test('subir de nivel ya está contemplado en el cálculo de vida y competencia', () => {
   const p = crearPersonaje({ nombre: 'Brokk', raza: 'enano', clase: 'guerrero', reparto: sugerido('guerrero') }, catalogo);
   const f5 = calcularFicha({ ...p, nivel: 5 }, catalogo);
-  assert.equal(f5.pvMax.valor, 10 + 4 * 6 + 3 * 5 + 1 * 5);
+  assert.equal(f5.pvMax.valor, 10 + 4 * 6 + 3 * 5 + 1 * 5 + 6 + 2 * 4);
   assert.equal(f5.competencia, 3);
 });
 

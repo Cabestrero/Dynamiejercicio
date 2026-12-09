@@ -8,6 +8,7 @@
 import { h } from './dom.js';
 import { calcularFicha, textoModificador } from '../sistemas/personaje.js';
 import { NOMBRE_RANURA, RANURAS } from '../sistemas/objetos.js';
+import { habilidadesDe, usosMaximos, usosRestantes, progresoNivel } from '../sistemas/progreso.js';
 
 export function textoDesglose(partes) {
   return partes
@@ -104,7 +105,10 @@ export function dibujarFicha(personaje, catalogo, { compacta = false } = {}) {
       h('dt', {}, 'Armas'), h('dd', {}, lista(f.clase.armas)),
       h('dt', {}, 'Dado de golpe'), h('dd', {}, `d${f.clase.dadoGolpe}`),
       h('dt', {}, 'Magia'), h('dd', {}, f.clase.magia ? `sí, con ${f.atributos[f.clase.magia].nombre}` : 'no'),
-      h('dt', {}, 'Experiencia'), h('dd', {}, String(personaje.experiencia)),
+      h('dt', {}, 'Experiencia'), h('dd', { dataset: { dato: 'experiencia' } }, (() => {
+        const p = progresoNivel(personaje, catalogo);
+        return p.maximo ? `${p.actual} (nivel máximo)` : `${p.actual} / ${p.hasta} para nivel ${personaje.nivel + 1}`;
+      })()),
     ),
   );
 
@@ -122,11 +126,23 @@ export function dibujarFicha(personaje, catalogo, { compacta = false } = {}) {
     h('p', {}, h('a', { href: '#inventario' }, 'Abrir inventario →')),
   );
 
+  const habilidades = h('section', { class: 'ficha-bloque' },
+    h('h4', {}, 'Habilidades de combate'),
+    h('ul', { class: 'rasgos' }, habilidadesDe(personaje, catalogo).map((x) => {
+      const quedan = usosRestantes(personaje, x);
+      return h('li', {},
+        h('strong', {}, x.nombre),
+        h('span', { class: 'origen' }, quedan === null ? 'a voluntad' : `${quedan}/${usosMaximos(x, personaje.nivel)} usos`),
+        h('p', {}, x.descripcion));
+    })),
+    h('p', {}, h('a', { href: '#combate' }, 'Ir a combate →')),
+  );
+
   const historia = h('section', { class: 'ficha-bloque ancho' },
     h('h4', {}, 'Origen'),
     h('p', {}, h('strong', {}, `${f.raza.plural}. `), f.raza.trasfondo),
     h('p', {}, h('strong', {}, `${f.clase.nombre}. `), f.clase.trasfondo),
   );
 
-  return h('div', { class: 'ficha' }, cabecera, vida, atributos, cifras, h('div', { class: 'ficha-bloques' }, equipo, rasgos, competencias, historia));
+  return h('div', { class: 'ficha' }, cabecera, vida, atributos, cifras, h('div', { class: 'ficha-bloques' }, equipo, habilidades, rasgos, competencias, historia));
 }

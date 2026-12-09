@@ -47,7 +47,10 @@ export function montarVistaInventario({ contenedor, catalogo: c, juego, eventos,
   /** Ejecuta una acción sobre el jugador y muestra el resultado o el error. */
   function hacer(descripcion, fn) {
     try {
-      const texto = juego.cambiar(descripcion, (b, azar) => fn(b.jugador, azar, b));
+      const texto = juego.cambiar(descripcion, (b, azar) => {
+        if (b.combate && !b.combate.resultado) throw new Error('Estás en combate: usa tus objetos desde la pestaña Combate.');
+        return fn(b.jugador, azar, b);
+      });
       avisar(typeof texto === 'string' ? texto : `${descripcion}: hecho.`);
     } catch (error) {
       avisar(error.message, 'mal');
@@ -280,6 +283,9 @@ export function montarVistaInventario({ contenedor, catalogo: c, juego, eventos,
           h('div', { dataset: { dato: 'pv' } }, h('dt', {}, 'Vida'), h('dd', {}, `${j.pv} / ${f.pvMax.valor}`)),
           h('div', { dataset: { dato: 'defensa' } }, h('dt', {}, 'Defensa'), h('dd', {}, String(f.defensa.valor))),
           h('div', { dataset: { dato: 'ataque' } }, h('dt', {}, 'Ataque'), h('dd', {}, `${conSigno(f.arma.ataque.valor)} · ${textoDano(f.arma)}`)))),
+      estado.combate && !estado.combate.resultado
+        ? h('p', { class: 'mensaje mal', id: 'aviso-combate' }, 'Estás en combate: no puedes cambiar de equipo ahora. ', h('a', { href: '#combate' }, 'Volver al combate →'))
+        : null,
       f.carga.sobrecargado ? h('p', { class: 'mensaje mal' }, 'Llevas más peso del que puedes: −2 a la iniciativa hasta que tires algo.') : null,
       j.equipoInicialRecibido ? null : h('div', { class: 'equipo-inicial' },
         h('p', {}, `Este personaje se creó antes de que existiera el inventario. Puede recibir ahora el equipo inicial de ${c.clases[j.clase].nombre.toLowerCase()}.`),

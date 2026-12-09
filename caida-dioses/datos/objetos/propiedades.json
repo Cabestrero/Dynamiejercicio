@@ -1,5 +1,5 @@
 {
-  "nota": "valores: cuánto aporta la propiedad según la rareza del objeto. Tipos con efecto ya: ataque, dano, defensa, iniciativa, pv_max, atributo. Tipos que se aplicarán en combate (etapa 4): dano_extra, resistencia.",
+  "nota": "valores: cuánto aporta la propiedad según la rareza del objeto. Tipos con efecto ya: ataque, dano, defensa, iniciativa, pv_max, atributo. Tipos de combate: dano_extra (dados extra al golpear), resistencia (mitad de daño de ese tipo), al_impactar (estado al golpear).",
   "lista": [
     { "id": "brasas", "nombre": "de las Brasas", "aplicaA": ["arma"], "efecto": { "tipo": "dano_extra", "dano": "1d4", "elemento": "fuego" }, "descripcion": "Arde al golpear: +1d4 de fuego." },
     { "id": "escarcha", "nombre": "de la Escarcha", "aplicaA": ["arma"], "efecto": { "tipo": "dano_extra", "dano": "1d4", "elemento": "frío" }, "descripcion": "Hiela al golpear: +1d4 de frío." },

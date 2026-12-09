@@ -60,7 +60,7 @@
       "tamano": "mediano",
       "bonos": { "car": 2, "fue": 1, "sab": -1 },
       "rasgos": [
-        { "nombre": "Brasa divina", "descripcion": "Resistencia al fuego (se aplicará en el combate, etapa 4)." },
+        { "nombre": "Brasa divina", "descripcion": "Resistencia al fuego: recibe la mitad de daño de fuego.", "efectos": [{ "tipo": "resistencia", "elemento": "fuego" }] },
         { "nombre": "Mal agüero", "descripcion": "Muchos desconfían de ellos al verlos (afectará a las conversaciones)." }
       ]
     },

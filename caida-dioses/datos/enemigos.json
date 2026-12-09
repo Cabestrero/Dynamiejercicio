@@ -1,0 +1,477 @@
+{
+  "nota": "pv: dados que se tiran al empezar el combate. comportamiento: cuerpo (se acerca y golpea), distancia (prefiere disparar), cobarde (huye con poca vida). efecto de un ataque: estado que sufre quien falla la salvación. ataquesPorTurno: por defecto 1. botin.objeto: probabilidad de soltar un objeto; botin.rareza fija la rareza mínima.",
+  "lista": [
+    {
+      "id": "rata_gigante",
+      "nombre": "Rata gigante",
+      "tipo": "bestia",
+      "nivel": 0,
+      "pv": "2d4",
+      "defensa": 12,
+      "iniciativa": 2,
+      "salvacion": 0,
+      "ataques": [
+        {
+          "nombre": "Mordisco",
+          "alcance": "cuerpo",
+          "ataque": 3,
+          "dano": "1d4+1",
+          "tipoDano": "perforante"
+        }
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 10,
+      "botin": {
+        "objeto": 0
+      },
+      "descripcion": "Del tamaño de un perro, cebadas con lo que dejaron los dioses al caer."
+    },
+    {
+      "id": "lobo",
+      "nombre": "Lobo",
+      "tipo": "bestia",
+      "nivel": 1,
+      "pv": "2d8+2",
+      "defensa": 13,
+      "iniciativa": 2,
+      "salvacion": 1,
+      "ataques": [
+        {
+          "nombre": "Mordisco",
+          "alcance": "cuerpo",
+          "ataque": 4,
+          "dano": "1d6+2",
+          "tipoDano": "perforante"
+        }
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 25,
+      "botin": {
+        "objeto": 0
+      },
+      "descripcion": "Cazan en manada y rodean a la presa."
+    },
+    {
+      "id": "goblin",
+      "nombre": "Goblin",
+      "tipo": "humanoide",
+      "nivel": 1,
+      "pv": "2d6",
+      "defensa": 13,
+      "iniciativa": 2,
+      "salvacion": 0,
+      "ataques": [
+        {
+          "nombre": "Cimitarra",
+          "alcance": "cuerpo",
+          "ataque": 4,
+          "dano": "1d6+2",
+          "tipoDano": "cortante"
+        },
+        {
+          "nombre": "Arco corto",
+          "alcance": "distancia",
+          "ataque": 4,
+          "dano": "1d6+2",
+          "tipoDano": "perforante"
+        }
+      ],
+      "comportamiento": "cobarde",
+      "xp": 25,
+      "botin": {
+        "oro": "1d6",
+        "objeto": 0.1
+      },
+      "descripcion": "Pequeños, crueles y prácticos: disparan primero y huyen si la cosa se tuerce."
+    },
+    {
+      "id": "bandido",
+      "nombre": "Bandido",
+      "tipo": "humanoide",
+      "nivel": 1,
+      "pv": "2d8+2",
+      "defensa": 12,
+      "iniciativa": 1,
+      "salvacion": 0,
+      "ataques": [
+        {
+          "nombre": "Cimitarra",
+          "alcance": "cuerpo",
+          "ataque": 3,
+          "dano": "1d6+1",
+          "tipoDano": "cortante"
+        },
+        {
+          "nombre": "Ballesta ligera",
+          "alcance": "distancia",
+          "ataque": 3,
+          "dano": "1d8+1",
+          "tipoDano": "perforante"
+        }
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 25,
+      "botin": {
+        "oro": "2d6",
+        "objeto": 0.15
+      },
+      "descripcion": "Desertores y hambrientos que viven de los caminos."
+    },
+    {
+      "id": "esqueleto",
+      "nombre": "Esqueleto",
+      "tipo": "muerto_viviente",
+      "nivel": 2,
+      "pv": "2d8+4",
+      "defensa": 13,
+      "iniciativa": 2,
+      "salvacion": 0,
+      "ataques": [
+        {
+          "nombre": "Espada corta",
+          "alcance": "cuerpo",
+          "ataque": 4,
+          "dano": "1d6+2",
+          "tipoDano": "perforante"
+        },
+        {
+          "nombre": "Arco corto",
+          "alcance": "distancia",
+          "ataque": 4,
+          "dano": "1d6+2",
+          "tipoDano": "perforante"
+        }
+      ],
+      "vulnerabilidades": [
+        "contundente"
+      ],
+      "inmuneA": [
+        "envenenado"
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 50,
+      "botin": {
+        "objeto": 0.1
+      },
+      "descripcion": "Huesos que se levantaron cuando murió el dios que guardaba a los muertos."
+    },
+    {
+      "id": "zombi",
+      "nombre": "Zombi",
+      "tipo": "muerto_viviente",
+      "nivel": 2,
+      "pv": "3d8+9",
+      "defensa": 8,
+      "iniciativa": -2,
+      "salvacion": 1,
+      "ataques": [
+        {
+          "nombre": "Golpe",
+          "alcance": "cuerpo",
+          "ataque": 3,
+          "dano": "1d6+1",
+          "tipoDano": "contundente"
+        }
+      ],
+      "resistencias": [
+        "necrótico"
+      ],
+      "vulnerabilidades": [
+        "radiante"
+      ],
+      "inmuneA": [
+        "envenenado"
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 50,
+      "botin": {
+        "objeto": 0
+      },
+      "descripcion": "Lento y torpe, pero no siente el dolor."
+    },
+    {
+      "id": "cultista_ceniza",
+      "nombre": "Cultista de la Ceniza",
+      "tipo": "humanoide",
+      "nivel": 2,
+      "pv": "2d8",
+      "defensa": 12,
+      "iniciativa": 1,
+      "salvacion": 1,
+      "ataques": [
+        {
+          "nombre": "Daga ritual",
+          "alcance": "cuerpo",
+          "ataque": 3,
+          "dano": "1d4+1",
+          "tipoDano": "perforante"
+        },
+        {
+          "nombre": "Dardo de ceniza",
+          "alcance": "distancia",
+          "ataque": 4,
+          "dano": "2d6",
+          "tipoDano": "fuego"
+        }
+      ],
+      "resistencias": [
+        "fuego"
+      ],
+      "comportamiento": "distancia",
+      "xp": 50,
+      "botin": {
+        "oro": "3d6",
+        "objeto": 0.2
+      },
+      "descripcion": "Adoran las brasas de un dios que ardió al caer."
+    },
+    {
+      "id": "arana_gigante",
+      "nombre": "Araña gigante",
+      "tipo": "bestia",
+      "nivel": 3,
+      "pv": "4d8+4",
+      "defensa": 13,
+      "iniciativa": 3,
+      "salvacion": 1,
+      "ataques": [
+        {
+          "nombre": "Mordisco venenoso",
+          "alcance": "cuerpo",
+          "ataque": 4,
+          "dano": "1d8+2",
+          "tipoDano": "perforante",
+          "efecto": {
+            "estado": "envenenado",
+            "salvacion": "con",
+            "cd": 11,
+            "rondas": 2,
+            "dados": "1d4"
+          }
+        }
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 100,
+      "botin": {
+        "objeto": 0.1
+      },
+      "descripcion": "Su veneno quema y debilita: un antídoto lo cura."
+    },
+    {
+      "id": "orco",
+      "nombre": "Orco",
+      "tipo": "humanoide",
+      "nivel": 3,
+      "pv": "2d8+4",
+      "defensa": 13,
+      "iniciativa": 1,
+      "salvacion": 2,
+      "ataques": [
+        {
+          "nombre": "Gran hacha",
+          "alcance": "cuerpo",
+          "ataque": 4,
+          "dano": "1d12+2",
+          "tipoDano": "cortante"
+        },
+        {
+          "nombre": "Jabalina",
+          "alcance": "distancia",
+          "ataque": 4,
+          "dano": "1d6+2",
+          "tipoDano": "perforante"
+        }
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 100,
+      "botin": {
+        "oro": "2d8",
+        "objeto": 0.2
+      },
+      "descripcion": "Guerreros de clanes que culpan a los humanos de la caída."
+    },
+    {
+      "id": "huargo",
+      "nombre": "Huargo",
+      "tipo": "bestia",
+      "nivel": 3,
+      "pv": "3d10+3",
+      "defensa": 13,
+      "iniciativa": 1,
+      "salvacion": 1,
+      "ataques": [
+        {
+          "nombre": "Mordisco",
+          "alcance": "cuerpo",
+          "ataque": 4,
+          "dano": "2d6+2",
+          "tipoDano": "perforante"
+        }
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 100,
+      "botin": {
+        "objeto": 0
+      },
+      "descripcion": "Lobos enormes con algo de inteligencia en la mirada."
+    },
+    {
+      "id": "necrofago",
+      "nombre": "Necrófago",
+      "tipo": "muerto_viviente",
+      "nivel": 4,
+      "pv": "4d8",
+      "defensa": 12,
+      "iniciativa": 2,
+      "salvacion": 1,
+      "ataques": [
+        {
+          "nombre": "Garras",
+          "alcance": "cuerpo",
+          "ataque": 4,
+          "dano": "2d4+2",
+          "tipoDano": "cortante",
+          "efecto": {
+            "estado": "aturdido",
+            "salvacion": "con",
+            "cd": 10,
+            "rondas": 1
+          }
+        }
+      ],
+      "resistencias": [
+        "necrótico"
+      ],
+      "vulnerabilidades": [
+        "radiante"
+      ],
+      "inmuneA": [
+        "envenenado"
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 200,
+      "botin": {
+        "oro": "2d10",
+        "objeto": 0.15
+      },
+      "descripcion": "Sus garras paralizan un instante: suficiente para morder."
+    },
+    {
+      "id": "ogro",
+      "nombre": "Ogro",
+      "tipo": "gigante",
+      "nivel": 5,
+      "pv": "6d10+12",
+      "defensa": 11,
+      "iniciativa": -1,
+      "salvacion": 2,
+      "ataques": [
+        {
+          "nombre": "Garrote",
+          "alcance": "cuerpo",
+          "ataque": 5,
+          "dano": "2d8+3",
+          "tipoDano": "contundente"
+        },
+        {
+          "nombre": "Jabalina",
+          "alcance": "distancia",
+          "ataque": 5,
+          "dano": "2d6+3",
+          "tipoDano": "perforante"
+        }
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 450,
+      "botin": {
+        "oro": "4d10",
+        "objeto": 0.5
+      },
+      "descripcion": "Grande, hambriento y nada listo. Pega como un árbol cayendo."
+    },
+    {
+      "id": "caballero_caido",
+      "nombre": "Caballero caído",
+      "tipo": "muerto_viviente",
+      "nivel": 8,
+      "pv": "8d8+16",
+      "defensa": 16,
+      "iniciativa": 0,
+      "salvacion": 4,
+      "ataquesPorTurno": 2,
+      "ataques": [
+        {
+          "nombre": "Espada maldita",
+          "alcance": "cuerpo",
+          "ataque": 6,
+          "dano": "1d10+3",
+          "tipoDano": "cortante"
+        }
+      ],
+      "resistencias": [
+        "necrótico"
+      ],
+      "vulnerabilidades": [
+        "radiante"
+      ],
+      "inmuneA": [
+        "envenenado"
+      ],
+      "comportamiento": "cuerpo",
+      "jefe": true,
+      "xp": 1100,
+      "botin": {
+        "oro": "6d10",
+        "objeto": 1,
+        "rareza": "rara"
+      },
+      "descripcion": "Juró proteger a su dios hasta la muerte. Cumplió, y siguió después."
+    },
+    {
+      "id": "eco_divino",
+      "nombre": "Eco de un dios",
+      "tipo": "divino",
+      "nivel": 12,
+      "pv": "10d10+20",
+      "defensa": 16,
+      "iniciativa": 3,
+      "salvacion": 6,
+      "ataquesPorTurno": 2,
+      "ataques": [
+        {
+          "nombre": "Puño de luz",
+          "alcance": "cuerpo",
+          "ataque": 7,
+          "dano": "2d8+4",
+          "tipoDano": "radiante"
+        },
+        {
+          "nombre": "Mirada ardiente",
+          "alcance": "distancia",
+          "ataque": 7,
+          "dano": "2d8",
+          "tipoDano": "radiante",
+          "efecto": {
+            "estado": "aturdido",
+            "salvacion": "sab",
+            "cd": 14,
+            "rondas": 1
+          }
+        }
+      ],
+      "resistencias": [
+        "radiante",
+        "fuego"
+      ],
+      "comportamiento": "distancia",
+      "jefe": true,
+      "xp": 2900,
+      "botin": {
+        "oro": "10d10",
+        "objeto": 1,
+        "rareza": "epica"
+      },
+      "descripcion": "Lo que queda de la voluntad de un dios muerto. No sabe que ha muerto."
+    }
+  ]
+}

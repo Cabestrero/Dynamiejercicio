@@ -92,7 +92,7 @@ try {
   comprobar(/Día 1, 08:00/.test(await pagina.textContent('#dato-momento')), 'La nueva partida empieza en el día 1');
 
   const crudo = JSON.parse(await pagina.textContent('#crudo'));
-  comprobar(crudo.version === 2 && crudo.semilla > 0, 'El estado en bruto es JSON válido');
+  comprobar(crudo.version === 3 && crudo.semilla > 0, 'El estado en bruto es JSON válido');
   comprobar(await pagina.locator('.registro li').count() >= 5, 'El registro de eventos recoge la actividad');
   comprobar((await pagina.textContent('#avisos')).trim() === '', 'Sin avisos de error en pantalla');
   comprobar(erroresConsola.length === 0, `Sin errores en consola${erroresConsola.length ? ': ' + erroresConsola.join(' | ') : ''}`);
@@ -215,7 +215,7 @@ try {
     await p.waitForSelector('.ficha-cabecera h3');
     comprobar(await p.textContent('.ficha-cabecera h3') === "Ithil d'Aren", '[personaje] ficha creada con su nombre');
     // Elfo mago: CON 14−1=13 (+1) → 6+1 = 7 PV; DES 13+2=15 (+2) → defensa 12; iniciativa +2 +1 Sentidos agudos
-    comprobar(/7 \/ 7/.test(await p.textContent('.vida-texto')), '[personaje] vida 7/7 (d6 + 1 de Constitución)');
+    comprobar(/13 \/ 13/.test(await p.textContent('.vida-texto')), '[personaje] vida 13/13 (d6 + 1 de Constitución + 6 de aguante de héroe)');
     comprobar(/^Defensa12/.test(await p.textContent('[data-cifra=defensa]')), '[personaje] defensa 12 (10 + 2 de Destreza)');
     comprobar(/\+3/.test(await p.textContent('[data-cifra=iniciativa] .cifra-valor')), '[personaje] iniciativa +3 (Destreza + Sentidos agudos)');
     comprobar(/\+5/.test(await p.textContent('[data-cifra=poder] .cifra-valor')), '[personaje] poder mágico +5 (competencia + Inteligencia)');
@@ -256,13 +256,13 @@ try {
     comprobar(await p.isDisabled('#accion-equipar'), '[inventario] un mago no puede ponerse armadura');
     comprobar(/no sabe llevar/.test(await p.textContent('.detalle .nota.aviso')), '[inventario] y se explica por qué');
     await p.click('#recibir-dano');
-    await p.waitForFunction(() => /2 \/ 7/.test(document.querySelector('[data-dato=pv] dd').textContent));
+    await p.waitForFunction(() => /8 \/ 13/.test(document.querySelector('[data-dato=pv] dd').textContent));
     await p.selectOption('#prueba-rareza', 'rara');
     await p.selectOption('#prueba-tipo', 'consumible');
     await p.click('#generar-objeto');
     await p.click('#accion-usar');
     await p.waitForFunction(() => /recuperas/.test(document.getElementById('mensaje-inventario').textContent));
-    comprobar(await p.textContent('[data-dato=pv] dd') === '7 / 7', '[inventario] la poción mayor cura hasta el máximo');
+    comprobar(await p.textContent('[data-dato=pv] dd') === '13 / 13', '[inventario] la poción mayor cura hasta el máximo');
     comprobar(await p.locator('button.objeto').count() === 7, '[inventario] la poción usada desaparece: quedan 7 objetos');
     await p.click('[data-filtro=armas]');
     comprobar(await p.locator('button.objeto').count() === 3, '[inventario] el filtro Armas muestra 3 armas');
@@ -277,6 +277,72 @@ try {
     await p.click('[data-ir=personaje]');
     await p.waitForSelector('.acciones-ficha button');
     comprobar(!/null|undefined|NaN/.test(await p.textContent('#personaje')), '[personaje] la ficha sin arma no muestra «null»');
+
+    // ── Combate (etapa 4) ──
+    comprobar(/Rayo de escarcha/.test(await p.textContent('#personaje')), '[combate] la ficha muestra las habilidades del mago');
+    comprobar(/0 \/ 100/.test(await p.textContent('[data-dato=experiencia]')), '[combate] la ficha muestra la experiencia: 0 / 100');
+    await p.click('[data-ir=combate]');
+    await p.waitForSelector('.encuentros');
+    comprobar(await p.locator('.encuentro').count() === 13, '[combate] hay 13 encuentros de prueba');
+    comprobar(await p.locator('.habilidades li').count() === 3, '[combate] el mago tiene 3 habilidades');
+    comprobar(await p.isDisabled('#descansar'), '[combate] descansar no hace falta con todo lleno');
+    await p.click('[data-luchar=ratas]');
+    await p.waitForSelector('.campo');
+    comprobar(await p.locator('.zona.cerca button.enemigo').count() === 3, '[combate] las ratas empiezan junto a ti');
+    comprobar(await p.locator('[data-ir=combate].en-curso').count() === 1, '[combate] la pestaña avisa de que hay un combate');
+    comprobar(/Iniciativa/.test(await p.textContent('#registro-combate')), '[combate] el registro muestra la iniciativa');
+    await p.click('[data-ir=inventario]');
+    await p.waitForSelector('#aviso-combate');
+    comprobar(true, '[combate] en combate el inventario no deja cambiar de equipo');
+    await p.click('[data-ir=combate]');
+    for (let i = 0; i < 80; i++) {
+      if (await p.locator('#resultado-combate').count()) break;
+      const rayo = p.locator('button[data-accion=habilidad][data-id=rayo_escarcha]:not([disabled])');
+      const fin = p.locator('button[data-accion=fin_turno]');
+      if (await rayo.count()) await rayo.click();
+      else if (await fin.count()) await fin.click();
+      await p.waitForTimeout(20);
+    }
+    await p.waitForSelector('#resultado-combate', { timeout: 5000 });
+    const resultado = await p.textContent('#resultado-combate h3');
+    comprobar(/Victoria|Derrota/.test(resultado), `[combate] el combate termina: ${resultado}`);
+    if (/Victoria/.test(resultado)) comprobar(/Experiencia: \+30/.test(await p.textContent('#resultado-combate')), '[combate] tres ratas dan 30 de experiencia');
+    comprobar(/vulnerable|resiste|Impactas|Fallas/.test(await p.textContent('#registro-combate')), '[combate] el registro detalla cada tirada');
+    if (capturas) await p.screenshot({ path: `${capturas}/combate.png`, fullPage: true });
+    await p.click('#cerrar-combate');
+    await p.waitForSelector('.encuentros');
+    comprobar(await p.locator('[data-ir=combate].en-curso').count() === 0, '[combate] al cerrar se vuelve a la lista de encuentros');
+    comprobar(!(await p.isDisabled('#descansar')), '[combate] tras luchar se puede descansar');
+    await p.click('#descansar');
+    await p.waitForFunction(() => /Descansas/.test(document.getElementById('mensaje-combate').textContent));
+    comprobar(await p.textContent('[data-dato=pv] b') === '13 / 13', '[combate] descansar recupera la vida');
+
+    // Combate a medias: se guarda y se recupera al volver.
+    await p.click('[data-luchar=lobos]');
+    await p.waitForSelector('.campo');
+    await p.waitForFunction(() => /al día/.test(document.getElementById('auto-situacion').textContent), null, { timeout: 10000 });
+    const rondaAntes = await p.textContent('.ronda');
+    await p.reload();
+    await p.waitForSelector('#combate .inicio a[href="#personaje"]', { timeout: 15000 });
+    comprobar(true, '[combate] al abrir en la pestaña Combate sin partida, se ofrece ir a Personaje');
+    await p.click('#combate .inicio a[href="#personaje"]');
+    await p.waitForSelector('#continuar', { timeout: 15000 });
+    await p.click('#continuar');
+    await p.click('[data-ir=combate]');
+    await p.waitForSelector('.campo');
+    comprobar(await p.textContent('.ronda') === rondaAntes, `[combate] un combate a medias se recupera al continuar (${rondaAntes})`);
+    for (let i = 0; i < 80 && !(await p.locator('#resultado-combate').count()); i++) {
+      const huir = p.locator('button[data-accion=huir]:not([disabled])');
+      if (await huir.count()) await huir.click();
+      else await p.locator('button[data-accion=fin_turno]').click();
+      await p.waitForTimeout(20);
+    }
+    await p.click('#cerrar-combate');
+    await p.waitForSelector('.encuentros');
+    comprobar(!/null|undefined|NaN/.test(await p.textContent('#combate')), '[combate] no aparece «null» en pantalla');
+    comprobar((await p.textContent('#avisos')).trim() === '', '[combate] sin avisos de error en pantalla');
+    await p.click('[data-ir=personaje]');
+    await p.waitForSelector('.acciones-ficha button');
 
     const borrar = p.locator('.acciones-ficha button');
     await borrar.click();
@@ -312,6 +378,12 @@ try {
       const ancho3 = await movil.evaluate(() => document.documentElement.scrollWidth);
       comprobar(ancho3 <= 375, `[inventario] en móvil sin desbordar (${ancho3}px)`);
       await movil.screenshot({ path: `${capturas}/movil-inventario.png`, fullPage: true });
+      await movil.click('[data-ir=combate]');
+      await movil.click('[data-luchar=lobos]');
+      await movil.waitForSelector('.campo');
+      const ancho4 = await movil.evaluate(() => document.documentElement.scrollWidth);
+      comprobar(ancho4 <= 375, `[combate] en móvil sin desbordar (${ancho4}px)`);
+      await movil.screenshot({ path: `${capturas}/movil-combate.png`, fullPage: true });
     }
     await ctx.close();
   }

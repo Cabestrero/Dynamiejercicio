@@ -2,7 +2,7 @@
 
 RPG de fantasía medieval para un jugador, con director de juego por IA, que se publica como **Claude Artifact**.
 
-Etapa actual: **3 · Inventario y equipo**. Ya se puede crear un personaje, que empieza con el equipo de su clase, y gestionar su inventario. El taller del motor sigue disponible en su pestaña para pruebas.
+Etapa actual: **4 · Combate y progreso**. Ya se puede crear un personaje, equiparlo, luchar por turnos, ganar experiencia y subir de nivel. El taller del motor sigue disponible en su pestaña para pruebas.
 
 | Etapa | Estado |
 |---|---|
@@ -10,6 +10,7 @@ Etapa actual: **3 · Inventario y equipo**. Ya se puede crear un personaje, que 
 | 1 · Guardado (nube, ranuras, autoguardado, exportar/importar, versiones) | Hecha |
 | 2 · Personaje (6 razas, 8 clases, atributos 3–18 por reparto de puntos, ficha) | Hecha |
 | 3 · Inventario y equipo (29 armas, 14 armaduras y escudos, 5 rarezas, 7 reliquias) | Hecha |
+| 4 · Combate por turnos (14 enemigos, 13 encuentros, 19 habilidades, experiencia y niveles 1–20) | Hecha |
 
 ## Cómo está organizado
 
@@ -23,6 +24,9 @@ caida-dioses/
 │   ├── reglas.json         Defensa base y competencia por nivel
 │   ├── razas.json          Razas: trasfondo, bonos y rasgos
 │   ├── clases.json         Clases: dado de golpe, magia, competencias, reparto y equipo inicial
+│   ├── habilidades.json    Habilidades de combate de cada clase (2–3), con fórmulas y usos
+│   ├── enemigos.json       Enemigos: vida, defensa, ataques, comportamiento, experiencia y botín
+│   ├── encuentros.json     Grupos de enemigos para luchar (hasta que exista el mapa)
 │   └── objetos/
 │       ├── rarezas.json    Común → Legendaria: encantamiento, propiedades, valor y probabilidad
 │       ├── propiedades.json  Propiedades mágicas («de las Brasas», «del Oso»…)
@@ -54,17 +58,20 @@ caida-dioses/
 │   │   ├── tiempo.js       Reloj y calendario
 │   │   ├── personaje.js    Creación y cálculo de la ficha (con el equipo puesto)
 │   │   ├── objetos.js      Nombres, valor, peso y generación de botín por rareza
-│   │   └── inventario.js   Recibir, equipar, quitar, usar y tirar
+│   │   ├── inventario.js   Recibir, equipar, quitar, usar y tirar
+│   │   ├── progreso.js     Experiencia, niveles, usos de habilidades, fórmulas y descanso
+│   │   └── combate.js      Combate por turnos: distancias, acciones, enemigos y resultado
 │   └── interfaz/           Pantallas: muestran y piden, nunca deciden
 │       ├── dom.js          Construir pantalla de forma segura
-│       ├── vistas.js       Pestañas (#personaje, #inventario, #taller)
+│       ├── vistas.js       Pestañas (#personaje, #inventario, #combate, #taller)
 │       ├── vista-personaje.js  Inicio, creación o ficha según la partida
 │       ├── creacion.js     Creación en cuatro pasos
 │       ├── ficha.js        Ficha con cada valor desglosado
 │       ├── vista-inventario.js  Equipo puesto, mochila, detalle y comparación
+│       ├── vista-combate.js     Encuentros, descanso, campo de batalla y registro
 │       ├── taller.js       Pantalla de pruebas del motor
 │       └── panel-guardado.js  Ranuras, exportar e importar
-├── pruebas/                Pruebas automáticas (Node)
+├── pruebas/                Pruebas automáticas (Node); ayudas/ tiene un jugador automático
 └── herramientas/           Servidor local y prueba en navegador
 ```
 
@@ -76,7 +83,7 @@ Carpetas que se añadirán en etapas futuras: `codigo/ia/` (etapa 6) y más arch
 - **Creación:** 27 puntos para repartir. Cada atributo empieza en 8 y llega como máximo a 15 antes de sumar la raza. Los valores altos cuestan más (14 cuesta 7 puntos y 15 cuesta 9). Cada clase trae un reparto sugerido.
 - **Lo que se guarda y lo que se calcula:** la partida guarda solo nombre, raza, clase, reparto, nivel, experiencia, vida actual, oro, inventario y qué lleva puesto. Todo lo demás (atributos finales, vida máxima, defensa, iniciativa, ataques y poder) se calcula desde /datos. Si se corrige un bono en `razas.json`, los personajes existentes se actualizan solos.
 - **Fórmulas** (cada valor muestra su desglose en la ficha):
-  - Vida máxima: dado de golpe completo + Constitución + Robustez (enanos); cada nivel más suma la mitad del dado + 1.
+  - Vida máxima: dado de golpe completo + Constitución + Robustez (enanos) + aguante de héroe (6, +2 por nivel, porque se juega en solitario); cada nivel más suma la mitad del dado + 1.
   - Defensa: armadura + Destreza (ligera: toda; media: máx. +2; pesada: nada), o 10 + Destreza sin armadura; + escudo + encantamientos + propiedades + rasgos (Escurridizo, Presencia tenue).
   - Iniciativa: Destreza + Sentidos agudos (elfos) + propiedades; −2 por armadura o escudo que pida más Fuerza de la que tienes; −2 si vas sobrecargado.
   - Ataque con el arma puesta: competencia (solo si la clase sabe usarla) + Fuerza (cuerpo a cuerpo), Destreza (a distancia) o la mejor de las dos (armas sutiles) + encantamiento + propiedades. Los medianos tienen −2 con armas pesadas.
@@ -101,7 +108,22 @@ Carpetas que se añadirán en etapas futuras: `codigo/ia/` (etapa 6) y más arch
 - Armaduras y escudos exigen que la clase los sepa llevar. Las armas no, pero sin competencia no se suma el +2.
 - El botín se genera con el azar de la partida: la misma semilla da los mismos objetos.
 - Efectos marcados «etapa 4» (inmovilizar, venenos, etc.) se describen ya pero se aplicarán con el combate.
-- Las partidas de la etapa 2 se convierten solas (versión 1 → 2): el personaje aparece con el inventario vacío y un botón «Recibir equipo inicial».
+- Las partidas de la etapa 2 se convierten solas (versión 1 → 2): el personaje aparece con el inventario vacío y un botón «Recibir equipo inicial». Las de la etapa 3 se convierten a la versión 3 (habilidades y combate).
+
+## Cómo funciona el combate
+
+- **Espacio:** cada enemigo está *junto a ti* o *lejos*. Las armas cuerpo a cuerpo solo alcanzan a quien está junto a ti (las arrojadizas también se lanzan lejos). Disparar con enemigos encima da desventaja. Apartarte de quien te tiene trabado le deja atacarte al irte.
+- **Turno:** un movimiento (acercarte o apartarte), una acción (atacar, habilidad, poción, ponerte en guardia, huir) y una acción adicional (habilidades rápidas o la segunda arma), en el orden que quieras.
+- **Tiradas:** d20 + bonificador contra la defensa. Un 20 natural es crítico (dados de daño dobles); un 1 natural falla siempre. *Ventaja/desventaja:* se tiran dos d20 y se queda el mejor/peor.
+- **Daño por tipos:** resistencia = mitad, vulnerabilidad = doble (los esqueletos temen los golpes contundentes; los muertos vivientes, la luz radiante).
+- **Estados:** envenenado, aturdido, inmovilizado, desconcertado, marcado, maldito, en guardia, escudo, bendecido, inspirado.
+- **Enemigos:** juegan solos según su comportamiento: se acercan y golpean, prefieren disparar, o huyen cuando van perdiendo (los que huyen dan la mitad de experiencia).
+- **Habilidades:** 2–3 por clase. Los trucos son a voluntad; el resto tiene usos que se recuperan al **descansar** (8 horas). Mejoran con el nivel: más usos y un dado más cada 4 niveles.
+- **Final:** victoria = experiencia, oro y quizá botín (según la rareza). Derrota = despiertas 8 horas después con 1 PV y un 25 % menos de oro; no se pierde el equipo. Huida = sin recompensas.
+- **Niveles:** 100 de experiencia para nivel 2, 300 para el 3, 600 para el 4… hasta el 20. Al subir aumentan la vida, la competencia y las habilidades.
+- **Guardado:** el combate forma parte de la partida; uno a medias se guarda y se recupera al continuar.
+- **Equilibrio:** `pruebas/combate.test.js` simula cientos de combates con un jugador automático y comprueba que cada encuentro se puede ganar en su nivel recomendado.
+- **Pendiente:** mejoras de atributo al subir de nivel y más conjuros (etapa 11); los encuentros saldrán del mapa en la etapa 5.
 
 ## Cómo se guardan las partidas
 
@@ -133,7 +155,7 @@ npm test
 npm run probar-navegador
 ```
 
-El primer comando ejecuta las pruebas del núcleo. El segundo abre la página en Chromium y la usa como lo haría un jugador. La prueba en navegador ejecuta el guardado dos veces: con el almacenamiento del navegador y con una imitación de la base de datos de claude.ai. Además, la propia página ejecuta 13 comprobaciones cada vez que se abre y las muestra arriba a la izquierda.
+El primer comando ejecuta las pruebas del núcleo. El segundo abre la página en Chromium y la usa como lo haría un jugador. La prueba en navegador ejecuta el guardado dos veces: con el almacenamiento del navegador y con una imitación de la base de datos de claude.ai. Además, la propia página ejecuta 14 comprobaciones cada vez que se abre y las muestra arriba a la izquierda.
 
 ## Publicación
 

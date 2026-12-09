@@ -109,10 +109,12 @@ function partidaV1(conJugador) {
   return e;
 }
 
-test('conversión real v1 → v2: el personaje recibe inventario, equipo y oro vacíos', () => {
+test('conversión real v1 → v3: inventario, equipo, oro y usos de habilidades', () => {
   const { estado, pasos } = migrar(partidaV1(true));
-  assert.deepEqual(pasos, ['v1 → v2']);
-  assert.equal(estado.version, 2);
+  assert.deepEqual(pasos, ['v1 → v2', 'v2 → v3']);
+  assert.equal(estado.version, 3);
+  assert.deepEqual(estado.jugador.usosGastados, {});
+  assert.equal(estado.combate, null);
   assert.deepEqual(estado.jugador.inventario, []);
   assert.equal(estado.jugador.oro, 0);
   assert.equal(estado.jugador.equipoInicialRecibido, false);
@@ -126,7 +128,7 @@ test('una partida v1 guardada se carga convertida', () => {
   const vieja = partidaV1(true);
   const archivo = crearArchivoSinValidar(vieja);
   const { estado, pasos } = leerArchivo(archivo);
-  assert.deepEqual(pasos, ['v1 → v2']);
+  assert.deepEqual(pasos, ['v1 → v2', 'v2 → v3']);
   assert.equal(estado.jugador.nombre, 'Brokk');
 });
 

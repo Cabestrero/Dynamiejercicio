@@ -132,7 +132,8 @@ export function usarObjeto(jugador, uid, azar, c) {
   if (!inst) throw new Error('Ese objeto no está en el inventario');
   const b = baseDe(inst, c);
   if (b.tipo !== 'consumible') throw new Error('Este objeto no se puede usar');
-  if (!b.cura) throw new Error(`${b.nombre}: su efecto se aplicará en el combate (etapa 4)`);
+  if (b.quita) throw new Error(`${b.nombre}: úsalo en combate cuando estés ${b.quita}`);
+  if (!b.cura) throw new Error(`${b.nombre}: no tiene efecto ahora`);
   const maximo = calcularFicha(jugador, c).pvMax.valor;
   if (jugador.pv >= maximo) throw new Error('Ya tienes la vida completa');
   const tirada = azar.tirar(b.cura);

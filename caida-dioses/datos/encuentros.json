@@ -1,0 +1,214 @@
+{
+  "nota": "Encuentros de prueba hasta que exista el mapa (etapa 5). nivel: niveles recomendados [mín, máx]. distancia: dónde empiezan los enemigos (lejos por defecto; cuerpo = emboscada).",
+  "lista": [
+    {
+      "id": "ratas",
+      "nombre": "Ratas en la bodega",
+      "nivel": [
+        1,
+        1
+      ],
+      "enemigos": [
+        {
+          "id": "rata_gigante",
+          "cantidad": 3
+        }
+      ],
+      "distancia": "cuerpo",
+      "descripcion": "Algo se mueve entre los barriles. Muchos algos."
+    },
+    {
+      "id": "lobos",
+      "nombre": "Lobos en la nieve",
+      "nivel": [
+        1,
+        2
+      ],
+      "enemigos": [
+        {
+          "id": "lobo",
+          "cantidad": 2
+        }
+      ],
+      "descripcion": "Dos sombras grises cortan el camino. Tienen hambre."
+    },
+    {
+      "id": "goblins",
+      "nombre": "Emboscada goblin",
+      "nivel": [
+        2,
+        3
+      ],
+      "enemigos": [
+        {
+          "id": "goblin",
+          "cantidad": 3
+        }
+      ],
+      "descripcion": "Una flecha silba junto a tu oreja. Risitas entre los árboles."
+    },
+    {
+      "id": "bandidos",
+      "nombre": "Peaje de bandidos",
+      "nivel": [
+        2,
+        3
+      ],
+      "enemigos": [
+        {
+          "id": "bandido",
+          "cantidad": 3
+        }
+      ],
+      "descripcion": "«El camino es gratis. Salir de él, no.»"
+    },
+    {
+      "id": "cripta",
+      "nombre": "Cripta inquieta",
+      "nivel": [
+        3,
+        5
+      ],
+      "enemigos": [
+        {
+          "id": "esqueleto",
+          "cantidad": 2
+        },
+        {
+          "id": "zombi",
+          "cantidad": 1
+        }
+      ],
+      "descripcion": "Las tumbas están abiertas desde dentro."
+    },
+    {
+      "id": "ritual",
+      "nombre": "Ritual de la Ceniza",
+      "nivel": [
+        3,
+        4
+      ],
+      "enemigos": [
+        {
+          "id": "cultista_ceniza",
+          "cantidad": 3
+        }
+      ],
+      "descripcion": "Tres figuras encapuchadas alrededor de una hoguera que no da calor."
+    },
+    {
+      "id": "nido",
+      "nombre": "Nido de arañas",
+      "nivel": [
+        3,
+        5
+      ],
+      "enemigos": [
+        {
+          "id": "arana_gigante",
+          "cantidad": 2
+        }
+      ],
+      "distancia": "cuerpo",
+      "descripcion": "Las telarañas caen sobre ti antes de verlas."
+    },
+    {
+      "id": "orcos",
+      "nombre": "Partida de guerra orca",
+      "nivel": [
+        4,
+        6
+      ],
+      "enemigos": [
+        {
+          "id": "orco",
+          "cantidad": 3
+        }
+      ],
+      "descripcion": "Tambores, y después gritos."
+    },
+    {
+      "id": "huargos",
+      "nombre": "Manada de huargos",
+      "nivel": [
+        4,
+        6
+      ],
+      "enemigos": [
+        {
+          "id": "huargo",
+          "cantidad": 2
+        }
+      ],
+      "descripcion": "Esta vez los lobos son del tamaño de caballos."
+    },
+    {
+      "id": "necrofagos",
+      "nombre": "Campo de batalla antiguo",
+      "nivel": [
+        5,
+        7
+      ],
+      "enemigos": [
+        {
+          "id": "necrofago",
+          "cantidad": 3
+        }
+      ],
+      "descripcion": "Algo se alimenta de los caídos de una guerra olvidada."
+    },
+    {
+      "id": "ogro",
+      "nombre": "El ogro y sus perros",
+      "nivel": [
+        5,
+        7
+      ],
+      "enemigos": [
+        {
+          "id": "ogro",
+          "cantidad": 1
+        },
+        {
+          "id": "goblin",
+          "cantidad": 2
+        }
+      ],
+      "descripcion": "Un ogro con dos goblins que le hacen de pastores."
+    },
+    {
+      "id": "caballero",
+      "nombre": "El caballero caído",
+      "nivel": [
+        7,
+        10
+      ],
+      "enemigos": [
+        {
+          "id": "caballero_caido",
+          "cantidad": 1
+        },
+        {
+          "id": "esqueleto",
+          "cantidad": 1
+        }
+      ],
+      "descripcion": "Sigue de guardia ante la tumba de un dios. No te dejará pasar."
+    },
+    {
+      "id": "eco",
+      "nombre": "El eco de un dios",
+      "nivel": [
+        10,
+        14
+      ],
+      "enemigos": [
+        {
+          "id": "eco_divino",
+          "cantidad": 1
+        }
+      ],
+      "descripcion": "La luz toma forma y te mira. Te reconoce como mortal."
+    }
+  ]
+}

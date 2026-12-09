@@ -348,3 +348,95 @@ button.objeto[aria-current=true] { border-color: var(--patina); box-shadow: inse
   .ranura-nombre { grid-column: 1 / -1; }
 }
 .vista-juego a { color: var(--patina); }
+
+/* ── Etapa 4: combate y progreso ─────────────────────────────── */
+.pestanas a.en-curso::after { content: ' ⚔'; color: var(--peligro); }
+.barra { height: 8px; background: var(--campo); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+.barra i { display: block; height: 100%; background: var(--patina); transition: width .25s ease-out; }
+.barra.enemiga i { background: var(--peligro); }
+.barra.xp i { background: #e2c27a; }
+@media (prefers-reduced-motion: reduce) { .barra i { transition: none; } }
+
+.preparacion { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 16px; align-items: start; }
+.medidor { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; margin-bottom: 12px; }
+.medidor span { color: var(--suave); }
+.medidor b { font-family: var(--mono); }
+.medidor .barra { grid-column: 1 / -1; }
+.habilidades { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.habilidades p { margin: 2px 0 0; color: var(--suave); font-size: 14px; }
+.usos { font: 600 13px var(--mono); color: var(--patina); }
+.coste { font-size: 13px; color: var(--suave); }
+.combate-estado .acciones { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.combate-estado .acciones .nota { margin: 0; }
+
+.encuentros { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+.encuentro { background: var(--campo); border: 1px solid var(--borde); border-left: 4px solid var(--borde); border-radius: 8px; padding: 12px; display: grid; gap: 6px; align-content: start; }
+.encuentro p { margin: 0; }
+.encuentro button { justify-self: start; margin-top: 4px; }
+.encuentro-cabecera { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.etiqueta-dificultad { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+.enemigos-lista { font-size: 14px; color: var(--suave); }
+.dificultad-facil { border-left-color: #6a7a73; } .dificultad-facil .etiqueta-dificultad { color: var(--suave); }
+.dificultad-adecuado { border-left-color: var(--patina); } .dificultad-adecuado .etiqueta-dificultad { color: var(--patina); }
+.dificultad-peligroso { border-left-color: #e2c27a; } .dificultad-peligroso .etiqueta-dificultad { color: #e2c27a; }
+.dificultad-mortal { border-left-color: var(--peligro); } .dificultad-mortal .etiqueta-dificultad { color: var(--peligro); }
+
+.ronda { margin: 0; color: var(--suave); font-family: var(--mono); }
+.orden { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.orden li { font-size: 13px; border: 1px solid var(--borde); border-radius: 999px; padding: 2px 10px; color: var(--suave); }
+.orden li.actual { border-color: var(--patina); color: var(--ink); background: #1e2b29; }
+.orden li.fuera { text-decoration: line-through; opacity: .5; }
+
+.campo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0 16px; }
+.zona { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 12px; min-width: 0; }
+.zona h4 { margin: 0 0 8px; font: 600 14px 'Cinzel', Georgia, serif; color: var(--suave); }
+.zona.tu.activo { border-color: var(--patina); }
+.zona.caidos { grid-column: 1 / -1; padding: 8px 12px; }
+.zona.caidos .enemigos { display: flex; flex-wrap: wrap; gap: 6px; }
+.enemigos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+button.enemigo { width: 100%; text-align: left; display: grid; gap: 2px; background: var(--campo); padding: 8px 10px; }
+button.enemigo[aria-pressed=true] { border-color: var(--peligro); box-shadow: inset 3px 0 0 var(--peligro); }
+button.enemigo.activo { outline: 1px dashed #e2c27a; outline-offset: 2px; }
+button.enemigo.fuera { opacity: .5; }
+.enemigo-nombre { font-weight: 700; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.enemigo-datos { font: 13px var(--mono); color: var(--suave); }
+.insignia.jefe { border-color: #f0a347; color: #f0a347; }
+.jugador-combate { display: grid; gap: 2px; }
+.chips { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.chips li { font-size: 12px; border: 1px solid #e2c27a88; color: #e2c27a; border-radius: 999px; padding: 0 8px; }
+.recursos { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.recursos li { font-size: 12px; border-radius: 4px; padding: 1px 6px; }
+.recursos .libre { background: #1e2b29; color: var(--patina); }
+.recursos .gastado { color: var(--suave); text-decoration: line-through; opacity: .6; }
+
+.combate-inferior { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.objetivo { margin: -4px 0 10px; }
+.grupo-acciones { margin-bottom: 10px; }
+.grupo-acciones h4 { margin: 0 0 6px; }
+.botones { display: flex; flex-wrap: wrap; gap: 6px; }
+.botones.fin { margin-top: 12px; justify-content: flex-end; }
+button.opcion { display: grid; text-align: left; gap: 1px; max-width: 100%; }
+button.opcion small { font-size: 12px; color: var(--suave); font-weight: 400; }
+button.opcion.principal small { color: #10201c; }
+.registro-combate ol { list-style: none; margin: 0; padding: 0; max-height: 460px; overflow: auto; display: grid; gap: 4px; font-size: 14px; }
+.registro-combate li { padding: 4px 8px; border-left: 3px solid var(--borde); }
+.registro-combate li.ronda { border: 0; color: var(--suave); font-family: var(--mono); font-size: 12px; padding: 6px 0 0; }
+.registro-combate li.jugador { border-left-color: var(--patina); }
+.registro-combate li.enemigo, .registro-combate li.mal { border-left-color: var(--peligro); }
+.registro-combate li.mal { color: #f0b2a6; }
+.registro-combate li.bien { border-left-color: #6fcf7f; }
+.registro-combate li.info { color: var(--suave); font-style: italic; }
+.resultado h3 { font-size: 24px; }
+.resultado-victoria { border-color: var(--patina); }
+.resultado-derrota { border-color: var(--peligro); }
+.resultado ul { margin: 0 0 14px; padding-left: 18px; }
+.resultado .subida { color: #e2c27a; font-weight: 700; }
+
+@media (max-width: 900px) {
+  .preparacion, .combate-inferior { grid-template-columns: minmax(0, 1fr); }
+  .campo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .zona.tu { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .campo { grid-template-columns: minmax(0, 1fr); }
+}

@@ -14,6 +14,7 @@ import { validarCatalogo } from '../datos/catalogo.js';
 import { crearPersonaje, calcularFicha } from '../sistemas/personaje.js';
 import { darEquipoInicial, recibirObjeto } from '../sistemas/inventario.js';
 import { generarObjeto, nombreObjeto } from '../sistemas/objetos.js';
+import { iniciarCombate, actuar, opcionesJugador, cerrarCombate } from '../sistemas/combate.js';
 
 export function autocomprobar({ datos, catalogo }) {
   const resultados = [];
@@ -142,6 +143,28 @@ export function autocomprobar({ datos, catalogo }) {
         calcularFicha(p, catalogo);
       }
       return `${objetos} objetos generados`;
+    });
+
+    probar('Un combate se juega de principio a fin con cada clase', () => {
+      let rondas = 0;
+      for (const clase of catalogo.ordenClases) {
+        const e = crearEstadoInicial({ semilla: 7 });
+        e.jugador = crearPersonaje({ nombre: 'Prueba', raza: 'humano', clase, reparto: catalogo.clases[clase].repartoSugerido }, catalogo);
+        darEquipoInicial(e.jugador, catalogo);
+        const az = crearAzar(e.azar);
+        iniciarCombate(e, catalogo.ordenEncuentros[0], az, catalogo);
+        for (let i = 0; i < 300 && !e.combate.resultado; i++) {
+          const libres = opcionesJugador(e, catalogo).filter((o) => !o.motivo);
+          const o = libres.find((x) => x.accion.tipo === 'atacar') ?? libres.find((x) => x.accion.tipo === 'acercarse') ?? libres.find((x) => x.accion.tipo === 'fin_turno');
+          actuar(e, o.accion, az, catalogo);
+          const problemas = validarEstado(e);
+          if (problemas.length) throw new Error(`${clase}: ${problemas[0]}`);
+        }
+        if (!e.combate.resultado) throw new Error(`${clase}: el combate no termina`);
+        rondas += e.combate.ronda;
+        cerrarCombate(e);
+      }
+      return `8 combates, ${rondas} rondas`;
     });
   }
 

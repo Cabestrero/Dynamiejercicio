@@ -1,5 +1,61 @@
 {
   "defensaBase": 10,
   "nivelMaximo": 20,
-  "competenciaPorNivel": [2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6]
+  "competenciaPorNivel": [
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    5,
+    5,
+    5,
+    5,
+    6,
+    6,
+    6,
+    6
+  ],
+  "experienciaPorNivel": [
+    0,
+    100,
+    300,
+    600,
+    1000,
+    1500,
+    2100,
+    2800,
+    3600,
+    4500,
+    5500,
+    6600,
+    7800,
+    9100,
+    10500,
+    12000,
+    13600,
+    15300,
+    17100,
+    19000
+  ],
+  "descanso": {
+    "horas": 8
+  },
+  "derrota": {
+    "oroPerdido": 0.25,
+    "horas": 8
+  },
+  "notaExperiencia": "experienciaPorNivel[n-1] = experiencia total necesaria para tener el nivel n.",
+  "aguanteHeroico": {
+    "base": 6,
+    "porNivel": 2
+  },
+  "notaAguante": "Vida extra por ir en solitario: base + porNivel × (nivel − 1)."
 }

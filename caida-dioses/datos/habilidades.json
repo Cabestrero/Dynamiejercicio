@@ -1,0 +1,344 @@
+{
+  "nota": "Habilidades de combate por clase. coste: accion | adicional. usos: null = a voluntad; {base, extraCada} = base + 1 cada extraCada niveles; se recuperan al descansar. Los textos entre llaves se sustituyen: {nivel}, {mitadNivel} (redondeo arriba), {escala} (1, y uno más cada 4 niveles: 2 a nivel 5, 3 a nivel 9…), {comp}, {poder}, {fue}…{car} (modificadores) y se pueden multiplicar: {nivel*5}.",
+  "lista": [
+    {
+      "id": "segundo_aliento",
+      "clase": "guerrero",
+      "nombre": "Segundo aliento",
+      "coste": "adicional",
+      "usos": {
+        "base": 1,
+        "extraCada": 9
+      },
+      "objetivo": "propio",
+      "efecto": {
+        "tipo": "curar",
+        "dados": "1d10+{nivel}"
+      },
+      "descripcion": "Aprieta los dientes y recupera 1d10 + nivel PV."
+    },
+    {
+      "id": "golpe_demoledor",
+      "clase": "guerrero",
+      "nombre": "Golpe demoledor",
+      "coste": "accion",
+      "usos": {
+        "base": 2,
+        "extraCada": 4
+      },
+      "objetivo": "enemigo",
+      "efecto": {
+        "tipo": "ataque_arma",
+        "requiere": "cuerpo",
+        "danoExtra": "{escala}d8"
+      },
+      "descripcion": "Ataque cuerpo a cuerpo con todo su peso: +1d8 de daño (un dado más cada 4 niveles)."
+    },
+    {
+      "id": "ataque_furtivo",
+      "clase": "picaro",
+      "nombre": "Ataque furtivo",
+      "coste": "accion",
+      "usos": {
+        "base": 3,
+        "extraCada": 4
+      },
+      "objetivo": "enemigo",
+      "efecto": {
+        "tipo": "ataque_arma",
+        "requiere": "sutil_o_distancia",
+        "ventaja": true,
+        "danoExtra": "{mitadNivel}d6"
+      },
+      "descripcion": "Busca el hueco: ataque con ventaja y +1d6 de daño por cada dos niveles. Necesita un arma sutil, ligera o a distancia."
+    },
+    {
+      "id": "retirada_agil",
+      "clase": "picaro",
+      "nombre": "Retirada ágil",
+      "coste": "adicional",
+      "usos": null,
+      "objetivo": "propio",
+      "efecto": {
+        "tipo": "estado_propio",
+        "estado": "destrabado",
+        "rondas": 1
+      },
+      "descripcion": "Este turno puede apartarse de sus enemigos sin que le ataquen al irse."
+    },
+    {
+      "id": "rayo_escarcha",
+      "clase": "mago",
+      "nombre": "Rayo de escarcha",
+      "coste": "accion",
+      "usos": null,
+      "objetivo": "enemigo",
+      "efecto": {
+        "tipo": "ataque_magico",
+        "dados": "{escala}d8+{int}",
+        "elemento": "frío"
+      },
+      "descripcion": "Truco a voluntad: ataque mágico a cualquier distancia, 1d8 + Inteligencia de frío (un dado más cada 4 niveles)."
+    },
+    {
+      "id": "proyectil_magico",
+      "clase": "mago",
+      "nombre": "Proyectil mágico",
+      "coste": "accion",
+      "usos": {
+        "base": 2,
+        "extraCada": 2
+      },
+      "objetivo": "enemigo",
+      "efecto": {
+        "tipo": "impacto_automatico",
+        "dados": "{escala}d4+{int}",
+        "veces": 3,
+        "elemento": "fuerza"
+      },
+      "descripcion": "Tres dardos que nunca fallan: 3 × (1d4 + Inteligencia) de fuerza; un dado más cada 4 niveles."
+    },
+    {
+      "id": "escudo_arcano",
+      "clase": "mago",
+      "nombre": "Escudo arcano",
+      "coste": "adicional",
+      "usos": {
+        "base": 2,
+        "extraCada": 4
+      },
+      "objetivo": "propio",
+      "efecto": {
+        "tipo": "estado_propio",
+        "estado": "escudo_arcano",
+        "rondas": 1,
+        "valor": 5
+      },
+      "descripcion": "+5 a la defensa hasta su siguiente turno."
+    },
+    {
+      "id": "llama_sagrada",
+      "clase": "sacerdote",
+      "nombre": "Llama sagrada",
+      "coste": "accion",
+      "usos": null,
+      "objetivo": "enemigo",
+      "efecto": {
+        "tipo": "salvacion",
+        "dados": "{escala}d10+{sab}",
+        "elemento": "radiante"
+      },
+      "descripcion": "Truco a voluntad: el enemigo debe esquivar la llama (salvación) o recibe 1d10 + Sabiduría radiante. Un dado más cada 4 niveles."
+    },
+    {
+      "id": "curar_heridas",
+      "clase": "sacerdote",
+      "nombre": "Curar heridas",
+      "coste": "accion",
+      "usos": {
+        "base": 2,
+        "extraCada": 2
+      },
+      "objetivo": "propio",
+      "efecto": {
+        "tipo": "curar",
+        "dados": "{escala}d8+{sab}+{mitadNivel}"
+      },
+      "descripcion": "Recupera 1d8 + Sabiduría + medio nivel PV."
+    },
+    {
+      "id": "bendicion",
+      "clase": "sacerdote",
+      "nombre": "Bendición",
+      "coste": "adicional",
+      "usos": {
+        "base": 1,
+        "extraCada": 4
+      },
+      "objetivo": "propio",
+      "efecto": {
+        "tipo": "estado_propio",
+        "estado": "bendecido",
+        "rondas": 3,
+        "dados": "1d4"
+      },
+      "descripcion": "Durante 3 rondas suma 1d4 a sus ataques."
+    },
+    {
+      "id": "marca_cazador",
+      "clase": "explorador",
+      "nombre": "Marca del cazador",
+      "coste": "adicional",
+      "usos": {
+        "base": 2,
+        "extraCada": 4
+      },
+      "objetivo": "enemigo",
+      "efecto": {
+        "tipo": "estado_objetivo",
+        "estado": "marcado",
+        "dados": "1d6"
+      },
+      "descripcion": "Marca una presa: sus ataques contra ella hacen +1d6 de daño hasta el final del combate."
+    },
+    {
+      "id": "disparo_certero",
+      "clase": "explorador",
+      "nombre": "Disparo certero",
+      "coste": "accion",
+      "usos": {
+        "base": 3,
+        "extraCada": 4
+      },
+      "objetivo": "enemigo",
+      "efecto": {
+        "tipo": "ataque_arma",
+        "requiere": "distancia",
+        "ventaja": true,
+        "danoExtra": "{escala}d6"
+      },
+      "descripcion": "Apunta con calma: ataque a distancia con ventaja y +1d6 de daño."
+    },
+    {
+      "id": "golpe_divino",
+      "clase": "paladin",
+      "nombre": "Golpe divino",
+      "coste": "accion",
+      "usos": {
+        "base": 2,
+        "extraCada": 3
+      },
+      "objetivo": "enemigo",
+      "efecto": {
+        "tipo": "ataque_arma",
+        "requiere": "cuerpo",
+        "danoExtra": "2d8",
+        "elemento": "radiante",
+        "contraTipos": [
+          "muerto_viviente",
+          "demonio"
+        ],
+        "danoContraTipos": "1d8"
+      },
+      "descripcion": "Ataque cuerpo a cuerpo con +2d8 radiante (+1d8 más contra muertos vivientes y demonios)."
+    },
+    {
+      "id": "imposicion_manos",
+      "clase": "paladin",
+      "nombre": "Imposición de manos",
+      "coste": "accion",
+      "usos": {
+        "base": 1,
+        "extraCada": 5
+      },
+      "objetivo": "propio",
+      "efecto": {
+        "tipo": "curar",
+        "dados": "{nivel*5}"
+      },
+      "descripcion": "Recupera 5 PV por nivel."
+    },
+    {
+      "id": "burla_cruel",
+      "clase": "bardo",
+      "nombre": "Burla cruel",
+      "coste": "accion",
+      "usos": null,
+      "objetivo": "enemigo",
+      "efecto": {
+        "tipo": "salvacion",
+        "dados": "{escala}d8+{car}",
+        "elemento": "psíquico",
+        "alFallar": {
+          "estado": "desconcertado",
+          "rondas": 2
+        }
+      },
+      "descripcion": "Truco a voluntad: si el enemigo no resiste (salvación), recibe 1d8 + Carisma psíquico y falla más su próximo ataque (desventaja)."
+    },
+    {
+      "id": "palabra_curativa",
+      "clase": "bardo",
+      "nombre": "Palabra curativa",
+      "coste": "adicional",
+      "usos": {
+        "base": 2,
+        "extraCada": 4
+      },
+      "objetivo": "propio",
+      "efecto": {
+        "tipo": "curar",
+        "dados": "1d6+{car}+{mitadNivel}"
+      },
+      "descripcion": "Recupera 1d6 + Carisma + medio nivel PV sin gastar la acción."
+    },
+    {
+      "id": "inspiracion",
+      "clase": "bardo",
+      "nombre": "Inspiración",
+      "coste": "adicional",
+      "usos": {
+        "base": 2,
+        "extraCada": 4
+      },
+      "objetivo": "propio",
+      "efecto": {
+        "tipo": "estado_propio",
+        "estado": "inspirado",
+        "rondas": 3,
+        "dados": "1d6"
+      },
+      "descripcion": "Su próximo ataque (en 3 rondas) suma 1d6."
+    },
+    {
+      "id": "descarga_sobrenatural",
+      "clase": "brujo",
+      "nombre": "Descarga sobrenatural",
+      "coste": "accion",
+      "usos": null,
+      "objetivo": "enemigo",
+      "efecto": {
+        "tipo": "ataque_magico",
+        "dados": "{escala}d10+{car}",
+        "elemento": "fuerza"
+      },
+      "descripcion": "Truco a voluntad: ataque mágico a cualquier distancia, 1d10 + Carisma de fuerza."
+    },
+    {
+      "id": "maleficio",
+      "clase": "brujo",
+      "nombre": "Maleficio",
+      "coste": "adicional",
+      "usos": {
+        "base": 2,
+        "extraCada": 3
+      },
+      "objetivo": "enemigo",
+      "efecto": {
+        "tipo": "estado_objetivo",
+        "estado": "maldito",
+        "dados": "1d6",
+        "elemento": "necrótico"
+      },
+      "descripcion": "Maldice a un enemigo: sus ataques le hacen +1d6 necrótico hasta el final del combate."
+    },
+    {
+      "id": "armadura_sombras",
+      "clase": "brujo",
+      "nombre": "Armadura de sombras",
+      "coste": "adicional",
+      "usos": {
+        "base": 2,
+        "extraCada": 4
+      },
+      "objetivo": "propio",
+      "efecto": {
+        "tipo": "estado_propio",
+        "estado": "sombras",
+        "rondas": 3,
+        "valor": 3
+      },
+      "descripcion": "Su patrón lo envuelve en sombras: +3 a la defensa durante 3 rondas."
+    }
+  ]
+}
