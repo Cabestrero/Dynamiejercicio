@@ -15,7 +15,11 @@
         }
       ],
       "distancia": "cuerpo",
-      "descripcion": "Algo se mueve entre los barriles. Muchos algos."
+      "descripcion": "Algo se mueve entre los barriles. Muchos algos.",
+      "terrenos": [],
+      "lugares": [
+        "ruinas"
+      ]
     },
     {
       "id": "lobos",
@@ -30,7 +34,14 @@
           "cantidad": 2
         }
       ],
-      "descripcion": "Dos sombras grises cortan el camino. Tienen hambre."
+      "descripcion": "Dos sombras grises cortan el camino. Tienen hambre.",
+      "terrenos": [
+        "llanura",
+        "bosque",
+        "colinas",
+        "tundra"
+      ],
+      "lugares": []
     },
     {
       "id": "goblins",
@@ -45,7 +56,15 @@
           "cantidad": 3
         }
       ],
-      "descripcion": "Una flecha silba junto a tu oreja. Risitas entre los árboles."
+      "descripcion": "Una flecha silba junto a tu oreja. Risitas entre los árboles.",
+      "terrenos": [
+        "bosque",
+        "colinas",
+        "montana"
+      ],
+      "lugares": [
+        "ruinas"
+      ]
     },
     {
       "id": "bandidos",
@@ -60,7 +79,15 @@
           "cantidad": 3
         }
       ],
-      "descripcion": "«El camino es gratis. Salir de él, no.»"
+      "descripcion": "«El camino es gratis. Salir de él, no.»",
+      "terrenos": [
+        "llanura",
+        "bosque",
+        "colinas"
+      ],
+      "lugares": [
+        "ruinas"
+      ]
     },
     {
       "id": "cripta",
@@ -79,7 +106,12 @@
           "cantidad": 1
         }
       ],
-      "descripcion": "Las tumbas están abiertas desde dentro."
+      "descripcion": "Las tumbas están abiertas desde dentro.",
+      "terrenos": [],
+      "lugares": [
+        "ruinas",
+        "mazmorra"
+      ]
     },
     {
       "id": "ritual",
@@ -94,7 +126,16 @@
           "cantidad": 3
         }
       ],
-      "descripcion": "Tres figuras encapuchadas alrededor de una hoguera que no da calor."
+      "descripcion": "Tres figuras encapuchadas alrededor de una hoguera que no da calor.",
+      "terrenos": [
+        "pantano",
+        "ceniza",
+        "bosque"
+      ],
+      "lugares": [
+        "ruinas",
+        "mazmorra"
+      ]
     },
     {
       "id": "nido",
@@ -110,7 +151,14 @@
         }
       ],
       "distancia": "cuerpo",
-      "descripcion": "Las telarañas caen sobre ti antes de verlas."
+      "descripcion": "Las telarañas caen sobre ti antes de verlas.",
+      "terrenos": [
+        "bosque",
+        "pantano"
+      ],
+      "lugares": [
+        "mazmorra"
+      ]
     },
     {
       "id": "orcos",
@@ -125,7 +173,16 @@
           "cantidad": 3
         }
       ],
-      "descripcion": "Tambores, y después gritos."
+      "descripcion": "Tambores, y después gritos.",
+      "terrenos": [
+        "colinas",
+        "montana",
+        "llanura",
+        "tundra"
+      ],
+      "lugares": [
+        "ruinas"
+      ]
     },
     {
       "id": "huargos",
@@ -140,7 +197,14 @@
           "cantidad": 2
         }
       ],
-      "descripcion": "Esta vez los lobos son del tamaño de caballos."
+      "descripcion": "Esta vez los lobos son del tamaño de caballos.",
+      "terrenos": [
+        "bosque",
+        "tundra",
+        "colinas",
+        "nieve"
+      ],
+      "lugares": []
     },
     {
       "id": "necrofagos",
@@ -155,7 +219,15 @@
           "cantidad": 3
         }
       ],
-      "descripcion": "Algo se alimenta de los caídos de una guerra olvidada."
+      "descripcion": "Algo se alimenta de los caídos de una guerra olvidada.",
+      "terrenos": [
+        "pantano",
+        "ceniza"
+      ],
+      "lugares": [
+        "ruinas",
+        "mazmorra"
+      ]
     },
     {
       "id": "ogro",
@@ -174,7 +246,16 @@
           "cantidad": 2
         }
       ],
-      "descripcion": "Un ogro con dos goblins que le hacen de pastores."
+      "descripcion": "Un ogro con dos goblins que le hacen de pastores.",
+      "terrenos": [
+        "colinas",
+        "montana",
+        "bosque",
+        "pantano"
+      ],
+      "lugares": [
+        "mazmorra"
+      ]
     },
     {
       "id": "caballero",
@@ -193,13 +274,18 @@
           "cantidad": 1
         }
       ],
-      "descripcion": "Sigue de guardia ante la tumba de un dios. No te dejará pasar."
+      "descripcion": "Sigue de guardia ante la tumba de un dios. No te dejará pasar.",
+      "terrenos": [],
+      "lugares": [
+        "mazmorra",
+        "ruinas"
+      ]
     },
     {
       "id": "eco",
       "nombre": "El eco de un dios",
       "nivel": [
-        10,
+        11,
         14
       ],
       "enemigos": [
@@ -208,7 +294,268 @@
           "cantidad": 1
         }
       ],
-      "descripcion": "La luz toma forma y te mira. Te reconoce como mortal."
+      "descripcion": "La luz toma forma y te mira. Te reconoce como mortal.",
+      "terrenos": [
+        "volcan",
+        "ceniza",
+        "glaciar"
+      ],
+      "lugares": [
+        "mazmorra"
+      ]
+    },
+    {
+      "id": "oso",
+      "nombre": "Oso cavernario",
+      "nivel": [
+        4,
+        6
+      ],
+      "enemigos": [
+        {
+          "id": "oso_cavernario",
+          "cantidad": 1
+        }
+      ],
+      "distancia": "cuerpo",
+      "terrenos": [
+        "bosque",
+        "montana",
+        "tundra",
+        "nieve"
+      ],
+      "lugares": [],
+      "descripcion": "Has despertado algo que dormía, y no está de buen humor."
+    },
+    {
+      "id": "trol",
+      "nombre": "Trol del puente",
+      "nivel": [
+        7,
+        9
+      ],
+      "enemigos": [
+        {
+          "id": "troll",
+          "cantidad": 1
+        }
+      ],
+      "terrenos": [
+        "pantano",
+        "bosque",
+        "colinas",
+        "montana"
+      ],
+      "lugares": [
+        "mazmorra"
+      ],
+      "descripcion": "Pide peaje. El peaje eres tú."
+    },
+    {
+      "id": "patrulla_ceniza",
+      "nombre": "Patrulla de la ceniza",
+      "nivel": [
+        8,
+        11
+      ],
+      "enemigos": [
+        {
+          "id": "salamandra",
+          "cantidad": 1
+        },
+        {
+          "id": "cultista_ceniza",
+          "cantidad": 1
+        }
+      ],
+      "terrenos": [
+        "ceniza",
+        "volcan",
+        "colinas"
+      ],
+      "lugares": [
+        "ruinas"
+      ],
+      "descripcion": "Cultistas escoltados por una salamandra. Buscan a quien no reza."
+    },
+    {
+      "id": "guiverno",
+      "nombre": "Sombra en el cielo",
+      "nivel": [
+        9,
+        12
+      ],
+      "enemigos": [
+        {
+          "id": "guiverno",
+          "cantidad": 1
+        }
+      ],
+      "terrenos": [
+        "montana",
+        "volcan",
+        "colinas",
+        "ceniza"
+      ],
+      "lugares": [],
+      "descripcion": "Un chillido y una sombra que cae en picado."
+    },
+    {
+      "id": "gigante",
+      "nombre": "Gigante de escarcha",
+      "nivel": [
+        10,
+        12
+      ],
+      "enemigos": [
+        {
+          "id": "gigante_escarcha",
+          "cantidad": 1
+        }
+      ],
+      "terrenos": [
+        "montana",
+        "nieve",
+        "glaciar",
+        "tundra"
+      ],
+      "lugares": [
+        "mazmorra"
+      ],
+      "descripcion": "Una roca vuela hacia ti. Detrás viene quien la lanzó."
+    },
+    {
+      "id": "elemental",
+      "nombre": "Ceniza viva",
+      "nivel": [
+        10,
+        13
+      ],
+      "enemigos": [
+        {
+          "id": "elemental_ceniza",
+          "cantidad": 1
+        }
+      ],
+      "terrenos": [
+        "ceniza",
+        "volcan"
+      ],
+      "lugares": [
+        "mazmorra",
+        "ruinas"
+      ],
+      "descripcion": "La ceniza se levanta del suelo y toma forma."
+    },
+    {
+      "id": "espectros",
+      "nombre": "Los que rezan en el hielo",
+      "nivel": [
+        12,
+        15
+      ],
+      "enemigos": [
+        {
+          "id": "espectro_helado",
+          "cantidad": 2
+        }
+      ],
+      "terrenos": [
+        "nieve",
+        "glaciar",
+        "tundra"
+      ],
+      "lugares": [
+        "ruinas",
+        "mazmorra"
+      ],
+      "descripcion": "Figuras arrodilladas en la nieve. Se giran a la vez."
+    },
+    {
+      "id": "gigantes",
+      "nombre": "Clan de gigantes",
+      "nivel": [
+        15,
+        17
+      ],
+      "enemigos": [
+        {
+          "id": "gigante_escarcha",
+          "cantidad": 2
+        }
+      ],
+      "terrenos": [
+        "nieve",
+        "glaciar",
+        "montana"
+      ],
+      "lugares": [
+        "mazmorra"
+      ],
+      "descripcion": "Dos gigantes cazando. Hoy cazan algo pequeño."
+    },
+    {
+      "id": "draco",
+      "nombre": "Nido del draco",
+      "nivel": [
+        14,
+        17
+      ],
+      "enemigos": [
+        {
+          "id": "draco_blanco",
+          "cantidad": 1
+        }
+      ],
+      "terrenos": [
+        "glaciar",
+        "montana"
+      ],
+      "lugares": [
+        "mazmorra"
+      ],
+      "descripcion": "Huesos, monedas y escarcha. Y un ojo que se abre."
+    },
+    {
+      "id": "centinelas",
+      "nombre": "La guardia de piedra",
+      "nivel": [
+        15,
+        18
+      ],
+      "enemigos": [
+        {
+          "id": "centinela_divino",
+          "cantidad": 1
+        }
+      ],
+      "terrenos": [
+        "glaciar"
+      ],
+      "lugares": [
+        "mazmorra",
+        "ruinas"
+      ],
+      "descripcion": "Una estatua da un paso. Luego otro."
+    },
+    {
+      "id": "heraldo",
+      "nombre": "El heraldo",
+      "nivel": [
+        19,
+        20
+      ],
+      "enemigos": [
+        {
+          "id": "heraldo_caido",
+          "cantidad": 1
+        }
+      ],
+      "terrenos": [],
+      "lugares": [
+        "mazmorra"
+      ],
+      "descripcion": "«Nadie toca a mi señor.» Su voz hace crujir el hielo."
     }
   ]
 }

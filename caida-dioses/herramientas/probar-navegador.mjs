@@ -92,7 +92,7 @@ try {
   comprobar(/Día 1, 08:00/.test(await pagina.textContent('#dato-momento')), 'La nueva partida empieza en el día 1');
 
   const crudo = JSON.parse(await pagina.textContent('#crudo'));
-  comprobar(crudo.version === 3 && crudo.semilla > 0, 'El estado en bruto es JSON válido');
+  comprobar(crudo.version === 4 && crudo.semilla > 0, 'El estado en bruto es JSON válido');
   comprobar(await pagina.locator('.registro li').count() >= 5, 'El registro de eventos recoge la actividad');
   comprobar((await pagina.textContent('#avisos')).trim() === '', 'Sin avisos de error en pantalla');
   comprobar(erroresConsola.length === 0, `Sin errores en consola${erroresConsola.length ? ': ' + erroresConsola.join(' | ') : ''}`);
@@ -278,14 +278,68 @@ try {
     await p.waitForSelector('.acciones-ficha button');
     comprobar(!/null|undefined|NaN/.test(await p.textContent('#personaje')), '[personaje] la ficha sin arma no muestra «null»');
 
+    // ── Mapa (etapa 5) ──
+    // Si algo sale al paso, se juega el combate y se vuelve al mapa.
+    const resolverCombate = async () => {
+      if (!(await p.evaluate(() => location.hash === '#combate'))) return false;
+      await p.waitForSelector('.campo');
+      for (let i = 0; i < 120 && !(await p.locator('#resultado-combate').count()); i++) {
+        const rayo = p.locator('button[data-accion=habilidad][data-id=rayo_escarcha]:not([disabled])');
+        const fin = p.locator('button[data-accion=fin_turno]');
+        if (await rayo.count()) await rayo.click(); else if (await fin.count()) await fin.click();
+        await p.waitForTimeout(20);
+      }
+      await p.click('#cerrar-combate');
+      await p.waitForSelector('#mapa-svg');
+      return true;
+    };
+    await p.click('[data-ir=mapa]');
+    await p.waitForSelector('#mapa-svg');
+    comprobar(/Valdris/.test(await p.textContent('.mapa-cabecera h2')), '[mapa] el viaje empieza en Valdris');
+    comprobar(await p.locator('#mapa-svg polygon').count() === 26 * 18, '[mapa] el continente tiene 26 × 18 casillas');
+    const niebla = await p.locator('#mapa-svg polygon.niebla').count();
+    comprobar(niebla > 300, `[mapa] casi todo está bajo la niebla al empezar (${niebla})`);
+    comprobar(await p.locator('#posada').count() === 1, '[mapa] el elfo empieza en un sitio con posada');
+    comprobar(await p.locator('[data-lugar]').count() >= 1, '[mapa] la lista muestra los lugares conocidos');
+    const lugarInicio = await p.getAttribute('[data-lugar]', 'data-lugar');
+    const momento0 = await p.textContent('[data-dato=momento]');
+    await p.click('.rumbo:not([disabled])');
+    await p.waitForFunction(() => location.hash === '#combate' || /Avanzas/.test(document.getElementById('mensaje-mapa')?.textContent ?? ''));
+    if (await resolverCombate()) comprobar(true, '[mapa] un encuentro en el camino lleva al combate y vuelve al mapa');
+    comprobar(await p.textContent('[data-dato=momento]') !== momento0, '[mapa] moverse hace pasar el tiempo');
+    const niebla2 = await p.locator('#mapa-svg polygon.niebla').count();
+    comprobar(niebla2 < niebla, `[mapa] moverse descubre terreno (${niebla} → ${niebla2})`);
+    await p.click(`[data-lugar="${lugarInicio}"]`);
+    comprobar(await p.locator('#mapa-svg polygon.elegida').count() === 1, '[mapa] el lugar elegido se marca en el mapa');
+    await p.click('#ir');
+    await p.waitForFunction(() => location.hash === '#combate' || /Avanzas|Llegas/.test(document.getElementById('mensaje-mapa')?.textContent ?? ''));
+    if (await resolverCombate()) { await p.click(`[data-lugar="${lugarInicio}"]`); await p.click('#ir'); }
+    await p.waitForSelector('#posada');
+    comprobar(true, '[mapa] volver al pueblo de inicio');
+    const raciones0 = await p.textContent('[data-dato=raciones]');
+    await p.click('[data-comprar=raciones]');
+    await p.waitForFunction(() => /Compras/.test(document.getElementById('mensaje-mapa')?.textContent ?? ''));
+    comprobar(await p.textContent('[data-dato=raciones]') !== raciones0, `[mapa] comprar raciones en el mercado (${raciones0} → ${await p.textContent('[data-dato=raciones]')})`);
+    await p.click('#posada');
+    await p.waitForFunction(() => /posada/.test(document.getElementById('mensaje-mapa')?.textContent ?? ''));
+    comprobar(/PV 13 \/ 13/.test(await p.textContent('[data-dato=pv-mapa]')), '[mapa] dormir en la posada deja la vida completa');
+    if (capturas) await p.screenshot({ path: `${capturas}/mapa.png`, fullPage: true });
+    await p.click('#ver-todo');
+    comprobar(await p.locator('#mapa-svg.todo').count() === 1, '[mapa] se puede ver el continente entero');
+    if (capturas) await p.screenshot({ path: `${capturas}/mapa-todo.png` });
+    await p.click('#ver-todo');
+    comprobar(!/null|undefined|NaN/.test(await p.textContent('#mapa')), '[mapa] no aparece «null» en pantalla');
+    comprobar((await p.textContent('#avisos')).trim() === '', '[mapa] sin avisos de error en pantalla');
+
     // ── Combate (etapa 4) ──
     comprobar(/Rayo de escarcha/.test(await p.textContent('#personaje')), '[combate] la ficha muestra las habilidades del mago');
     comprobar(/0 \/ 100/.test(await p.textContent('[data-dato=experiencia]')), '[combate] la ficha muestra la experiencia: 0 / 100');
     await p.click('[data-ir=combate]');
+    await p.click('#practica summary');
     await p.waitForSelector('.encuentros');
-    comprobar(await p.locator('.encuentro').count() === 13, '[combate] hay 13 encuentros de prueba');
+    comprobar(await p.locator('.encuentro').count() === 24, '[combate] hay 24 encuentros de entrenamiento');
     comprobar(await p.locator('.habilidades li').count() === 3, '[combate] el mago tiene 3 habilidades');
-    comprobar(await p.isDisabled('#descansar'), '[combate] descansar no hace falta con todo lleno');
+    comprobar(/descansado/.test(await p.textContent('#nota-descanso')), '[combate] con todo lleno, estás descansado');
     await p.click('[data-luchar=ratas]');
     await p.waitForSelector('.campo');
     comprobar(await p.locator('.zona.cerca button.enemigo').count() === 3, '[combate] las ratas empiezan junto a ti');
@@ -306,7 +360,7 @@ try {
     await p.waitForSelector('#resultado-combate', { timeout: 5000 });
     const resultado = await p.textContent('#resultado-combate h3');
     comprobar(/Victoria|Derrota/.test(resultado), `[combate] el combate termina: ${resultado}`);
-    if (/Victoria/.test(resultado)) comprobar(/Experiencia: \+30/.test(await p.textContent('#resultado-combate')), '[combate] tres ratas dan 30 de experiencia');
+    comprobar(/Entrenamiento/.test(await p.textContent('#resultado-combate')), '[combate] el entrenamiento no da recompensas');
     comprobar(/vulnerable|resiste|Impactas|Fallas/.test(await p.textContent('#registro-combate')), '[combate] el registro detalla cada tirada');
     comprobar(await p.locator('#registro-combate .dado.d20').count() > 0, '[combate] el registro dibuja los d20 tirados');
     comprobar(await p.locator('#ultima-tirada .dado').count() > 0, '[combate] se ve la última tirada en grande');
@@ -314,10 +368,7 @@ try {
     await p.click('#cerrar-combate');
     await p.waitForSelector('.encuentros');
     comprobar(await p.locator('[data-ir=combate].en-curso').count() === 0, '[combate] al cerrar se vuelve a la lista de encuentros');
-    comprobar(!(await p.isDisabled('#descansar')), '[combate] tras luchar se puede descansar');
-    await p.click('#descansar');
-    await p.waitForFunction(() => /Descansas/.test(document.getElementById('mensaje-combate').textContent));
-    comprobar(await p.textContent('[data-dato=pv] b') === '13 / 13', '[combate] descansar recupera la vida');
+    comprobar(await p.locator('#descansar').count() === 0, '[combate] en el mapa no se descansa desde aquí');
 
     // Combate a medias: se guarda y se recupera al volver.
     await p.click('[data-luchar=lobos]');
@@ -340,7 +391,7 @@ try {
       await p.waitForTimeout(20);
     }
     await p.click('#cerrar-combate');
-    await p.waitForSelector('.encuentros');
+    await p.waitForSelector('.encuentros', { state: 'attached' });
     comprobar(!/null|undefined|NaN/.test(await p.textContent('#combate')), '[combate] no aparece «null» en pantalla');
     comprobar((await p.textContent('#avisos')).trim() === '', '[combate] sin avisos de error en pantalla');
     await p.click('[data-ir=personaje]');
@@ -380,7 +431,13 @@ try {
       const ancho3 = await movil.evaluate(() => document.documentElement.scrollWidth);
       comprobar(ancho3 <= 375, `[inventario] en móvil sin desbordar (${ancho3}px)`);
       await movil.screenshot({ path: `${capturas}/movil-inventario.png`, fullPage: true });
+      await movil.click('[data-ir=mapa]');
+      await movil.waitForSelector('#mapa-svg');
+      const ancho5 = await movil.evaluate(() => document.documentElement.scrollWidth);
+      comprobar(ancho5 <= 375, `[mapa] en móvil sin desbordar (${ancho5}px)`);
+      await movil.screenshot({ path: `${capturas}/movil-mapa.png`, fullPage: true });
       await movil.click('[data-ir=combate]');
+      await movil.click('#practica summary');
       await movil.click('[data-luchar=lobos]');
       await movil.waitForSelector('.campo');
       const ancho4 = await movil.evaluate(() => document.documentElement.scrollWidth);

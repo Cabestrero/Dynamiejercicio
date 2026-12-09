@@ -10,9 +10,10 @@
 
 import { nuevoEstadoAzar } from './azar.js';
 
-export const VERSION_ESTADO = 3;
+export const VERSION_ESTADO = 4;
 // Historial: v1 (etapas 0-2) → v2 (etapa 3): el jugador gana oro, inventario y equipo.
 //            v2 → v3 (etapa 4): usos gastados de habilidades y combate en curso.
+//            v3 → v4 (etapa 5): posición en el mapa, casillas descubiertas y lugares.
 
 export function crearEstadoInicial({ semilla, nombre = 'Partida sin nombre', id = nuevoId(), ahora = Date.now() }) {
   if (!Number.isInteger(semilla) || semilla < 0) {
@@ -31,10 +32,21 @@ export function crearEstadoInicial({ semilla, nombre = 'Partida sin nombre', id 
     tiempo: { dia: 1, hora: 8 }, // calendario de juego (etapa 5)
     jugador: null,            // personaje (etapa 2)
     combate: null,            // pelea en curso, si la hay (etapa 4)
-    mundo: { cambios: {} },   // solo lo que difiere del mundo generado (etapa 5)
+    mundo: crearMundo(),      // solo lo que difiere del mundo generado (etapa 5)
     facciones: {},            // (etapa 9)
     misiones: {},             // (etapa 8)
     cronica: [],              // hechos importantes de la campaña (etapas 9-10)
+  };
+}
+
+/** Lo que la partida guarda del mundo: el mapa en sí se regenera con la semilla. */
+export function crearMundo() {
+  return {
+    cambios: {},
+    continente: null,   // dónde está el personaje (null: aún no ha empezado el viaje)
+    posicion: null,     // { x, y } en el mapa de ese continente
+    descubierto: {},    // por continente: casillas vistas, en texto compacto
+    lugares: {},        // por lugar: { visitado, despejado }
   };
 }
 
@@ -107,7 +119,17 @@ export function validarEstado(estado) {
     exigir(Number.isInteger(k?.ronda) && k.ronda >= 1, 'Ronda de combate no válida');
     exigir(Array.isArray(k?.registro), 'Registro de combate no válido');
   }
-  exigir(estado.mundo && typeof estado.mundo.cambios === 'object', 'Falta mundo.cambios');
+  const m = estado.mundo;
+  exigir(m && typeof m.cambios === 'object', 'Falta mundo.cambios');
+  exigir((m?.continente === null) === (m?.posicion === null), 'Mundo: continente y posición no casan');
+  exigir(m?.continente === null || typeof m?.continente === 'string', 'Mundo: continente no válido');
+  exigir(m?.posicion === null || (Number.isInteger(m?.posicion?.x) && Number.isInteger(m?.posicion?.y) && m.posicion.x >= 0 && m.posicion.y >= 0),
+    'Mundo: posición no válida');
+  exigir(m?.continente === null || estado.jugador !== null, 'Mundo: posición sin personaje');
+  exigir(m?.descubierto && typeof m.descubierto === 'object' && Object.values(m.descubierto).every((t) => typeof t === 'string' && /^[0-9a-f]*$/.test(t)),
+    'Mundo: casillas descubiertas no válidas');
+  exigir(m?.lugares && typeof m.lugares === 'object'
+    && Object.values(m.lugares).every((l) => l && typeof l.visitado === 'boolean' && typeof l.despejado === 'boolean'), 'Mundo: lugares no válidos');
   exigir(Array.isArray(estado.cronica), 'La crónica debe ser una lista');
   exigir(estado.facciones && typeof estado.facciones === 'object', 'Faltan las facciones');
   exigir(estado.misiones && typeof estado.misiones === 'object', 'Faltan las misiones');

@@ -38,6 +38,13 @@ export const MIGRACIONES = {
     e.version = 3;
     return e;
   },
+  // v3 → v4 (etapa 5): el mundo guarda posición, casillas vistas y lugares.
+  // El personaje aún no está en el mapa: lo colocará el botón «Empezar el viaje».
+  3: (e) => {
+    e.mundo = { cambios: e.mundo?.cambios ?? {}, continente: null, posicion: null, descubierto: {}, lugares: {} };
+    e.version = 4;
+    return e;
+  },
 };
 
 export function migrar(estado, { hasta = VERSION_ESTADO, migraciones = MIGRACIONES } = {}) {

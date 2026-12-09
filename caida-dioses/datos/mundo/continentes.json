@@ -1,0 +1,351 @@
+{
+  "nota": "Los cinco continentes. Todos se generan con la semilla de la partida. nivel: dificultad de las zonas (de la capital a los confines). biomas: reglas en orden; gana la primera que encaje con la altura (e) y la humedad (m) de la casilla, ambas de 0 a 1. inicioPorRaza: terreno preferido para el pueblo donde empieza cada raza (solo en el continente inicial). pasaje: lo que cuesta el barco hasta aquí. precios: multiplicador de posadas y tiendas.",
+  "inicial": "valdris",
+  "lista": [
+    {
+      "id": "valdris",
+      "nombre": "Valdris",
+      "apodo": "La Cuna",
+      "nivel": [
+        1,
+        4
+      ],
+      "pasaje": 25,
+      "precios": 1,
+      "descripcion": "Tierra de humanos y medianos, de campos y reinos pequeños. Donde menos se notó la caída de los dioses.",
+      "pueblos": [
+        "humano",
+        "mediano"
+      ],
+      "biomas": [
+        {
+          "eMin": 0.88,
+          "t": "montana"
+        },
+        {
+          "eMin": 0.7,
+          "t": "colinas"
+        },
+        {
+          "eMax": 0.25,
+          "mMin": 0.68,
+          "t": "pantano"
+        },
+        {
+          "mMin": 0.52,
+          "t": "bosque"
+        },
+        {
+          "t": "llanura"
+        }
+      ],
+      "inicioPorRaza": {
+        "elfo": "bosque",
+        "eco": "bosque",
+        "enano": "colinas",
+        "cenizo": "colinas"
+      },
+      "tesoro": {
+        "ruinas": "poco_comun",
+        "mazmorra": "rara",
+        "oro": "4d10"
+      },
+      "silabas": {
+        "inicio": [
+          "Al",
+          "Ber",
+          "Cas",
+          "Dor",
+          "El",
+          "Fen",
+          "Gal",
+          "Hal",
+          "Lor",
+          "Mar",
+          "Ros",
+          "Tor",
+          "Val",
+          "Bri"
+        ],
+        "fin": [
+          "dera",
+          "mont",
+          "vel",
+          "ford",
+          "anda",
+          "ia",
+          "ston",
+          "brook",
+          "eira",
+          "lia",
+          "mar",
+          "wick"
+        ]
+      },
+      "santuario": "Un altar a la diosa de las cosechas. Las flores siguen frescas aunque nadie las trae desde la caída."
+    },
+    {
+      "id": "sylvaren",
+      "nombre": "Sylvaren",
+      "apodo": "Los Bosques Hondos",
+      "nivel": [
+        3,
+        7
+      ],
+      "pasaje": 40,
+      "precios": 1.5,
+      "descripcion": "Bosques sin fin y pantanos brumosos. Hogar de elfos y ecos. Los árboles recuerdan a los dioses.",
+      "pueblos": [
+        "elfo",
+        "eco"
+      ],
+      "biomas": [
+        {
+          "eMin": 0.86,
+          "t": "montana"
+        },
+        {
+          "eMin": 0.7,
+          "t": "colinas"
+        },
+        {
+          "eMax": 0.3,
+          "mMin": 0.55,
+          "t": "pantano"
+        },
+        {
+          "mMin": 0.3,
+          "t": "bosque"
+        },
+        {
+          "t": "llanura"
+        }
+      ],
+      "tesoro": {
+        "ruinas": "rara",
+        "mazmorra": "rara",
+        "oro": "6d10"
+      },
+      "silabas": {
+        "inicio": [
+          "Ae",
+          "Cel",
+          "Ith",
+          "Lae",
+          "Mel",
+          "Nae",
+          "Syl",
+          "Thal",
+          "Uri",
+          "Ve",
+          "Ely",
+          "Fae"
+        ],
+        "fin": [
+          "ran",
+          "doril",
+          "wen",
+          "thas",
+          "lion",
+          "iel",
+          "nor",
+          "aris",
+          "lith",
+          "mira"
+        ]
+      },
+      "santuario": "Un árbol blanco tan alto que no se ve la copa. Su corteza sangra savia dorada desde la caída."
+    },
+    {
+      "id": "khazdur",
+      "nombre": "Khazdur",
+      "apodo": "Las Montañas de Hierro",
+      "nivel": [
+        5,
+        10
+      ],
+      "pasaje": 60,
+      "precios": 2,
+      "descripcion": "Cordilleras nevadas y fortalezas excavadas en la roca. Los enanos guardan aquí la memoria de los dioses.",
+      "pueblos": [
+        "enano"
+      ],
+      "biomas": [
+        {
+          "eMin": 0.72,
+          "mMin": 0.5,
+          "t": "nieve"
+        },
+        {
+          "eMin": 0.68,
+          "t": "montana"
+        },
+        {
+          "eMin": 0.4,
+          "t": "colinas"
+        },
+        {
+          "mMin": 0.55,
+          "t": "bosque"
+        },
+        {
+          "t": "tundra"
+        }
+      ],
+      "tesoro": {
+        "ruinas": "rara",
+        "mazmorra": "epica",
+        "oro": "8d10"
+      },
+      "silabas": {
+        "inicio": [
+          "Bar",
+          "Dur",
+          "Gor",
+          "Khaz",
+          "Mor",
+          "Thor",
+          "Grim",
+          "Bal",
+          "Dwal",
+          "Kar"
+        ],
+        "fin": [
+          "ak",
+          "dum",
+          "grim",
+          "hold",
+          "rak",
+          "zul",
+          "dar",
+          "heim",
+          "gund"
+        ]
+      },
+      "santuario": "Una forja apagada del tamaño de una catedral. Dicen que aquí se forjaron las armas de los dioses."
+    },
+    {
+      "id": "pyrhos",
+      "nombre": "Pyrhos",
+      "apodo": "La Tierra Quemada",
+      "nivel": [
+        8,
+        14
+      ],
+      "pasaje": 90,
+      "precios": 3,
+      "descripcion": "Volcanes y llanuras de ceniza. Los cenizos nacieron aquí, del fuego que dejó un dios al morir.",
+      "pueblos": [
+        "cenizo"
+      ],
+      "biomas": [
+        {
+          "eMin": 0.86,
+          "t": "volcan"
+        },
+        {
+          "eMin": 0.62,
+          "t": "colinas"
+        },
+        {
+          "eMax": 0.2,
+          "mMin": 0.7,
+          "t": "pantano"
+        },
+        {
+          "t": "ceniza"
+        }
+      ],
+      "tesoro": {
+        "ruinas": "epica",
+        "mazmorra": "epica",
+        "oro": "12d10"
+      },
+      "silabas": {
+        "inicio": [
+          "Ash",
+          "Cin",
+          "Ember",
+          "Ign",
+          "Pyr",
+          "Sol",
+          "Vul",
+          "Kal",
+          "Zar",
+          "Brann"
+        ],
+        "fin": [
+          "ar",
+          "os",
+          "eth",
+          "ix",
+          "aris",
+          "um",
+          "ra",
+          "oth",
+          "esh"
+        ]
+      },
+      "santuario": "Un cráter con un corazón de piedra que aún late. Cada latido hace temblar la tierra."
+    },
+    {
+      "id": "velmorth",
+      "nombre": "Velmorth",
+      "apodo": "El Sepulcro Blanco",
+      "nivel": [
+        12,
+        20
+      ],
+      "pasaje": 150,
+      "precios": 4,
+      "descripcion": "Un continente de hielo eterno. En su centro yace el cadáver del padre de los dioses, y el frío sale de él.",
+      "pueblos": [],
+      "biomas": [
+        {
+          "eMin": 0.8,
+          "t": "glaciar"
+        },
+        {
+          "eMin": 0.6,
+          "t": "montana"
+        },
+        {
+          "eMin": 0.25,
+          "t": "nieve"
+        },
+        {
+          "t": "tundra"
+        }
+      ],
+      "cadaver": true,
+      "tesoro": {
+        "ruinas": "epica",
+        "mazmorra": "legendaria",
+        "oro": "20d10"
+      },
+      "silabas": {
+        "inicio": [
+          "Hrim",
+          "Isen",
+          "Nifl",
+          "Skel",
+          "Vor",
+          "Ymr",
+          "Frost",
+          "Kald",
+          "Brim"
+        ],
+        "fin": [
+          "gard",
+          "heim",
+          "fell",
+          "mark",
+          "vald",
+          "holm",
+          "rid"
+        ]
+      },
+      "santuario": "Una capilla de hielo donde los últimos fieles rezan a un dios que ya no responde."
+    }
+  ]
+}

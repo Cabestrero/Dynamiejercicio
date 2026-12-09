@@ -472,6 +472,405 @@
         "rareza": "epica"
       },
       "descripcion": "Lo que queda de la voluntad de un dios muerto. No sabe que ha muerto."
+    },
+    {
+      "id": "oso_cavernario",
+      "nombre": "Oso cavernario",
+      "tipo": "bestia",
+      "nivel": 4,
+      "pv": "5d10+10",
+      "defensa": 12,
+      "iniciativa": 0,
+      "salvacion": 2,
+      "ataques": [
+        {
+          "nombre": "Zarpazo",
+          "alcance": "cuerpo",
+          "ataque": 6,
+          "dano": "2d8+4",
+          "tipoDano": "cortante"
+        }
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 300,
+      "botin": {
+        "objeto": 0
+      },
+      "descripcion": "Un oso del tamaño de un carro. Hiberna en cuevas que antes fueron templos."
+    },
+    {
+      "id": "troll",
+      "nombre": "Trol",
+      "tipo": "gigante",
+      "nivel": 7,
+      "pv": "6d10+18",
+      "defensa": 13,
+      "iniciativa": 1,
+      "salvacion": 3,
+      "ataquesPorTurno": 2,
+      "ataques": [
+        {
+          "nombre": "Garra",
+          "alcance": "cuerpo",
+          "ataque": 6,
+          "dano": "1d8+4",
+          "tipoDano": "cortante"
+        }
+      ],
+      "vulnerabilidades": [
+        "fuego"
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 900,
+      "botin": {
+        "oro": "4d10",
+        "objeto": 0.4
+      },
+      "descripcion": "Larguirucho, verde y hambriento. El fuego es lo único que le asusta."
+    },
+    {
+      "id": "salamandra",
+      "nombre": "Salamandra",
+      "tipo": "elemental",
+      "nivel": 8,
+      "pv": "7d10+14",
+      "defensa": 15,
+      "iniciativa": 2,
+      "salvacion": 3,
+      "ataquesPorTurno": 2,
+      "ataques": [
+        {
+          "nombre": "Lanza ardiente",
+          "alcance": "cuerpo",
+          "ataque": 7,
+          "dano": "1d8+4",
+          "tipoDano": "fuego"
+        },
+        {
+          "nombre": "Escupir fuego",
+          "alcance": "distancia",
+          "ataque": 7,
+          "dano": "2d6",
+          "tipoDano": "fuego"
+        }
+      ],
+      "resistencias": [
+        "fuego"
+      ],
+      "vulnerabilidades": [
+        "frío"
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 1100,
+      "botin": {
+        "oro": "5d10",
+        "objeto": 0.4
+      },
+      "descripcion": "Mitad serpiente, mitad hoguera. Sirven a los cultos de la ceniza."
+    },
+    {
+      "id": "guiverno",
+      "nombre": "Guiverno",
+      "tipo": "dragon",
+      "nivel": 9,
+      "pv": "9d10+18",
+      "defensa": 13,
+      "iniciativa": 1,
+      "salvacion": 3,
+      "ataquesPorTurno": 2,
+      "ataques": [
+        {
+          "nombre": "Mordisco",
+          "alcance": "cuerpo",
+          "ataque": 7,
+          "dano": "2d6+4",
+          "tipoDano": "perforante"
+        },
+        {
+          "nombre": "Aguijón",
+          "alcance": "cuerpo",
+          "ataque": 7,
+          "dano": "2d6+4",
+          "tipoDano": "perforante",
+          "efecto": {
+            "estado": "envenenado",
+            "salvacion": "con",
+            "cd": 14,
+            "rondas": 2
+          }
+        }
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 1500,
+      "botin": {
+        "oro": "6d10",
+        "objeto": 0.5
+      },
+      "descripcion": "Un primo pobre de los dragones, con la cola envenenada y muy mal genio."
+    },
+    {
+      "id": "gigante_escarcha",
+      "nombre": "Gigante de escarcha",
+      "tipo": "gigante",
+      "nivel": 10,
+      "pv": "9d12+27",
+      "defensa": 14,
+      "iniciativa": -1,
+      "salvacion": 4,
+      "ataques": [
+        {
+          "nombre": "Gran hacha",
+          "alcance": "cuerpo",
+          "ataque": 8,
+          "dano": "3d10+5",
+          "tipoDano": "cortante"
+        },
+        {
+          "nombre": "Roca",
+          "alcance": "distancia",
+          "ataque": 8,
+          "dano": "2d10+5",
+          "tipoDano": "contundente"
+        }
+      ],
+      "resistencias": [
+        "frío"
+      ],
+      "vulnerabilidades": [
+        "fuego"
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 1800,
+      "botin": {
+        "oro": "8d10",
+        "objeto": 0.6
+      },
+      "descripcion": "Cuatro metros de músculo y barba helada. Lleva al cinto los cráneos de sus rivales."
+    },
+    {
+      "id": "elemental_ceniza",
+      "nombre": "Elemental de ceniza",
+      "tipo": "elemental",
+      "nivel": 10,
+      "pv": "9d10+27",
+      "defensa": 14,
+      "iniciativa": 1,
+      "salvacion": 3,
+      "ataquesPorTurno": 2,
+      "ataques": [
+        {
+          "nombre": "Golpe abrasador",
+          "alcance": "cuerpo",
+          "ataque": 7,
+          "dano": "2d6+4",
+          "tipoDano": "fuego"
+        }
+      ],
+      "resistencias": [
+        "fuego",
+        "contundente"
+      ],
+      "vulnerabilidades": [
+        "frío"
+      ],
+      "inmuneA": [
+        "envenenado"
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 1800,
+      "botin": {
+        "objeto": 0.5,
+        "rareza": "rara"
+      },
+      "descripcion": "Ceniza de dios que se niega a posarse. Arde por dentro."
+    },
+    {
+      "id": "espectro_helado",
+      "nombre": "Espectro helado",
+      "tipo": "muerto_viviente",
+      "nivel": 12,
+      "pv": "9d8+18",
+      "defensa": 15,
+      "iniciativa": 2,
+      "salvacion": 5,
+      "ataques": [
+        {
+          "nombre": "Toque gélido",
+          "alcance": "cuerpo",
+          "ataque": 8,
+          "dano": "3d6+2",
+          "tipoDano": "frío"
+        },
+        {
+          "nombre": "Lamento",
+          "alcance": "distancia",
+          "ataque": 8,
+          "dano": "2d8",
+          "tipoDano": "necrótico",
+          "efecto": {
+            "estado": "desconcertado",
+            "salvacion": "sab",
+            "cd": 15,
+            "rondas": 1
+          }
+        }
+      ],
+      "resistencias": [
+        "frío",
+        "necrótico"
+      ],
+      "vulnerabilidades": [
+        "radiante",
+        "fuego"
+      ],
+      "inmuneA": [
+        "envenenado"
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 2300,
+      "botin": {
+        "oro": "6d10",
+        "objeto": 0.5
+      },
+      "descripcion": "Fieles que murieron de frío rezando junto al cadáver de su dios."
+    },
+    {
+      "id": "draco_blanco",
+      "nombre": "Draco blanco",
+      "tipo": "dragon",
+      "nivel": 14,
+      "pv": "13d10+26",
+      "defensa": 16,
+      "iniciativa": 2,
+      "salvacion": 6,
+      "ataquesPorTurno": 2,
+      "ataques": [
+        {
+          "nombre": "Mordisco",
+          "alcance": "cuerpo",
+          "ataque": 10,
+          "dano": "2d10+6",
+          "tipoDano": "perforante"
+        },
+        {
+          "nombre": "Aliento helado",
+          "alcance": "distancia",
+          "ataque": 10,
+          "dano": "4d8",
+          "tipoDano": "frío",
+          "efecto": {
+            "estado": "inmovilizado",
+            "salvacion": "con",
+            "cd": 16,
+            "rondas": 1
+          }
+        }
+      ],
+      "resistencias": [
+        "frío"
+      ],
+      "vulnerabilidades": [
+        "fuego"
+      ],
+      "comportamiento": "cuerpo",
+      "jefe": true,
+      "xp": 4500,
+      "botin": {
+        "oro": "12d10",
+        "objeto": 1,
+        "rareza": "epica"
+      },
+      "descripcion": "Un dragón joven que anida en el hielo del cadáver divino. Ya es más grande que una casa."
+    },
+    {
+      "id": "centinela_divino",
+      "nombre": "Centinela divino",
+      "tipo": "constructo",
+      "nivel": 15,
+      "pv": "12d10+24",
+      "defensa": 17,
+      "iniciativa": 0,
+      "salvacion": 6,
+      "ataquesPorTurno": 2,
+      "ataques": [
+        {
+          "nombre": "Puño de piedra",
+          "alcance": "cuerpo",
+          "ataque": 10,
+          "dano": "2d8+4",
+          "tipoDano": "contundente"
+        }
+      ],
+      "resistencias": [
+        "frío",
+        "fuego",
+        "perforante"
+      ],
+      "vulnerabilidades": [
+        "contundente"
+      ],
+      "inmuneA": [
+        "envenenado",
+        "aturdido"
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 4500,
+      "botin": {
+        "oro": "10d10",
+        "objeto": 0.7,
+        "rareza": "rara"
+      },
+      "descripcion": "Estatua que el padre de los dioses dejó de guardia. Nadie le dijo que su amo había muerto."
+    },
+    {
+      "id": "heraldo_caido",
+      "nombre": "Heraldo del dios caído",
+      "tipo": "divino",
+      "nivel": 18,
+      "pv": "16d10+48",
+      "defensa": 18,
+      "iniciativa": 4,
+      "salvacion": 8,
+      "ataquesPorTurno": 2,
+      "ataques": [
+        {
+          "nombre": "Espada de luz muerta",
+          "alcance": "cuerpo",
+          "ataque": 12,
+          "dano": "3d8+5",
+          "tipoDano": "radiante"
+        },
+        {
+          "nombre": "Palabra de fin",
+          "alcance": "distancia",
+          "ataque": 12,
+          "dano": "3d10",
+          "tipoDano": "necrótico",
+          "efecto": {
+            "estado": "aturdido",
+            "salvacion": "sab",
+            "cd": 18,
+            "rondas": 1
+          }
+        }
+      ],
+      "resistencias": [
+        "radiante",
+        "necrótico",
+        "frío"
+      ],
+      "inmuneA": [
+        "envenenado"
+      ],
+      "comportamiento": "cuerpo",
+      "jefe": true,
+      "xp": 12000,
+      "botin": {
+        "oro": "20d10",
+        "objeto": 1,
+        "rareza": "legendaria"
+      },
+      "descripcion": "El último servidor del padre de los dioses. Guarda su cadáver y su secreto."
     }
   ]
 }

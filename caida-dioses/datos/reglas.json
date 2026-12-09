@@ -57,5 +57,19 @@
     "base": 6,
     "porNivel": 2
   },
-  "notaAguante": "Vida extra por ir en solitario: base + porNivel × (nivel − 1)."
+  "notaAguante": "Vida extra por ir en solitario: base + porNivel × (nivel − 1).",
+  "mundo": {
+    "ancho": 26,
+    "alto": 18,
+    "vista": 2,
+    "nocheDesde": 20,
+    "nocheHasta": 6,
+    "peligroNoche": 1.5,
+    "hambre": 0.1,
+    "peligroAcampar": 2,
+    "venta": 0.5,
+    "barcoDias": 2,
+    "mar": 0.5
+  },
+  "notaMundo": "Mapa: ancho × alto casillas hexagonales; mar = parte del mapa que es agua. vista = casillas que se descubren alrededor. De noche (nocheDesde–nocheHasta) el peligro se multiplica por peligroNoche. hambre = parte de la vida máxima que se pierde cada día sin raciones. Acampar multiplica el peligro del terreno por peligroAcampar. venta = parte del valor que pagan al vender. Barco: barcoDias + distancia entre continentes."
 }

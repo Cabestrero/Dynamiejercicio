@@ -2,7 +2,7 @@
 
 RPG de fantasía medieval para un jugador, con director de juego por IA, que se publica como **Claude Artifact**.
 
-Etapa actual: **4 · Combate y progreso**. Ya se puede crear un personaje, equiparlo, luchar por turnos, ganar experiencia y subir de nivel. El taller del motor sigue disponible en su pestaña para pruebas.
+Etapa actual: **5 · Mapa y exploración**. Ya se puede crear un personaje, equiparlo, viajar por cinco continentes generados con la semilla, explorar ruinas y mazmorras, luchar por turnos, ganar experiencia y subir de nivel. El taller del motor sigue disponible en su pestaña para pruebas.
 
 | Etapa | Estado |
 |---|---|
@@ -10,7 +10,8 @@ Etapa actual: **4 · Combate y progreso**. Ya se puede crear un personaje, equip
 | 1 · Guardado (nube, ranuras, autoguardado, exportar/importar, versiones) | Hecha |
 | 2 · Personaje (6 razas, 8 clases, atributos 3–18 por reparto de puntos, ficha) | Hecha |
 | 3 · Inventario y equipo (29 armas, 14 armaduras y escudos, 5 rarezas, 7 reliquias) | Hecha |
-| 4 · Combate por turnos (14 enemigos, 13 encuentros, 19 habilidades, experiencia y niveles 1–20) | Hecha |
+| 4 · Combate por turnos (19 habilidades, experiencia y niveles 1–20, dados visibles) | Hecha |
+| 5 · Mapa y exploración (5 continentes de hexágonos con niebla, 24 enemigos, 24 encuentros, posadas, mercados, barcos) | Hecha |
 
 ## Cómo está organizado
 
@@ -26,7 +27,11 @@ caida-dioses/
 │   ├── clases.json         Clases: dado de golpe, magia, competencias, reparto y equipo inicial
 │   ├── habilidades.json    Habilidades de combate de cada clase (2–3), con fórmulas y usos
 │   ├── enemigos.json       Enemigos: vida, defensa, ataques, comportamiento, experiencia y botín
-│   ├── encuentros.json     Grupos de enemigos para luchar (hasta que exista el mapa)
+│   ├── encuentros.json     Grupos de enemigos, con los terrenos y lugares donde aparecen
+│   ├── mundo/
+│   │   ├── continentes.json  Los cinco continentes: niveles, biomas, precios, tesoros y nombres
+│   │   ├── terrenos.json     Terrenos: color, horas por casilla, peligro y vista
+│   │   └── lugares.json      Capital, puertos, pueblos, santuarios, ruinas y mazmorras
 │   └── objetos/
 │       ├── rarezas.json    Común → Legendaria: encantamiento, propiedades, valor y probabilidad
 │       ├── propiedades.json  Propiedades mágicas («de las Brasas», «del Oso»…)
@@ -60,15 +65,17 @@ caida-dioses/
 │   │   ├── objetos.js      Nombres, valor, peso y generación de botín por rareza
 │   │   ├── inventario.js   Recibir, equipar, quitar, usar y tirar
 │   │   ├── progreso.js     Experiencia, niveles, usos de habilidades, fórmulas y descanso
-│   │   └── combate.js      Combate por turnos: distancias, acciones, enemigos y resultado
+│   │   ├── combate.js      Combate por turnos: distancias, acciones, enemigos y resultado
+│   │   └── mundo.js        Generación de continentes, viaje, niebla, lugares, mercado y barcos
 │   └── interfaz/           Pantallas: muestran y piden, nunca deciden
 │       ├── dom.js          Construir pantalla de forma segura
-│       ├── vistas.js       Pestañas (#personaje, #inventario, #combate, #taller)
+│       ├── vistas.js       Pestañas (#personaje, #mapa, #inventario, #combate, #taller)
 │       ├── vista-personaje.js  Inicio, creación o ficha según la partida
 │       ├── creacion.js     Creación en cuatro pasos
 │       ├── ficha.js        Ficha con cada valor desglosado
 │       ├── vista-inventario.js  Equipo puesto, mochila, detalle y comparación
-│       ├── vista-combate.js     Encuentros, descanso, campo de batalla y registro
+│       ├── vista-mapa.js        Mapa de hexágonos con niebla, viaje y lugares
+│       ├── vista-combate.js     Entrenamiento, campo de batalla, dados y registro
 │       ├── taller.js       Pantalla de pruebas del motor
 │       └── panel-guardado.js  Ranuras, exportar e importar
 ├── pruebas/                Pruebas automáticas (Node); ayudas/ tiene un jugador automático
@@ -123,7 +130,19 @@ Carpetas que se añadirán en etapas futuras: `codigo/ia/` (etapa 6) y más arch
 - **Niveles:** 100 de experiencia para nivel 2, 300 para el 3, 600 para el 4… hasta el 20. Al subir aumentan la vida, la competencia y las habilidades.
 - **Guardado:** el combate forma parte de la partida; uno a medias se guarda y se recupera al continuar.
 - **Equilibrio:** `pruebas/combate.test.js` simula cientos de combates con un jugador automático y comprueba que cada encuentro se puede ganar en su nivel recomendado.
-- **Pendiente:** mejoras de atributo al subir de nivel y más conjuros (etapa 11); los encuentros saldrán del mapa en la etapa 5.
+- **Dados:** cada línea del registro muestra los dados tirados (el d20 dorado si es 20, rojo si es 1, apagado si se descarta por ventaja/desventaja) y la última tirada se ve en grande.
+- **Entrenamiento:** en la pestaña Combate se puede practicar contra cualquier encuentro, sin recompensas ni consecuencias.
+- **Pendiente:** mejoras de atributo al subir de nivel y más conjuros (etapa 11).
+
+## Cómo funciona el mundo
+
+- **Cinco continentes**, generados con la semilla de la partida (el mapa no se guarda: se regenera idéntico). Valdris (niveles 1–4), Sylvaren (3–7), Khazdur (5–10), Pyrhos (8–14) y Velmorth (12–20), donde yace el cadáver del padre de los dioses.
+- **Mapa:** 26 × 18 hexágonos por continente. Cada uno tiene una capital, 2 puertos, 3 pueblos, un santuario, 3 ruinas y 2 mazmorras. La dificultad crece con la distancia a la capital.
+- **Inicio:** todos empiezan en Valdris; la raza elige el pueblo (elfos y ecos, en el bosque; enanos y cenizos, en las colinas; humanos y medianos, en la capital).
+- **Niebla:** solo ves 2 casillas a tu alrededor (más desde colinas y montañas). Lo descubierto se recuerda.
+- **Viajar:** cada terreno cuesta sus horas. «Viajar aquí» busca el camino más corto por lo ya descubierto. Al entrar en una casilla puede salir un encuentro según el terreno (de noche, más). Cada día nuevo de viaje gasta una ración; sin raciones, el hambre quita un 10 % de la vida (nunca mata).
+- **Lugares:** posada (descanso pagado), mercado (comprar; vender a mitad de precio), barco (a los otros continentes, con días de travesía), santuario (descanso gratis). Fuera de los lugares seguros se puede acampar, con riesgo. Ruinas y mazmorras se exploran con un combate; si ganas, dan un tesoro y quedan despejadas. Visitar un lugar por primera vez da experiencia.
+- **Partida:** solo se guarda dónde estás, qué casillas has visto y qué lugares has visitado o limpiado (formato v4). Las partidas anteriores muestran un botón «Empezar el viaje».
 
 ## Cómo se guardan las partidas
 
@@ -155,7 +174,7 @@ npm test
 npm run probar-navegador
 ```
 
-El primer comando ejecuta las pruebas del núcleo. El segundo abre la página en Chromium y la usa como lo haría un jugador. La prueba en navegador ejecuta el guardado dos veces: con el almacenamiento del navegador y con una imitación de la base de datos de claude.ai. Además, la propia página ejecuta 14 comprobaciones cada vez que se abre y las muestra arriba a la izquierda.
+El primer comando ejecuta las pruebas del núcleo. El segundo abre la página en Chromium y la usa como lo haría un jugador. La prueba en navegador ejecuta el guardado dos veces: con el almacenamiento del navegador y con una imitación de la base de datos de claude.ai. Además, la propia página ejecuta 16 comprobaciones cada vez que se abre y las muestra arriba a la izquierda.
 
 ## Publicación
 

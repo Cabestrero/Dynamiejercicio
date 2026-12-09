@@ -14,6 +14,8 @@ import { interpretarSemilla } from '../nucleo/azar.js';
 import { crearPersonaje, problemasPersonaje } from '../sistemas/personaje.js';
 import { describirMomento } from '../sistemas/tiempo.js';
 import { darEquipoInicial } from '../sistemas/inventario.js';
+import { entrarEnMundo } from '../sistemas/mundo.js';
+import { crearMundo } from '../nucleo/estado.js';
 
 function semillaAleatoria() {
   const v = new Uint32Array(1);
@@ -94,6 +96,7 @@ export function montarVistaPersonaje({ contenedor, catalogo, juego, eventos, ges
         juego.cambiar('Crear personaje', (b) => {
           b.jugador = crearPersonaje(eleccion, catalogo);
           darEquipoInicial(b.jugador, catalogo);
+          entrarEnMundo(b, catalogo);
           b.meta.nombre = b.jugador.nombre;
           return b.jugador.nombre;
         });
@@ -113,7 +116,7 @@ export function montarVistaPersonaje({ contenedor, catalogo, juego, eventos, ges
       dibujarFicha(jugador, catalogo),
       h('div', { class: 'acciones-ficha' },
         h('p', { class: 'nota' }, 'Mientras el juego está en construcción puedes borrar el personaje para probar otras combinaciones.'),
-        botonConfirmar('Borrar personaje', () => juego.cambiar('Borrar personaje', (b) => { b.jugador = null; b.combate = null; }))),
+        botonConfirmar('Borrar personaje', () => juego.cambiar('Borrar personaje', (b) => { b.jugador = null; b.combate = null; b.mundo = crearMundo(); }))),
     );
   }
 

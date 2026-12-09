@@ -15,6 +15,7 @@ import { crearPersonaje, calcularFicha } from '../sistemas/personaje.js';
 import { darEquipoInicial, recibirObjeto } from '../sistemas/inventario.js';
 import { generarObjeto, nombreObjeto } from '../sistemas/objetos.js';
 import { iniciarCombate, actuar, opcionesJugador, cerrarCombate } from '../sistemas/combate.js';
+import { generarContinente, entrarEnMundo, mapaActual, mover, vecinos, motivoCasilla } from '../sistemas/mundo.js';
 
 export function autocomprobar({ datos, catalogo }) {
   const resultados = [];
@@ -165,6 +166,38 @@ export function autocomprobar({ datos, catalogo }) {
         cerrarCombate(e);
       }
       return `8 combates, ${rondas} rondas`;
+    });
+
+    probar('Los cinco continentes se generan igual con la misma semilla', () => {
+      let lugares = 0;
+      for (const id of catalogo.ordenContinentes) {
+        const a = generarContinente(77, id, catalogo);
+        const b = generarContinente(78, id, catalogo);
+        if (a.terreno.join() === b.terreno.join()) throw new Error(`${id}: semillas distintas dan el mismo mapa`);
+        if (a !== generarContinente(77, id, catalogo)) throw new Error(`${id}: el mapa no se reutiliza`);
+        if (a.distancia.some((d, i) => (d < 0) !== (a.terreno[i] === 'mar'))) throw new Error(`${id}: hay tierra inalcanzable`);
+        lugares += a.lugares.length;
+      }
+      return `5 continentes, ${lugares} lugares`;
+    });
+
+    probar('Se empieza el viaje y se camina por el mapa', () => {
+      const e = crearEstadoInicial({ semilla: 77 });
+      e.jugador = crearPersonaje({ nombre: 'Prueba', raza: 'humano', clase: 'guerrero', reparto: catalogo.clases.guerrero.repartoSugerido }, catalogo);
+      darEquipoInicial(e.jugador, catalogo);
+      entrarEnMundo(e, catalogo);
+      const az = crearAzar(e.azar);
+      const mapa = mapaActual(e, catalogo);
+      let pasos = 0;
+      for (let i = 0; i < 6 && !e.combate; i++) {
+        const { x, y } = e.mundo.posicion;
+        const libres = vecinos(x, y, mapa.ancho, mapa.alto).filter(([a, b]) => !motivoCasilla(mapa, a, b, catalogo));
+        mover(e, ...libres[i % libres.length], az, catalogo);
+        pasos += 1;
+        const problemas = validarEstado(e);
+        if (problemas.length) throw new Error(problemas[0]);
+      }
+      return `${pasos} pasos por ${mapa.nombre}`;
     });
   }
 

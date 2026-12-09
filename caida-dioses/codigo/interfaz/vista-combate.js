@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // INTERFAZ: VISTA «COMBATE»
-// Fuera de combate: estado del personaje, descanso y encuentros de
-// prueba (hasta que exista el mapa, etapa 5).
+// Fuera de combate: estado del personaje y combates de entrenamiento
+// (los de verdad salen en el mapa).
 // En combate: enemigos según su distancia, acciones del turno y el
 // registro con cada tirada. Las reglas están en sistemas/combate.js:
 // esta pantalla solo pregunta qué se puede hacer y lo muestra.
@@ -30,6 +30,7 @@ export function montarVistaCombate({ contenedor, catalogo: c, juego, eventos, au
   let seleccion = null;
   let aviso = { texto: '', clase: '' };
   let lineasVistas = 0; // para saber qué tiradas son nuevas y animarlas
+  let practicaAbierta = false;
 
   function hacer(descripcion, fn) {
     try {
@@ -55,6 +56,7 @@ export function montarVistaCombate({ contenedor, catalogo: c, juego, eventos, au
     const f = calcularFicha(j, c);
     const p = progresoNivel(j, c);
     const habilidades = habilidadesDe(j, c);
+    const enMundo = Boolean(estado.mundo.continente);
     const cansado = j.pv < f.pvMax.valor || habilidades.some((x) => usosRestantes(j, x) !== usosMaximos(x, j.nivel));
 
     const panel = h('section', { class: 'inv-bloque combate-estado' },
@@ -74,12 +76,16 @@ export function montarVistaCombate({ contenedor, catalogo: c, juego, eventos, au
           h('span', { class: 'coste' }, x.coste === 'adicional' ? ' · acción adicional' : ''),
           h('p', {}, x.descripcion));
       })),
-      h('div', { class: 'acciones' },
-        h('button', {
-          type: 'button', id: 'descansar', disabled: !cansado,
-          onclick: () => hacer('Descansar', (b) => descansar(b, c)),
-        }, `Descansar ${c.reglas.descanso.horas} horas`),
-        h('span', { class: 'nota' }, cansado ? 'Recupera toda la vida y los usos de las habilidades.' : 'Estás descansado.')));
+      enMundo
+        ? h('p', { class: 'nota', id: 'nota-descanso' }, cansado
+          ? 'Para recuperarte, descansa en el mapa: en una posada, en un santuario o acampando.'
+          : 'Estás descansado.')
+        : h('div', { class: 'acciones' },
+          h('button', {
+            type: 'button', id: 'descansar', disabled: !cansado,
+            onclick: () => hacer('Descansar', (b) => descansar(b, c)),
+          }, `Descansar ${c.reglas.descanso.horas} horas`),
+          h('span', { class: 'nota' }, cansado ? 'Recupera toda la vida y los usos de las habilidades.' : 'Estás descansado.')));
 
     const tarjetas = c.ordenEncuentros.map((id) => {
       const e = c.encuentros[id];
@@ -95,18 +101,23 @@ export function montarVistaCombate({ contenedor, catalogo: c, juego, eventos, au
         h('p', { class: 'enemigos-lista' }, e.enemigos.map((g) => `${g.cantidad} × ${c.enemigos[g.id].nombre}`).join(', ')),
         h('button', {
           type: 'button', class: 'principal', dataset: { luchar: id },
-          onclick: () => { seleccion = null; hacer(`Combate: ${e.nombre}`, (b, azar) => iniciarCombate(b, id, azar, c)); },
-        }, 'Luchar'));
+          onclick: () => { seleccion = null; hacer(`Entrenamiento: ${e.nombre}`, (b, azar) => iniciarCombate(b, id, azar, c, { origen: 'practica' })); },
+        }, 'Entrenar'));
     });
 
     contenedor.replaceChildren(...[
       h('header', { class: 'inv-cabecera' }, h('h2', {}, 'Combate')),
-      h('p', { class: 'nota' }, 'Hasta que exista el mapa (etapa 5), eliges aquí contra qué luchar. Perder no es la muerte: despiertas horas después con 1 PV y algo menos de oro.'),
+      h('p', { class: 'nota' }, 'Los combates de verdad ocurren al viajar por el ', h('a', { href: '#mapa' }, 'mapa'),
+        ' y al explorar ruinas y mazmorras. Perder no es la muerte: despiertas horas después con 1 PV y algo menos de oro.'),
       h('p', { class: `mensaje ${aviso.clase}`, role: 'status', id: 'mensaje-combate' }, aviso.texto),
       j.pv < f.pvMax.valor / 2 ? h('p', { class: 'mensaje mal' }, 'Estás malherido: conviene descansar antes de luchar.') : null,
       h('div', { class: 'preparacion' },
         panel,
-        h('section', { class: 'inv-bloque' }, h('h3', {}, 'Encuentros'), h('ul', { class: 'encuentros' }, tarjetas))),
+        h('section', { class: 'inv-bloque' },
+          h('details', { class: 'practica', id: 'practica', open: practicaAbierta, ontoggle: (ev) => { practicaAbierta = ev.target.open; } },
+            h('summary', {}, 'Entrenamiento'),
+            h('p', { class: 'nota' }, 'Combates de práctica contra cualquier encuentro del juego. No dan experiencia ni botín, y perder no tiene consecuencias.'),
+            h('ul', { class: 'encuentros' }, tarjetas)))),
     ].filter(Boolean));
   }
 
@@ -225,10 +236,13 @@ export function montarVistaCombate({ contenedor, catalogo: c, juego, eventos, au
 
   function dibujarResultado(r) {
     const datos = [];
-    if (r.tipo === 'victoria') {
+    if (r.practica) {
+      datos.push(h('li', {}, 'Entrenamiento: sin experiencia ni botín, y sin consecuencias.'));
+    } else if (r.tipo === 'victoria') {
+      if (r.despejado) datos.push(h('li', { class: 'subida' }, `${r.despejado} queda despejado.`));
       datos.push(h('li', {}, `Experiencia: +${r.xp}`));
       if (r.oro) datos.push(h('li', {}, `Oro: +${r.oro}`));
-      for (const o of r.objetos) datos.push(h('li', {}, 'Botín: ', h('span', { class: `rareza-${o.rareza}` }, o.nombre)));
+      for (const o of r.objetos) datos.push(h('li', {}, o.tesoro ? 'Tesoro: ' : 'Botín: ', h('span', { class: `rareza-${o.rareza}` }, o.nombre)));
       for (const n of r.niveles) datos.push(h('li', { class: 'subida' }, `¡Subes a nivel ${n}! Más vida, y tus habilidades mejoran.`));
     } else if (r.tipo === 'derrota') {
       datos.push(h('li', {}, `Despiertas ${r.horas} horas después con 1 PV.`));
@@ -241,7 +255,12 @@ export function montarVistaCombate({ contenedor, catalogo: c, juego, eventos, au
       h('ul', {}, datos),
       h('button', {
         type: 'button', class: 'principal', id: 'cerrar-combate',
-        onclick: () => { aviso = { texto: '', clase: '' }; hacer('Cerrar combate', (b) => { cerrarCombate(b); }); },
+        onclick: () => {
+          aviso = { texto: '', clase: '' };
+          const origen = juego.leer().combate?.origen;
+          hacer('Cerrar combate', (b) => { cerrarCombate(b); });
+          if (origen === 'mapa' || origen === 'lugar') location.hash = '#mapa';
+        },
       }, 'Continuar'));
   }
 

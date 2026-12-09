@@ -46,7 +46,8 @@ export function elegirAccion(estado, c) {
     if (o) return o.accion;
   }
   for (const id of GOLPES) { const o = hab(id, objetivo) ?? hab(id); if (o) return o.accion; }
-  if (lanzador) for (const id of TRUCOS) { const o = hab(id, objetivo) ?? hab(id); if (o) return o.accion; }
+  // Desde nivel 5 el truco del sacerdote (2d10+) pega más que su maza.
+  if (lanzador || (j.clase === 'sacerdote' && j.nivel >= 5)) for (const id of TRUCOS) { const o = hab(id, objetivo) ?? hab(id); if (o) return o.accion; }
   const ataque = de((a) => a.tipo === 'atacar' && a.mano === 'principal' && a.objetivo === objetivo)
     ?? de((a) => a.tipo === 'atacar' && a.mano === 'principal');
   if (ataque) return ataque.accion;

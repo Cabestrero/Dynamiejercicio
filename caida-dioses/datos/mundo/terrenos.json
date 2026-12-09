@@ -1,0 +1,125 @@
+{
+  "nota": "horas: lo que cuesta entrar en una casilla de este terreno. peligro: probabilidad de encuentro al entrar (de noche ×1,5). vista: casillas extra que se ven desde aquí. color: cómo se pinta en el mapa. poblable: se pueden fundar pueblos y ciudades.",
+  "lista": [
+    {
+      "id": "mar",
+      "nombre": "Mar",
+      "color": "#1d3a4f",
+      "transitable": false,
+      "horas": 0,
+      "peligro": 0,
+      "vista": 0,
+      "poblable": false
+    },
+    {
+      "id": "llanura",
+      "nombre": "Llanura",
+      "color": "#7d9a55",
+      "transitable": true,
+      "horas": 2,
+      "peligro": 0.08,
+      "vista": 0,
+      "descripcion": "Campos abiertos y caminos de carros.",
+      "poblable": true
+    },
+    {
+      "id": "bosque",
+      "nombre": "Bosque",
+      "color": "#3f6b3d",
+      "transitable": true,
+      "horas": 3,
+      "peligro": 0.14,
+      "vista": 0,
+      "descripcion": "Árboles viejos. Se avanza despacio y no se ve lejos.",
+      "poblable": true
+    },
+    {
+      "id": "colinas",
+      "nombre": "Colinas",
+      "color": "#9a8a57",
+      "transitable": true,
+      "horas": 3,
+      "peligro": 0.12,
+      "vista": 1,
+      "descripcion": "Lomas desde las que se divisa el terreno.",
+      "poblable": true
+    },
+    {
+      "id": "montana",
+      "nombre": "Montaña",
+      "color": "#7b7470",
+      "transitable": true,
+      "horas": 5,
+      "peligro": 0.18,
+      "vista": 2,
+      "descripcion": "Sendas de cabras y cornisas. Lento, pero se ve todo.",
+      "poblable": false
+    },
+    {
+      "id": "pantano",
+      "nombre": "Pantano",
+      "color": "#4e6150",
+      "transitable": true,
+      "horas": 4,
+      "peligro": 0.18,
+      "vista": 0,
+      "descripcion": "Agua hasta las rodillas y cosas que se mueven debajo.",
+      "poblable": false
+    },
+    {
+      "id": "tundra",
+      "nombre": "Tundra",
+      "color": "#8e9a8a",
+      "transitable": true,
+      "horas": 3,
+      "peligro": 0.12,
+      "vista": 0,
+      "descripcion": "Tierra helada y musgo. Frío constante.",
+      "poblable": true
+    },
+    {
+      "id": "nieve",
+      "nombre": "Nieve",
+      "color": "#c9d3d8",
+      "transitable": true,
+      "horas": 4,
+      "peligro": 0.16,
+      "vista": 0,
+      "descripcion": "Nieve hasta la cintura. Cada paso cuesta.",
+      "poblable": true
+    },
+    {
+      "id": "glaciar",
+      "nombre": "Glaciar",
+      "color": "#a9c6d6",
+      "transitable": true,
+      "horas": 5,
+      "peligro": 0.2,
+      "vista": 1,
+      "descripcion": "Hielo azul y grietas. Aquí cayó el padre de los dioses.",
+      "poblable": false
+    },
+    {
+      "id": "ceniza",
+      "nombre": "Llanura de ceniza",
+      "color": "#5d5552",
+      "transitable": true,
+      "horas": 3,
+      "peligro": 0.16,
+      "vista": 0,
+      "descripcion": "Ceniza gris que nunca termina de caer.",
+      "poblable": true
+    },
+    {
+      "id": "volcan",
+      "nombre": "Volcán",
+      "color": "#7a3a2c",
+      "transitable": true,
+      "horas": 5,
+      "peligro": 0.22,
+      "vista": 2,
+      "descripcion": "Roca negra y ríos de fuego. Calor insoportable.",
+      "poblable": false
+    }
+  ]
+}

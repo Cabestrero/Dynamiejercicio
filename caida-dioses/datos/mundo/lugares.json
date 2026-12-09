@@ -1,0 +1,22 @@
+{
+  "nota": "Tipos de lugar del mapa. cuantos: cuántos genera cada continente. seguro: sin encuentros al entrar. servicios: posada (descanso pagado), mercado (comprar y vender), barco (viajar a otro continente), templo (descanso gratis). posada: precio base de una noche (× precios del continente). xp: experiencia por visitarlo por primera vez (× nivel mínimo del continente). tienda: lo que se vende; «equipo» añade todas las armas y armaduras corrientes.",
+  "lista": [
+    { "id": "capital", "nombre": "Capital", "simbolo": "♜", "cuantos": 1, "seguro": true, "servicios": ["posada", "mercado"], "posada": 10, "xp": 15,
+      "tienda": { "objetos": ["pocion_menor", "pocion", "antidoto", "raciones", "antorcha", "cuerda"], "equipo": true },
+      "descripcion": "La ciudad más grande del continente. Murallas, mercado y posadas." },
+    { "id": "puerto", "nombre": "Puerto", "simbolo": "⚓", "cuantos": 2, "seguro": true, "servicios": ["posada", "mercado", "barco"], "posada": 8, "xp": 10,
+      "tienda": { "objetos": ["pocion_menor", "antidoto", "raciones", "cuerda", "antorcha"] },
+      "descripcion": "Muelles, tabernas y barcos que zarpan hacia los otros continentes." },
+    { "id": "pueblo", "nombre": "Pueblo", "simbolo": "⌂", "cuantos": 3, "seguro": true, "servicios": ["posada", "mercado"], "posada": 5, "xp": 10,
+      "tienda": { "objetos": ["pocion_menor", "antidoto", "raciones", "antorcha"] },
+      "descripcion": "Unas pocas casas, una posada y alguien que vende lo básico." },
+    { "id": "santuario", "nombre": "Santuario", "simbolo": "✦", "cuantos": 1, "seguro": true, "servicios": ["templo"], "xp": 25,
+      "descripcion": "Un lugar sagrado de antes de la caída. Aquí se puede descansar sin peligro." },
+    { "id": "ruinas", "nombre": "Ruinas", "simbolo": "Ω", "cuantos": 3, "seguro": false, "explorable": true, "nivelExtra": 0, "xp": 15,
+      "descripcion": "Restos de un templo o una aldea. Algo vive dentro, y quizá queda algo de valor." },
+    { "id": "mazmorra", "nombre": "Mazmorra", "simbolo": "☠", "cuantos": 2, "seguro": false, "explorable": true, "nivelExtra": 1, "xp": 25,
+      "descripcion": "Criptas, cuevas o fortalezas hundidas. Más peligro y mejor tesoro." },
+    { "id": "cadaver", "nombre": "Cadáver divino", "simbolo": "✝", "cuantos": 0, "seguro": true, "servicios": [], "xp": 100,
+      "descripcion": "El cuerpo del padre de los dioses, grande como una montaña. Su secreto se desvelará más adelante en la campaña." }
+  ]
+}

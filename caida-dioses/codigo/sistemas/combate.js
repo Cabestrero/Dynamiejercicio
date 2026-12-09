@@ -391,6 +391,14 @@ function terminar(estado, tipo, azar, c) {
   k.recursos = null;
   const enemigos = Object.values(k.luchadores).filter((l) => l.bando === 'enemigo');
 
+  if (k.origen === 'practica') {
+    // Entrenamiento: ni experiencia ni botín, pero tampoco castigo al perder.
+    if (tipo === 'derrota') j.pv = Math.max(1, j.pv);
+    k.resultado = { tipo, practica: true, xp: 0, oro: 0, objetos: [], niveles: [], oroPerdido: 0, horas: 0 };
+    anotar(k, tipo === 'victoria' ? '¡Victoria! (entrenamiento: sin recompensa)' : tipo === 'derrota' ? 'Te rindes. Era solo un entrenamiento.' : 'Te retiras del entrenamiento.', tipo === 'derrota' ? 'mal' : 'bien');
+    return;
+  }
+
   if (tipo === 'victoria') {
     const muertos = enemigos.filter((l) => l.fuera === 'muerto');
     const huidos = enemigos.filter((l) => l.fuera === 'huido');
@@ -408,11 +416,26 @@ function terminar(estado, tipo, azar, c) {
         objetos.push({ uid, nombre: nombreObjeto({ ...inst, cantidad: 1 }, c), rareza: inst.rareza });
       }
     }
+    // Lugar del mapa limpiado: queda despejado y se lleva su tesoro.
+    const g = k.alGanar;
+    let tesoro = false;
+    if (g?.lugar) {
+      estado.mundo.lugares[g.lugar] = { visitado: true, despejado: true };
+      if (g.oro) oro += azar.tirar(g.oro).total;
+      if (g.tesoro) {
+        const uid = recibirObjeto(j, generarObjeto(azar, c, { rareza: g.tesoro }), c);
+        const inst = buscarObjeto(j, uid);
+        objetos.push({ uid, nombre: nombreObjeto({ ...inst, cantidad: 1 }, c), rareza: inst.rareza, tesoro: true });
+      }
+      tesoro = true;
+    }
     j.oro += oro;
     const niveles = ganarExperiencia(j, xp, c);
     k.resultado = { tipo, xp, oro, objetos, niveles };
+    if (tesoro) k.resultado.despejado = g.nombre ?? g.lugar;
     anotar(k, `¡Victoria! Ganas ${xp} de experiencia${oro ? ` y ${oro} de oro` : ''}.`, 'bien');
-    for (const o of objetos) anotar(k, `Botín: ${o.nombre}.`, 'bien');
+    if (tesoro) anotar(k, `${g.nombre ?? 'El lugar'} queda despejado.`, 'bien');
+    for (const o of objetos) anotar(k, `${o.tesoro ? 'Tesoro' : 'Botín'}: ${o.nombre}.`, 'bien');
     for (const n of niveles) anotar(k, `¡Subes a nivel ${n}!`, 'bien');
   } else if (tipo === 'derrota') {
     const perdido = Math.floor(j.oro * c.reglas.derrota.oroPerdido);

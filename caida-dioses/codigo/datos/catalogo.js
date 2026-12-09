@@ -11,6 +11,7 @@ export const ARCHIVOS = [
   'juego', 'atributos', 'reglas', 'razas', 'clases',
   'objetos/rarezas', 'objetos/propiedades', 'objetos/armas', 'objetos/armaduras', 'objetos/otros', 'objetos/legendarios',
   'habilidades', 'enemigos', 'encuentros',
+  'mundo/terrenos', 'mundo/continentes', 'mundo/lugares',
 ];
 
 const CATEGORIA_A_TIPO = { ligera: 'armadura', media: 'armadura', pesada: 'armadura', escudo: 'escudo' };
@@ -41,6 +42,11 @@ export async function cargarCatalogo(leer) {
     enemigos: porId(crudo.enemigos.lista),
     encuentros: porId(crudo.encuentros.lista),
     ordenEncuentros: crudo.encuentros.lista.map((e) => e.id),
+    terrenos: porId(crudo['mundo/terrenos'].lista),
+    continentes: porId(crudo['mundo/continentes'].lista),
+    ordenContinentes: crudo['mundo/continentes'].lista.map((x) => x.id),
+    continenteInicial: crudo['mundo/continentes'].inicial,
+    tiposLugar: porId(crudo['mundo/lugares'].lista),
   };
   return catalogo;
 }
@@ -111,6 +117,58 @@ export function validarCatalogo(c) {
   }
   p.push(...problemasObjetos(c));
   p.push(...problemasCombate(c));
+  p.push(...problemasMundo(c));
+  return p;
+}
+
+const SERVICIOS = ['posada', 'mercado', 'barco', 'templo'];
+
+function problemasMundo(c) {
+  const p = [];
+  const m = c.reglas?.mundo;
+  if (!m || !(m.ancho >= 10 && m.alto >= 8 && m.vista >= 1 && m.mar > 0 && m.mar < 0.8)) p.push('reglas.json: falta o no es válido el bloque «mundo»');
+  const terrenos = c.terrenos ?? {};
+  if (!terrenos.mar || terrenos.mar.transitable) p.push('terrenos.json: falta el terreno «mar» (no transitable)');
+  for (const [id, t] of Object.entries(terrenos)) {
+    if (!t.nombre || !/^#[0-9a-f]{6}$/i.test(t.color ?? '')) p.push(`terreno «${id}»: falta nombre o color`);
+    if (t.transitable && !(Number.isInteger(t.horas) && t.horas >= 1)) p.push(`terreno «${id}»: horas no válidas`);
+    if (!(t.peligro >= 0 && t.peligro < 1)) p.push(`terreno «${id}»: peligro no válido`);
+  }
+  if (!c.continentes?.[c.continenteInicial]) p.push('continentes.json: el continente inicial no existe');
+  for (const [id, k] of Object.entries(c.continentes ?? {})) {
+    const donde = `continente «${id}»`;
+    if (!k.nombre || !k.descripcion) p.push(`${donde}: falta nombre o descripción`);
+    if (!Array.isArray(k.nivel) || k.nivel[0] > k.nivel[1] || k.nivel[0] < 1) p.push(`${donde}: niveles no válidos`);
+    if (!Number.isInteger(k.pasaje) || !(k.precios > 0)) p.push(`${donde}: pasaje o precios no válidos`);
+    if (!k.biomas?.length || k.biomas.at(-1).eMin !== undefined || k.biomas.at(-1).mMin !== undefined) p.push(`${donde}: la última regla de biomas debe valer para todo`);
+    for (const b of k.biomas ?? []) if (!terrenos[b.t] || b.t === 'mar') p.push(`${donde}: terreno de bioma no válido «${b.t}»`);
+    for (const [raza, t] of Object.entries(k.inicioPorRaza ?? {})) if (!c.razas[raza] || !terrenos[t]) p.push(`${donde}: inicio de raza no válido`);
+    for (const r of ['ruinas', 'mazmorra']) if (!c.rarezas[k.tesoro?.[r]]) p.push(`${donde}: rareza del tesoro de ${r} no válida`);
+    if (!DADOS.test(k.tesoro?.oro ?? '')) p.push(`${donde}: oro del tesoro no válido`);
+    if (!(k.silabas?.inicio?.length >= 3 && k.silabas?.fin?.length >= 3)) p.push(`${donde}: faltan sílabas para los nombres`);
+  }
+  for (const t of ['capital', 'puerto', 'pueblo', 'santuario', 'ruinas', 'mazmorra', 'cadaver']) {
+    if (!c.tiposLugar?.[t]) p.push(`lugares.json: falta el tipo «${t}»`);
+  }
+  for (const [id, l] of Object.entries(c.tiposLugar ?? {})) {
+    const donde = `lugar «${id}»`;
+    if (!l.nombre || !l.simbolo || !l.descripcion) p.push(`${donde}: falta nombre, símbolo o descripción`);
+    if (!Number.isInteger(l.cuantos) || l.cuantos < 0) p.push(`${donde}: cuantos no válido`);
+    for (const s of l.servicios ?? []) if (!SERVICIOS.includes(s)) p.push(`${donde}: servicio desconocido «${s}»`);
+    if ((l.servicios ?? []).includes('posada') && !Number.isInteger(l.posada)) p.push(`${donde}: falta el precio de la posada`);
+    for (const o of l.tienda?.objetos ?? []) if (!c.objetos[o]) p.push(`${donde}: la tienda vende un objeto desconocido «${o}»`);
+  }
+  for (const [id, e] of Object.entries(c.encuentros ?? {})) {
+    for (const t of e.terrenos ?? []) if (!terrenos[t]) p.push(`encuentro «${id}»: terreno desconocido «${t}»`);
+    for (const l of e.lugares ?? []) if (!c.tiposLugar?.[l]?.explorable) p.push(`encuentro «${id}»: lugar no explorable «${l}»`);
+    if (!Array.isArray(e.terrenos) || !Array.isArray(e.lugares)) p.push(`encuentro «${id}»: faltan terrenos o lugares`);
+  }
+  // Cada terreno de cada continente tiene algún encuentro que pueda salir.
+  for (const k of Object.values(c.continentes ?? {})) {
+    for (const b of k.biomas ?? []) {
+      if (!Object.values(c.encuentros ?? {}).some((e) => e.terrenos?.includes(b.t))) p.push(`terreno «${b.t}»: ningún encuentro puede salir allí`);
+    }
+  }
   return p;
 }
 
