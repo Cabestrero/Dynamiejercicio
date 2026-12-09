@@ -202,6 +202,10 @@ try {
     await p.goto(url);
     await p.waitForSelector('#nueva-partida', { timeout: 15000 });
     comprobar(await p.isVisible('#personaje') && !(await p.isVisible('#app')), '[personaje] la vista por defecto es Personaje');
+    if (capturas) await p.screenshot({ path: `${capturas}/carga.png` });
+    await p.waitForSelector('#pantalla-carga', { state: 'hidden', timeout: 8000 });
+    comprobar(true, '[carga] la pantalla de carga se retira sola cuando el juego está listo');
+    comprobar(await p.locator('.emblema use').count() === 1 && await p.locator('#sello').count() === 1, '[carga] la cabecera muestra el sello del juego');
     comprobar(await p.locator('#continuar').count() === 0, '[personaje] sin partidas guardadas no se ofrece Continuar');
 
     await p.click('#nueva-partida');
@@ -212,6 +216,8 @@ try {
     await p.click('#paso-siguiente');
     await p.click('.tarjeta[data-id=mago]');
     comprobar(/Elfo · Mago · nivel 1/.test(await p.textContent('.vista-previa')), '[personaje] la vista previa se construye en vivo');
+    comprobar(await p.locator('.tarjeta svg.avatar').count() === 8, '[gráficos] cada clase se elige viendo su avatar');
+    comprobar(await p.locator('.vista-previa svg.avatar').count() === 1, '[gráficos] la vista previa muestra el avatar elegido');
     await p.click('#paso-siguiente');
 
     comprobar(await p.textContent('#puntos-restantes') === '27', '[personaje] empiezan 27 puntos por repartir');
@@ -234,6 +240,7 @@ try {
     await p.click('#crear-personaje');
     await p.waitForSelector('.ficha-cabecera h3');
     comprobar(await p.textContent('.ficha-cabecera h3') === "Ithil d'Aren", '[personaje] ficha creada con su nombre');
+    comprobar(/Elfo, mago/.test(await p.getAttribute('.ficha-cabecera svg.avatar', 'aria-label')), '[gráficos] la ficha muestra el avatar del elfo mago');
     // Elfo mago: CON 14−1=13 (+1) → 6+1 = 7 PV; DES 13+2=15 (+2) → defensa 12; iniciativa +2 +1 Sentidos agudos
     comprobar(/13 \/ 13/.test(await p.textContent('.vida-texto')), '[personaje] vida 13/13 (d6 + 1 de Constitución + 6 de aguante de héroe)');
     comprobar(/^Defensa12/.test(await p.textContent('[data-cifra=defensa]')), '[personaje] defensa 12 (10 + 2 de Destreza)');
@@ -257,6 +264,7 @@ try {
     await p.waitForSelector('.inventario');
     comprobar(await p.textContent('[data-dato=oro] dd') === '15', '[inventario] oro inicial del mago: 15');
     comprobar(/Bastón/.test(await p.textContent('[data-ranura=armaPrincipal]')), '[inventario] bastón en la mano principal');
+    comprobar(await p.locator('.lista-objetos .icono-objeto svg').count() >= 3, '[gráficos] los objetos de la mochila llevan icono');
     comprobar(await p.locator('#recibir-equipo').count() === 0, '[inventario] un personaje nuevo ya trae su equipo');
     await p.click('.herramientas summary');
     await p.selectOption('#prueba-rareza', 'legendaria');
@@ -355,6 +363,7 @@ try {
     await p.click('[data-ir=aventura]');
     await p.waitForSelector('#relato:not([hidden])');
     comprobar(await p.isVisible('#barra-estado') && /PV/.test(await p.textContent('#barra-estado')), '[aventura] la barra de estado muestra vida, oro y lugar');
+    comprobar(await p.locator('#barra-estado svg.avatar').count() === 1, '[gráficos] la barra de estado lleva el avatar del personaje');
     comprobar(await p.isVisible('#relato'), '[relato] el relato se ve en la pestaña Aventura');
     await p.waitForFunction(() => document.getElementById('escena-actual')?.dataset.autor === 'Claude', null, { timeout: 5000 });
     comprobar(/Narración de prueba/.test(await p.textContent('#escena-actual')), '[relato] Claude narra la última escena');

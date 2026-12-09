@@ -6,6 +6,7 @@
 // que se guarda sola y no puede dejar la partida a medias.
 // ─────────────────────────────────────────────────────────────
 
+import { icono } from './graficos.js';
 import { h, botonConfirmar } from './dom.js';
 import { textoDano } from './ficha.js';
 import { calcularFicha, problemasPersonaje } from '../sistemas/personaje.js';
@@ -98,7 +99,7 @@ export function montarVistaInventario({ contenedor, catalogo: c, juego, eventos,
         return h('li', { dataset: { ranura: r } },
           h('span', { class: 'ranura-nombre' }, NOMBRE_RANURA[r]),
           inst
-            ? h('button', { type: 'button', class: 'enlace', onclick: () => { seleccion = inst.uid; dibujar(); } }, nombreConRareza(inst))
+            ? h('button', { type: 'button', class: 'enlace con-icono', onclick: () => { seleccion = inst.uid; dibujar(); } }, icono(inst, c, { tam: 24 }), nombreConRareza(inst))
             : h('span', { class: 'vacia' }, 'vacía'),
           inst ? h('button', { type: 'button', class: 'pequeno', dataset: { quitar: r }, onclick: () => hacer(`Quitar ${nombreObjeto(inst, c)}`, (j) => { quitarRanura(j, r, c); return `Te quitas ${nombreObjeto(inst, c)}.`; }) }, 'Quitar') : null,
         );
@@ -131,6 +132,7 @@ export function montarVistaInventario({ contenedor, catalogo: c, juego, eventos,
               type: 'button', class: 'objeto', dataset: { uid: o.uid }, 'aria-current': o.uid === seleccion ? 'true' : null,
               onclick: () => { seleccion = o.uid; dibujar(); },
             },
+            icono(o, c, { tam: 30 }),
             nombreConRareza(o, { class: `rareza-${o.rareza} objeto-nombre` }),
             o.cantidad > 1 ? h('span', { class: 'cantidad' }, `×${o.cantidad}`) : null,
             ranura ? h('span', { class: 'insignia' }, 'Equipado') : null,
@@ -202,7 +204,7 @@ export function montarVistaInventario({ contenedor, catalogo: c, juego, eventos,
     acciones.push(botonConfirmar(inst.cantidad > 1 ? 'Tirar todos' : 'Tirar', () => hacer(`Tirar ${nombre}`, (j) => { tirarObjeto(j, inst.uid, c); return `Tiras ${nombre}.`; })));
 
     return h('section', { class: `inv-bloque detalle marco-${inst.rareza}` },
-      h('h3', {}, nombreConRareza(inst)),
+      h('h3', { class: 'con-icono' }, icono(inst, c, { tam: 44 }), nombreConRareza(inst)),
       h('p', { class: 'detalle-sub' },
         h('span', { class: `rareza-${inst.rareza} etiqueta-rareza` }, rareza.nombre),
         ` · ${NOMBRE_TIPO[b.tipo]}${inst.unico ? ` · basado en ${b.nombre.toLowerCase()}` : ''}${ranura ? ` · equipado en ${NOMBRE_RANURA[ranura].toLowerCase()}` : ''}`),

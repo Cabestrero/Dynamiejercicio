@@ -4,6 +4,7 @@
 // quién eres, tu vida, tu oro, el momento y dónde estás.
 // ─────────────────────────────────────────────────────────────
 
+import { avatar } from './graficos.js';
 import { h } from './dom.js';
 import { calcularFicha } from '../sistemas/personaje.js';
 import { describirMomento } from '../sistemas/tiempo.js';
@@ -27,6 +28,7 @@ export function montarBarraEstado({ contenedor, catalogo: c, juego, eventos, aut
     }
     const noche = estado.mundo.continente && esDeNoche(estado.tiempo, c);
     contenedor.replaceChildren(...[
+      avatar(j, c, { tam: 38, clase: 'be-avatar' }),
       h('span', { class: 'be-quien' }, h('strong', {}, j.nombre), ` ${c.razas[j.raza].nombre.toLowerCase()} ${c.clases[j.clase].nombre.toLowerCase()}, nivel ${j.nivel}`),
       h('span', { class: `be-vida${pct <= 35 ? ' baja' : ''}`, title: 'Puntos de vida', dataset: { dato: 'pv-mapa' } },
         h('span', { class: 'be-barra', 'aria-hidden': 'true' }, h('span', { style: `width:${pct}%` })),

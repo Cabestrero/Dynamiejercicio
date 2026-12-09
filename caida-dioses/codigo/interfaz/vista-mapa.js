@@ -6,6 +6,7 @@
 // Las reglas están en sistemas/mundo.js: aquí solo se muestran.
 // ─────────────────────────────────────────────────────────────
 
+import { icono } from './graficos.js';
 import { h } from './dom.js';
 import { calcularFicha } from '../sistemas/personaje.js';
 import { nombreObjeto, baseDe } from '../sistemas/objetos.js';
@@ -188,7 +189,7 @@ export function montarVistaMapa({ contenedor, catalogo: c, juego, eventos, autog
     const j = estado.jugador;
     const lista = tienda(estado, c);
     const fila = (a) => h('li', {},
-      h('span', {}, a.nombre), ' ',
+      icono(a.id, c, { tam: 24 }), h('span', {}, a.nombre), ' ',
       boton(`Comprar · ${a.precio}`, () => hacer(`Comprar ${a.nombre}`, (b) => comprar(b, a.id, c)), { dataset: { comprar: a.id }, disabled: j.oro < a.precio }));
     const basicos = lista.filter((a) => !['arma', 'armadura', 'escudo'].includes(a.tipo));
     const equipo = lista.filter((a) => ['arma', 'armadura', 'escudo'].includes(a.tipo));
@@ -201,7 +202,7 @@ export function montarVistaMapa({ contenedor, catalogo: c, juego, eventos, autog
       h('h4', {}, 'Vender'),
       vendibles.length
         ? h('ul', { class: 'lista-tienda' }, vendibles.map((o) => h('li', {},
-          h('span', { class: `rareza-${o.rareza}` }, nombreObjeto(o, c)), ' ',
+          icono(o, c, { tam: 24 }), h('span', { class: `rareza-${o.rareza}` }, nombreObjeto(o, c)), ' ',
           boton(`Vender · ${precioVenta(o, c)}`, () => hacer(`Vender ${baseDe(o, c).nombre}`, (b) => vender(b, o.uid, c)), { dataset: { vender: o.uid } }))))
         : h('p', { class: 'nota' }, 'No llevas nada que vender (lo que tienes puesto no se vende).'));
   }

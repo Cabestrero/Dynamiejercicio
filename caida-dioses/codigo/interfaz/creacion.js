@@ -6,6 +6,7 @@
 // A la derecha, la ficha se va construyendo en vivo.
 // ─────────────────────────────────────────────────────────────
 
+import { avatar } from './graficos.js';
 import { h } from './dom.js';
 import { dibujarFicha } from './ficha.js';
 import {
@@ -49,6 +50,7 @@ export function montarCreacion({ contenedor, catalogo, alCrear }) {
           type: 'button', class: 'tarjeta', role: 'radio', 'aria-checked': String(elegido === id), dataset: { id },
           onclick: () => { borrador[clave] = id; dibujar(); },
         },
+        avatar(clave === 'raza' ? { raza: id, clase: borrador.clase ?? 'explorador' } : { raza: borrador.raza ?? 'humano', clase: id }, catalogo, { tam: 64, clase: 'tarjeta-avatar' }),
         h('strong', {}, x.nombre),
         h('span', { class: 'tarjeta-resumen' }, x.resumen),
         h('span', { class: 'tarjeta-extra' }, detalle(x)));

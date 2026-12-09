@@ -45,6 +45,7 @@ async function cargarDatos(ruta) {
 
 async function arrancar() {
   const catalogo = await cargarCatalogo((nombre) => cargarDatos(`datos/${nombre}.json`));
+  window.__carga?.paso('Despertando el mundo…', 0.45);
   const datos = catalogo.juego;
 
   const eventos = crearEventos({
@@ -61,6 +62,7 @@ async function arrancar() {
   });
 
   const comprobaciones = autocomprobar({ datos, catalogo });
+  window.__carga?.paso('Buscando tus partidas…', 0.7);
   activarVistas({ porDefecto: 'personaje' });
 
   montarTaller({ raiz: document.getElementById('app'), datos, juego, eventos, comprobaciones });
@@ -71,6 +73,7 @@ async function arrancar() {
   // Guardado: se conecta después de mostrar la pantalla (puede tardar).
   usarCapacidad('downloads'); // se pide ya para que exportar responda al instante
   const { almacen, tipo } = await conectarAlmacen();
+  window.__carga?.paso('Preparando la aventura…', 0.9);
   const gestor = crearGestorGuardado({ almacen, eventos });
   const autoguardado = activarAutoguardado({ juego, eventos, gestor });
   montarVistaPersonaje({ contenedor: document.getElementById('personaje'), catalogo, juego, eventos, gestor, autoguardado });
@@ -90,6 +93,7 @@ async function arrancar() {
   montarVistaCombate({ contenedor: document.getElementById('combate'), catalogo, juego, eventos, autoguardado });
   await montarPanelGuardado({ juego, eventos, gestor, tipo });
   eventos.emitir('guardado:listo', { descripcion: `almacén: ${tipo}` });
+  window.__carga?.listo();
 }
 
 arrancar().catch((error) => {

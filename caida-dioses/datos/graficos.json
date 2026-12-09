@@ -1,0 +1,38 @@
+{
+  "nota": "Colores de los avatares (por raza y por clase) e icono de cada objeto. Los dibujos están en codigo/interfaz/dibujos.js; aquí solo se eligen colores y formas.",
+  "razas": {
+    "humano":  { "piel": "#d9a57c", "sombra": "#b9825c", "pelo": "#5a3a22", "peinado": "corto", "orejas": "redondas", "cabeza": [15, 18], "ojos": "#2b1a0e" },
+    "elfo":    { "piel": "#ebc9a4", "sombra": "#c9a47e", "pelo": "#e3cd8a", "peinado": "largo", "orejas": "puntiagudas", "cabeza": [13.5, 18.5], "ojos": "#2f5a3a" },
+    "enano":   { "piel": "#cf9470", "sombra": "#a8704f", "pelo": "#a8461c", "peinado": "corto", "orejas": "redondas", "cabeza": [17, 16.5], "ojos": "#2b1a0e", "barba": true },
+    "mediano": { "piel": "#e2b38b", "sombra": "#c08e66", "pelo": "#7a4a22", "peinado": "rizado", "orejas": "redondas", "cabeza": [15.5, 16], "ojos": "#3a2414", "mofletes": true },
+    "cenizo":  { "piel": "#8f8a86", "sombra": "#6c6764", "pelo": "#1d1818", "peinado": "corto", "orejas": "redondas", "cabeza": [14.5, 18], "ojos": "#ff8a3d", "cuernos": true, "grietas": true },
+    "eco":     { "piel": "#d3e3ec", "sombra": "#a9c0ce", "pelo": "#f3f7fb", "peinado": "largo", "orejas": "redondas", "cabeza": [14, 18], "ojos": "#9fe9ff", "brillo": true }
+  },
+  "clases": {
+    "guerrero":   { "fondo": "#5e1712", "ropa": "#8a8f96", "adorno": "#c9a24a", "tocado": "yelmo", "pecho": "malla", "simbolo": "espadas" },
+    "picaro":     { "fondo": "#1f2a24", "ropa": "#3d3532", "adorno": "#8a6a3a", "tocado": "capucha", "tela": "#2c2624", "embozo": true, "pecho": "correa", "simbolo": "dagas" },
+    "mago":       { "fondo": "#1c2a52", "ropa": "#2c4f8c", "adorno": "#d6a640", "tocado": "sombrero", "tela": "#22407a", "pecho": "cuello", "simbolo": "estrellas" },
+    "sacerdote":  { "fondo": "#4d3a17", "ropa": "#ece3cc", "adorno": "#d6a640", "tocado": "capucha", "tela": "#e2d7bb", "pecho": "sol", "simbolo": "rayos" },
+    "explorador": { "fondo": "#24391f", "ropa": "#56703a", "adorno": "#8a5a2c", "tocado": "capucha", "tela": "#41592b", "pecho": "correa", "simbolo": "arco" },
+    "paladin":    { "fondo": "#22355f", "ropa": "#c3c7cd", "adorno": "#d6a640", "tocado": "diadema", "pecho": "cruz", "simbolo": "halo" },
+    "bardo":      { "fondo": "#55203f", "ropa": "#9e2a22", "adorno": "#d6a640", "tocado": "gorro", "tela": "#2c4f8c", "pecho": "botones", "simbolo": "laud" },
+    "brujo":      { "fondo": "#1b1226", "ropa": "#3b2350", "adorno": "#7ad07a", "tocado": "capucha", "tela": "#2a1a3a", "pecho": "ojo", "simbolo": "llamas", "ojosBrillan": "#8ef08e" }
+  },
+  "iconos": {
+    "daga": "daga", "garrote": "garrote", "hoz": "hoz", "martillo_ligero": "martillo", "hacha_mano": "hacha", "maza": "maza",
+    "baston": "baston", "lanza": "lanza", "jabalina": "lanza", "clava_grande": "garrote", "honda": "honda", "arco_corto": "arco",
+    "ballesta_ligera": "ballesta", "espada_corta": "espada", "cimitarra": "espada", "latigo": "latigo", "estoque": "espada",
+    "espada_larga": "espada", "hacha_batalla": "hacha", "martillo_guerra": "martillo", "mangual": "maza", "lucero_alba": "maza",
+    "tridente": "tridente", "alabarda": "alabarda", "mandoble": "mandoble", "gran_hacha": "gran_hacha", "maul": "martillo",
+    "arco_largo": "arco", "ballesta_pesada": "ballesta",
+    "acolchada": "ropa_ligera", "cuero": "ropa_ligera", "cuero_tachonado": "ropa_ligera", "pieles": "ropa_ligera",
+    "camisote_mallas": "malla", "escamas": "malla", "coraza": "coraza", "media_armadura": "coraza",
+    "anillas": "malla", "cota_mallas": "malla", "bandas": "coraza", "placas": "coraza",
+    "escudo": "escudo", "escudo_torre": "escudo_torre",
+    "amuleto": "amuleto", "anillo": "anillo",
+    "pocion_menor": "pocion", "pocion": "pocion", "pocion_mayor": "pocion", "pocion_superior": "pocion",
+    "lagrima_divina": "lagrima", "antidoto": "antidoto", "raciones": "raciones", "antorcha": "antorcha", "cuerda": "cuerda",
+    "herramientas_ladron": "ganzuas", "simbolo_sagrado": "simbolo", "libro_conjuros": "libro"
+  },
+  "liquidos": { "pocion_menor": "#d9503c", "pocion": "#c8323a", "pocion_mayor": "#b8285e", "pocion_superior": "#8a3ad0" }
+}

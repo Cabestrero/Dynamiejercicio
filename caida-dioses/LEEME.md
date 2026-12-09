@@ -30,6 +30,7 @@ caida-dioses/
 │   ├── juego.json          Título, versión y etapa
 │   ├── improvisar.json     Acciones improvisadas: dificultades, premios, riesgos y límite diario
 │   ├── memoria.json        Memoria de campaña: tamaño de los capítulos, notas, hitos y reglas del cronista
+│   ├── graficos.json       Colores de los avatares por raza y clase, e icono de cada objeto
 │   ├── atributos.json      Los seis atributos, coste del reparto y límites
 │   ├── reglas.json         Defensa base y competencia por nivel
 │   ├── razas.json          Razas: trasfondo, bonos y rasgos
@@ -105,6 +106,8 @@ caida-dioses/
 │   │   └── cronista.js     Pide a Claude el título y el resumen de cada capítulo de la crónica
 │   └── interfaz/           Pantallas: muestran y piden, nunca deciden
 │       ├── dom.js          Construir pantalla de forma segura
+│       ├── dibujos.js      Avatares, iconos de objetos y sello, dibujados en SVG (sin imágenes externas)
+│       ├── graficos.js     Pone esos dibujos en la página
 │       ├── vistas.js       Pestañas (#personaje, #aventura, #mapa, #misiones, #mundo, #inventario, #combate, #taller)
 │       ├── barra-estado.js Franja con PV, oro, hora y lugar, visible en todas las pestañas
 │       ├── vista-personaje.js  Inicio, creación o ficha según la partida
@@ -122,7 +125,7 @@ caida-dioses/
 │       ├── taller.js       Pantalla de pruebas del motor
 │       └── panel-guardado.js  Ranuras, exportar e importar
 ├── pruebas/                Pruebas automáticas (Node); ayudas/ tiene un jugador automático
-└── herramientas/           Servidor local y prueba en navegador
+└── herramientas/           Servidor local, prueba en navegador y generar-sello.mjs (copia el sello en index.html)
 ```
 
 En etapas futuras se añadirán más archivos en `sistemas/`, `ia/` y `datos/`.
@@ -254,6 +257,13 @@ Colores de manuscrito y heráldica: fondo de madera oscura, cabecera en rojo de 
 - **La gente te recuerda:** cada persona con la que hablas guarda unas notas (qué le pediste, si le pagaste, si la amenazaste, si llamó a la guardia). Al darle voz, Claude recibe esas notas.
 - **Qué recibe Claude:** al narrar, los últimos capítulos y los hitos, para que haya continuidad aunque hayan pasado muchos días. Todo está en la partida, así que se guarda, se exporta y viaja con ella.
 - Se ve en el **Libro de la campaña** (pestaña Aventura) y en **Gente que conoces** (pestaña Mundo).
+
+## Gráficos
+
+- **Avatares:** cada personaje tiene un retrato en medallón que combina su **raza** (piel, pelo, orejas, barba, cuernos o brillo) y su **clase** (yelmo, capucha, sombrero, diadema o gorro; ropa, emblema del pecho y símbolo de fondo). Son 48 combinaciones. Se ven en la creación del personaje, en la ficha, en la barra de estado y en el combate.
+- **Iconos de objetos:** 31 dibujos sencillos (espada, daga, hacha, arco, poción, escudo, anillo…). Se ven en la mochila, en el equipo puesto, en el detalle y en el mercado. El borde del icono toma el color de la rareza.
+- **Sello y pantalla de carga:** el sello es una corona divina partida en dos y atravesada por una espada. Al abrir el juego, una pantalla de carga lo muestra con una barra de progreso y un consejo, y se retira sola en cuanto todo está listo (con un clic se retira antes).
+- **Cómo cambiarlos:** los colores y qué icono lleva cada objeto están en `datos/graficos.json`; las formas, en `codigo/interfaz/dibujos.js`. Si cambias el sello, ejecuta `node herramientas/generar-sello.mjs` para copiarlo en `index.html` (una prueba avisa si se olvida). Todo es SVG dibujado por código: no depende de imágenes ni de servicios externos.
 
 ## Cómo se guardan las partidas
 

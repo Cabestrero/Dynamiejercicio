@@ -5,6 +5,7 @@
 // `compacta` se usa como vista previa durante la creación.
 // ─────────────────────────────────────────────────────────────
 
+import { avatar } from './graficos.js';
 import { h } from './dom.js';
 import { calcularFicha, textoModificador } from '../sistemas/personaje.js';
 import { NOMBRE_RANURA, RANURAS } from '../sistemas/objetos.js';
@@ -53,8 +54,10 @@ export function dibujarFicha(personaje, catalogo, { compacta = false } = {}) {
   const pvActual = Math.min(personaje.pv ?? f.pvMax.valor, f.pvMax.valor);
 
   const cabecera = h('header', { class: 'ficha-cabecera' },
-    h('h3', {}, personaje.nombre || 'Sin nombre'),
-    h('p', {}, `${f.raza.nombre} · ${f.clase.nombre} · nivel ${f.nivel}`),
+    avatar(personaje, catalogo, { tam: compacta ? 72 : 104, clase: 'ficha-avatar' }),
+    h('div', {},
+      h('h3', {}, personaje.nombre || 'Sin nombre'),
+      h('p', {}, `${f.raza.nombre} · ${f.clase.nombre} · nivel ${f.nivel}`)),
   );
 
   const vida = h('div', { class: 'vida', role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': f.pvMax.valor, 'aria-valuenow': pvActual, 'aria-label': 'Puntos de vida' },

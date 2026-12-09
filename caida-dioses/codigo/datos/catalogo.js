@@ -10,6 +10,7 @@
 import { INTENCIONES, CLAVES_RESPUESTA } from '../sistemas/gente.js';
 import { TIPOS_HECHO } from '../sistemas/relato.js';
 import { resolverFormula } from '../sistemas/progreso.js';
+import { ICONOS } from '../interfaz/dibujos.js';
 
 export const ARCHIVOS = [
   'juego', 'atributos', 'reglas', 'razas', 'clases',
@@ -18,7 +19,7 @@ export const ARCHIVOS = [
   'mundo/terrenos', 'mundo/continentes', 'mundo/lugares',
   'ia/director', 'ia/plantillas',
   'gente', 'ia/conversacion',
-  'misiones', 'facciones', 'sucesos', 'situaciones', 'ia/aventura', 'improvisar', 'memoria',
+  'misiones', 'facciones', 'sucesos', 'situaciones', 'ia/aventura', 'improvisar', 'memoria', 'graficos',
 ];
 
 const CATEGORIA_A_TIPO = { ligera: 'armadura', media: 'armadura', pesada: 'armadura', escudo: 'escudo' };
@@ -65,6 +66,7 @@ export async function cargarCatalogo(leer) {
     aventura: crudo['ia/aventura'],
     improvisar: crudo.improvisar,
     memoria: crudo.memoria,
+    graficos: crudo.graficos,
   };
   return catalogo;
 }
@@ -144,6 +146,20 @@ export function validarCatalogo(c) {
   p.push(...problemasSituaciones(c));
   p.push(...problemasImprovisar(c));
   p.push(...problemasMemoria(c));
+  p.push(...problemasGraficos(c));
+  return p;
+}
+
+function problemasGraficos(c) {
+  const g = c.graficos;
+  if (!g) return ['falta graficos.json'];
+  const p = [];
+  for (const id of c.ordenRazas) if (!g.razas?.[id]) p.push(`graficos: falta el avatar de la raza ${id}`);
+  for (const id of c.ordenClases) if (!g.clases?.[id]) p.push(`graficos: falta el avatar de la clase ${id}`);
+  for (const [id, clave] of Object.entries(g.iconos ?? {})) {
+    if (!c.objetos[id]) p.push(`graficos: icono para un objeto que no existe (${id})`);
+    if (!ICONOS[clave]) p.push(`graficos: el icono «${clave}» no está dibujado`);
+  }
   return p;
 }
 

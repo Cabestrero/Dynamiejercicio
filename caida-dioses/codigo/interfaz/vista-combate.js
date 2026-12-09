@@ -8,6 +8,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { vistaAnterior } from './vistas.js';
+import { avatar } from './graficos.js';
 import { h } from './dom.js';
 import { calcularFicha } from '../sistemas/personaje.js';
 import {
@@ -61,7 +62,7 @@ export function montarVistaCombate({ contenedor, catalogo: c, juego, eventos, au
     const cansado = j.pv < f.pvMax.valor || habilidades.some((x) => usosRestantes(j, x) !== usosMaximos(x, j.nivel));
 
     const panel = h('section', { class: 'inv-bloque combate-estado' },
-      h('h3', {}, `${j.nombre} · nivel ${j.nivel}`),
+      h('h3', { class: 'con-avatar' }, avatar(j, c, { tam: 48 }), `${j.nombre} · nivel ${j.nivel}`),
       h('div', { class: 'medidor', dataset: { dato: 'pv' } },
         h('span', {}, 'Vida'), h('b', {}, `${j.pv} / ${f.pvMax.valor}`), barra(j.pv, f.pvMax.valor, 'vida')),
       h('div', { class: 'medidor', dataset: { dato: 'xp' } },
@@ -161,7 +162,7 @@ export function montarVistaCombate({ contenedor, catalogo: c, juego, eventos, au
     const tarjetaJugador = h('section', { class: `zona tu${turno === 'jugador' ? ' activo' : ''}` },
       h('h4', {}, 'Tú'),
       h('div', { class: 'jugador-combate' },
-        h('strong', {}, j.nombre),
+        h('strong', { class: 'con-avatar' }, avatar(j, c, { tam: 44 }), j.nombre),
         h('span', { class: 'enemigo-datos', dataset: { dato: 'pv-combate' } }, `PV ${j.pv} / ${f.pvMax.valor} · Defensa ${defensaEnCombate(estado, c)}`),
         barra(j.pv, f.pvMax.valor, 'vida'),
         chipsEstados(yo),
