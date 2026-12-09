@@ -27,7 +27,11 @@ import { crearDirector } from './ia/director.js';
 import { crearConversador } from './ia/conversador.js';
 import { montarPanelConversacion } from './interfaz/panel-conversacion.js';
 import { revisarPlazos } from './sistemas/misiones.js';
+import { avanzarMundo } from './sistemas/mundo-vivo.js';
 import { montarVistaMisiones } from './interfaz/vista-misiones.js';
+import { montarVistaMundo } from './interfaz/vista-mundo.js';
+import { crearAventurero } from './ia/aventurero.js';
+import { montarPanelAventura } from './interfaz/panel-aventura.js';
 
 async function cargarDatos(ruta) {
   const respuesta = await fetch(ruta);
@@ -49,7 +53,7 @@ async function arrancar() {
   const juego = crearJuego({
     estado: crearEstadoInicial({ semilla: interpretarSemilla(datos.semillaPorDefecto), nombre: datos.semillaPorDefecto }),
     eventos,
-    trasCambio: (borrador) => revisarPlazos(borrador, catalogo),
+    trasCambio: (borrador) => { revisarPlazos(borrador, catalogo); avanzarMundo(borrador, catalogo); },
   });
 
   const comprobaciones = autocomprobar({ datos, catalogo });
@@ -68,10 +72,13 @@ async function arrancar() {
   montarVistaPersonaje({ contenedor: document.getElementById('personaje'), catalogo, juego, eventos, gestor, autoguardado });
   const director = crearDirector({ juego, eventos, catalogo, obtenerSample: () => usarCapacidad('sample') });
   montarPanelRelato({ contenedor: document.getElementById('relato'), catalogo, juego, eventos, autoguardado, director });
+  const aventurero = crearAventurero({ juego, eventos, catalogo, obtenerSample: () => usarCapacidad('sample') });
+  montarPanelAventura({ contenedor: document.getElementById('aventura'), catalogo, juego, eventos, autoguardado, aventurero, director });
   const conversador = crearConversador({ juego, eventos, catalogo, obtenerSample: () => usarCapacidad('sample') });
   montarPanelConversacion({ contenedor: document.getElementById('conversacion'), catalogo, juego, eventos, autoguardado, conversador });
   montarVistaMapa({ contenedor: document.getElementById('mapa'), catalogo, juego, eventos, autoguardado });
   montarVistaMisiones({ contenedor: document.getElementById('misiones'), catalogo, juego, eventos, autoguardado });
+  montarVistaMundo({ contenedor: document.getElementById('mundo'), catalogo, juego, eventos, autoguardado });
   montarVistaInventario({ contenedor: document.getElementById('inventario'), catalogo, juego, eventos, autoguardado });
   montarVistaCombate({ contenedor: document.getElementById('combate'), catalogo, juego, eventos, autoguardado });
   await montarPanelGuardado({ juego, eventos, gestor, tipo });

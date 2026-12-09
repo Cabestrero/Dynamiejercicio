@@ -10,6 +10,7 @@ import { calcularFicha } from '../sistemas/personaje.js';
 import { describirMomento } from '../sistemas/tiempo.js';
 import { generarContinente, lugarEn } from '../sistemas/mundo.js';
 import { textoEscena, textoVisible } from './plantillas.js';
+import { bloqueSugerencias } from './acciones.js';
 
 const recortar = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
 
@@ -64,6 +65,10 @@ export function construirPrompt(estado, escenaId, c) {
   partes.push('REGLAS:');
   for (const r of d.reglas) partes.push(`- ${r}`);
   partes.push(`- Entre ${d.palabras[0]} y ${d.palabras[1]} palabras.`);
-  partes.push('Responde únicamente con el texto de la narración.');
+  const sugerencias = estado.relato.at(-1)?.id === escena.id ? bloqueSugerencias(estado, c) : null;
+  if (sugerencias) {
+    partes.push(sugerencias);
+    partes.push('Responde con el texto de la narración y, al final, la línea de SUGERENCIAS. Nada más.');
+  } else partes.push('Responde únicamente con el texto de la narración.');
   return partes.join('\n');
 }

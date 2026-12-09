@@ -64,6 +64,26 @@
     "capitulo": [
       "{cierre}[si recompensa: ({recompensa})][si siguiente: Capítulo siguiente: «{siguiente}». {encargo}]",
       "{cierre}[si siguiente: Algo te dice que el camino no ha terminado: «{siguiente}». {encargo}]"
+    ],
+    "fama": [
+      "[si sube: Tu nombre corre entre los suyos:][no sube: Tu fama empeora:] para {faccion} ahora eres {nivel}.",
+      "{Faccion} habla de ti: [si sube: tu reputación mejora][no sube: tu reputación cae] y ya te consideran {nivel}."
+    ],
+    "pasoLibre": [
+      "{Encuentro} te corta el paso {enTerreno}, pero al reconocerte se aparta: eres de confianza para {faccion}.",
+      "Te topas con {encuentro} {enTerreno}. Te miran, te reconocen y te dejan seguir: {faccion} te aprecia."
+    ],
+    "suceso": [
+      "Llegan noticias: {nombre}. {descripcion}",
+      "Corre la voz por {continente}: {nombre}. {descripcion}"
+    ],
+    "situacion": [
+      "{Titulo}. {texto}",
+      "{texto}"
+    ],
+    "desenlace": [
+      "[si opcion: Decides: {opcion}.] {texto}[si efectos:  ({efectos})]",
+      "{texto}[si efectos:  ({efectos})]"
     ]
   }
 }

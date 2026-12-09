@@ -10,7 +10,7 @@
 
 import { nuevoEstadoAzar } from './azar.js';
 
-export const VERSION_ESTADO = 7;
+export const VERSION_ESTADO = 8;
 // Historial: v1 (etapas 0-2) → v2 (etapa 3): el jugador gana oro, inventario y equipo.
 //            v2 → v3 (etapa 4): usos gastados de habilidades y combate en curso.
 //            v3 → v4 (etapa 5): posición en el mapa, casillas descubiertas y lugares.
@@ -36,9 +36,10 @@ export function crearEstadoInicial({ semilla, nombre = 'Partida sin nombre', id 
     jugador: null,            // personaje (etapa 2)
     combate: null,            // pelea en curso, si la hay (etapa 4)
     mundo: crearMundo(),      // solo lo que difiere del mundo generado (etapa 5)
-    facciones: {},            // (etapa 9)
+    facciones: {},            // cuánto ha cambiado tu reputación con cada facción (etapa 9)
     misiones: crearMisiones(), // encargos e historia principal (etapa 8)
-    cronica: [],              // hechos importantes de la campaña (etapas 9-10)
+    cronica: [],              // noticias: lo que se cuenta de ti y sucesos del mundo (etapa 9)
+    situacion: null,          // situación pendiente en el camino (etapa 9)
     relato: [],               // escenas recientes: hechos y su narración (etapa 6)
     ajustes: { narrador: 'auto' }, // preferencias de la partida
     gente: {},                // cómo te llevas con cada personaje (etapa 7)
@@ -66,6 +67,7 @@ export function crearMundo() {
     posicion: null,     // { x, y } en el mapa de ese continente
     descubierto: {},    // por continente: casillas vistas, en texto compacto
     lugares: {},        // por lugar: { visitado, despejado }
+    periodo: null,      // último bloque de días cuyos sucesos ya se aplicaron (etapa 9)
   };
 }
 
@@ -149,8 +151,14 @@ export function validarEstado(estado) {
     'Mundo: casillas descubiertas no válidas');
   exigir(m?.lugares && typeof m.lugares === 'object'
     && Object.values(m.lugares).every((l) => l && typeof l.visitado === 'boolean' && typeof l.despejado === 'boolean'), 'Mundo: lugares no válidos');
-  exigir(Array.isArray(estado.cronica), 'La crónica debe ser una lista');
-  exigir(estado.facciones && typeof estado.facciones === 'object', 'Faltan las facciones');
+  exigir(m?.periodo === null || Number.isInteger(m?.periodo), 'Mundo: periodo no válido');
+  exigir(Array.isArray(estado.cronica) && estado.cronica.every((n) => n && ['hazana', 'fechoria', 'mundo'].includes(n.tipo)
+    && typeof n.texto === 'string' && Number.isInteger(n.dia) && (n.continente === null || typeof n.continente === 'string')), 'Noticias no válidas');
+  exigir(estado.facciones && typeof estado.facciones === 'object' && !Array.isArray(estado.facciones)
+    && Object.values(estado.facciones).every((v) => Number.isInteger(v) && Math.abs(v) <= 300), 'Reputación no válida');
+  const s = estado.situacion;
+  exigir(s === null || (s && typeof s.id === 'string' && typeof s.continente === 'string' && Number.isInteger(s.x) && Number.isInteger(s.y)
+    && Number.isInteger(s.dia) && Number.isInteger(s.nivel)), 'Situación no válida');
   const M = estado.misiones;
   exigir(M && typeof M === 'object' && M.historia && Number.isInteger(M.historia.capitulo) && M.historia.capitulo >= 0
     && typeof M.historia.terminada === 'boolean' && typeof M.historia.jefe === 'boolean', 'Misiones: historia no válida');
@@ -164,7 +172,8 @@ export function validarEstado(estado) {
   exigir(Array.isArray(estado.relato), 'El relato debe ser una lista');
   for (const e of Array.isArray(estado.relato) ? estado.relato : []) {
     const bien = e && Number.isInteger(e.id) && Number.isInteger(e.dia) && Number.isInteger(e.hora) && Array.isArray(e.hechos)
-      && e.hechos.every((x) => x && typeof x.tipo === 'string') && (e.narracion === null || typeof e.narracion === 'string');
+      && e.hechos.every((x) => x && typeof x.tipo === 'string') && (e.narracion === null || typeof e.narracion === 'string')
+      && (e.sugerencias === undefined || (Array.isArray(e.sugerencias) && e.sugerencias.every((x) => x && typeof x.clave === 'string' && typeof x.texto === 'string')));
     exigir(bien, `Escena del relato no válida (${e?.id ?? '?'})`);
   }
   exigir(['auto', 'pedir', 'no'].includes(estado.ajustes?.narrador), 'Ajuste del narrador no válido');

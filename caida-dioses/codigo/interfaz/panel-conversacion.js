@@ -14,6 +14,7 @@ import { lugarActual } from '../sistemas/mundo.js';
 import { textoLinea } from '../ia/plantillas.js';
 import { pendientesCon } from '../sistemas/misiones.js';
 import { dibujarDado } from './vista-combate.js';
+import { nombreFaccion } from '../sistemas/facciones.js';
 
 const BOTONES = ['charlar', 'rumor', 'regatear', 'favor', 'trabajo', 'aceptar', 'entregar', 'amenazar', 'despedirse'];
 
@@ -90,12 +91,12 @@ export function montarPanelConversacion({ contenedor, catalogo: c, juego, evento
     partes.push(h('ul', { class: 'lista-gente', id: 'lista-gente' }, gente.map((p) => {
       const activo = k?.pnj === p.id;
       return h('li', { class: activo ? 'activo' : '' },
-        h('span', {}, h('strong', {}, p.nombre), h('small', {}, ` ${p.oficioNombre} · ${p.razaNombre.toLowerCase()}`),
+        h('span', {}, h('strong', {}, p.nombre), h('small', {}, ` ${p.oficioNombre} · ${p.razaNombre.toLowerCase()}${p.faccion ? ` · ${nombreFaccion(p.faccion, c)}` : ''}`),
           h('span', { class: `actitud actitud-${p.nivel}`, title: `Actitud: ${p.actitud}` }, p.nivelNombre),
           p.descuento ? h('span', { class: 'actitud actitud-amigable' }, `−${Math.round(p.descuento * 100)} %`) : null,
           pendientesCon(estado, p.id).length ? h('span', { class: 'actitud marca-encargo', title: 'Puedes cobrar o entregar un encargo' }, '★ encargo') : null),
         boton(activo && !k.cerrada ? 'Hablando' : 'Hablar', () => { aviso = { texto: '', clase: '' }; conversador.empezar(p.id).then(() => dibujar()); }, {
-          dataset: { hablar: p.oficio }, disabled: !p.habla || Boolean(d.ocupado) || (activo && !k.cerrada), title: p.habla ? '' : `${p.nombre} no quiere hablar contigo`,
+          dataset: { hablar: p.oficio }, disabled: !p.habla || Boolean(d.ocupado) || (activo && !k.cerrada), title: p.habla ? '' : p.rechazo ? `${p.nombre} no habla con enemigos de ${nombreFaccion(p.faccion, c)}` : `${p.nombre} no quiere hablar contigo`,
         }));
     })));
 

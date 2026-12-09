@@ -16,6 +16,8 @@ import {
   distanciaHex, nivelZona, radioVista, esDeNoche, peligroCasilla, precioPosada, descansarEnPosada,
   descansarEnTemplo, acampar, tienda, comprar, vender, precioVenta, viajesEnBarco, zarpar, explorarLugar,
 } from '../sistemas/mundo.js';
+import { trasMoverse } from '../sistemas/aventura.js';
+import { describirSucesos } from '../sistemas/sucesos.js';
 import { marcasDelMapa, describirCapitulo, enfrentarJefe } from '../sistemas/misiones.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -245,11 +247,11 @@ export function montarVistaMapa({ contenedor, catalogo: c, juego, eventos, autog
     if (motivo) partes.push(h('p', { class: 'nota' }, motivo));
     else if (distancia === 0) partes.push(h('p', { class: 'nota' }, 'Estás aquí.'));
     else if (distancia === 1) {
-      partes.push(boton(`Moverse aquí (${t.horas} h)`, () => hacer('Moverse', (b, azar) => mover(b, x, y, azar, c)), { id: 'ir', class: 'principal' }));
+      partes.push(boton(`Moverse aquí (${t.horas} h)`, () => hacer('Moverse', (b, azar) => trasMoverse(b, mover(b, x, y, azar, c), azar, c)), { id: 'ir', class: 'principal' }));
     } else {
       const pasos = ruta(estado, seleccion, c);
       partes.push(pasos
-        ? boton(`Viajar aquí · ${pasos.length} casillas, unas ${horasRuta(estado, pasos, c)} h`, () => hacer('Viajar', (b, azar) => viajar(b, seleccion, azar, c)), { id: 'ir', class: 'principal' })
+        ? boton(`Viajar aquí · ${pasos.length} casillas, unas ${horasRuta(estado, pasos, c)} h`, () => hacer('Viajar', (b, azar) => trasMoverse(b, viajar(b, seleccion, azar, c), azar, c)), { id: 'ir', class: 'principal' })
         : h('p', { class: 'nota' }, 'No conoces un camino hasta allí.'));
     }
     return h('section', { class: 'inv-bloque seleccion', id: 'seleccion' }, partes);
@@ -265,7 +267,7 @@ export function montarVistaMapa({ contenedor, catalogo: c, juego, eventos, autog
       return h('button', {
         type: 'button', class: 'rumbo', dataset: { rumbo: r.nombre.toLowerCase() }, disabled: Boolean(motivo),
         title: motivo ?? `${r.nombre}: ${t.nombre} (${t.horas} h)`, 'aria-label': `${r.nombre}${t ? `: ${t.nombre}, ${t.horas} horas` : ''}`,
-        onclick: () => { seleccion = null; hacer(`Moverse al ${r.nombre.toLowerCase()}`, (b, azar) => mover(b, nx, ny, azar, c)); },
+        onclick: () => { seleccion = null; hacer(`Moverse al ${r.nombre.toLowerCase()}`, (b, azar) => trasMoverse(b, mover(b, nx, ny, azar, c), azar, c)); },
       }, r.corto);
     }), h('span', { class: 'centro-rosa', 'aria-hidden': 'true' }));
   }
@@ -336,8 +338,12 @@ export function montarVistaMapa({ contenedor, catalogo: c, juego, eventos, autog
       ? h('p', { class: 'mensaje mal' }, 'Estás en combate. ', h('a', { href: '#combate' }, 'Volver al combate'))
       : null;
 
+    const sucesos = describirSucesos(estado, c).filter((x) => x.continente === mapa.id);
     contenedor.replaceChildren(...[
       cabecera,
+      sucesos.length ? h('div', { class: 'chips-sucesos', id: 'sucesos-mapa' }, sucesos.map((x) => h('span', {
+        class: 'chip-suceso', title: x.descripcion,
+      }, `${x.nombre} · ${x.quedan > 1 ? `${x.quedan} días` : 'último día'}`))) : null,
       noche ? h('p', { class: 'nota noche' }, 'Es de noche: viajar ahora es más peligroso.') : null,
       j.pv < f.pvMax.valor / 2 ? h('p', { class: 'mensaje mal' }, 'Estás malherido: busca una posada o acampa antes de seguir.') : null,
       combate,

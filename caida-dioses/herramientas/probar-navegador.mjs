@@ -47,10 +47,15 @@ const SIMULADOR_NUBE = `(() => {
     const s = String(input);
     (window.__prompts ||= []).push(s);
     await new Promise((ok) => setTimeout(ok, 40));
+    if (/LO QUE QUIERE HACER EL JUGADOR/.test(s)) {
+      const accion = /guardia/.test(s.split('LO QUE QUIERE HACER EL JUGADOR').pop()) ? 'hablar:guardia' : 'otro';
+      return { text: JSON.stringify({ accion }), truncated: false };
+    }
     if (/INTÉRPRETE/.test(s)) return { text: JSON.stringify({ intencion: 'rumor', tono: 'amable' }), truncated: false };
     const t = /PERSONAJE QUE HABLA/.test(s)
       ? 'Respuesta de prueba: dicen que el camino del norte no es seguro.'
-      : 'Narración de prueba: la niebla se abre ante ti y el camino sigue hacia el norte.';
+      : 'Narración de prueba: la niebla se abre ante ti y el camino sigue hacia el norte.'
+        + (/SUGERENCIAS:/.test(s) ? '\\nSUGERENCIAS: ' + (/\\n- ([a-z_]+(?::[a-z_]+)?): /.exec(s)?.[1] ?? 'buscar') + '=Probar suerte aquí | volar=Echar a volar' : '');
     op.onText?.({ text: t.slice(0, 25), delta: t.slice(0, 25) });
     await new Promise((ok) => setTimeout(ok, 40));
     op.onText?.({ text: t, delta: t.slice(25) });
@@ -106,7 +111,7 @@ try {
   comprobar(/Día 1, 08:00/.test(await pagina.textContent('#dato-momento')), 'La nueva partida empieza en el día 1');
 
   const crudo = JSON.parse(await pagina.textContent('#crudo'));
-  comprobar(crudo.version === 7 && crudo.semilla > 0, 'El estado en bruto es JSON válido');
+  comprobar(crudo.version === 8 && crudo.semilla > 0, 'El estado en bruto es JSON válido');
   comprobar(await pagina.locator('.registro li').count() >= 5, 'El registro de eventos recoge la actividad');
   comprobar((await pagina.textContent('#avisos')).trim() === '', 'Sin avisos de error en pantalla');
   comprobar(erroresConsola.length === 0, `Sin errores en consola${erroresConsola.length ? ': ' + erroresConsola.join(' | ') : ''}`);
@@ -431,6 +436,41 @@ try {
     await p.click('#encargos .peligro');
     await p.waitForSelector('#hechas');
     comprobar(await p.locator('#encargos [data-encargo]').count() === 0 && /abandonada/.test(await p.textContent('#hechas')), '[misiones] abandonar un encargo');
+    await p.click('[data-ir=mapa]');
+    await p.waitForSelector('#mapa-svg');
+
+    // ── Aventura y mundo vivo (etapa 9) ──
+    await p.waitForSelector('#aventura:not([hidden]) #sugerencias');
+    comprobar(/¿Qué haces\?/.test(await p.textContent('#aventura')), '[aventura] el panel «¿Qué haces?» se ve en el mapa');
+    comprobar(await p.locator('#sugerencias [data-sugerencia]').count() > 0, '[aventura] hay sugerencias de acciones');
+    await p.click('#narrar');
+    await p.waitForSelector('#sugerencias[data-autor=Claude]');
+    const sugClaude = await p.locator('#sugerencias [data-sugerencia]').allTextContents();
+    comprobar(sugClaude.length === 1 && sugClaude[0] === 'Probar suerte aquí', '[aventura] Claude propone sugerencias con la narración y las inválidas se descartan');
+    comprobar(!/SUGERENCIAS/.test(await p.textContent('#relato')), '[aventura] la línea de sugerencias no aparece en el relato');
+    await p.fill('#accion-libre', 'Quiero volar hasta la luna');
+    await p.click('#hacer-accion');
+    await p.waitForSelector('#resultado-accion.mal');
+    comprobar(/no sabe hacer eso/.test(await p.textContent('#resultado-accion')), '[aventura] lo imposible se rechaza con ideas de lo que sí se puede hacer');
+    await p.fill('#accion-libre', 'Voy a charlar con la guardia del pueblo');
+    await p.click('#hacer-accion');
+    await p.waitForSelector('#conversacion-activa');
+    comprobar(true, '[aventura] escribir una acción libre la interpreta y la ejecuta (hablar con la guardia)');
+    if (capturas) await p.screenshot({ path: `${capturas}/aventura.png`, fullPage: true });
+    await p.click('[data-intencion=despedirse]');
+    await p.click('#cerrar-charla');
+    await p.waitForFunction(() => !document.getElementById('conversacion-activa'));
+    await p.selectOption('#modo-narrador', 'no');
+    await p.waitForSelector('#accion-libre[disabled]');
+    comprobar(await p.locator('#sugerencias [data-sugerencia]').count() > 0, '[aventura] sin IA el cuadro de texto se desactiva y siguen las sugerencias');
+    await p.selectOption('#modo-narrador', 'auto');
+    comprobar(/Guardia/.test(await p.textContent('#lista-gente')), '[mundo] la gente muestra su facción');
+    await p.click('[data-ir=mundo]');
+    await p.waitForSelector('#facciones');
+    comprobar(await p.locator('#facciones [data-faccion]').count() === 5, '[mundo] se ven las 5 facciones con tu reputación');
+    comprobar(!/\bnull\b|undefined|NaN/.test(await p.textContent('#mundo')), '[mundo] sin textos «null» ni «undefined»');
+    comprobar(!(await p.isVisible('#aventura')), '[aventura] fuera del mapa el panel no se ve');
+    if (capturas) await p.screenshot({ path: `${capturas}/mundo.png`, fullPage: true });
     await p.click('[data-ir=mapa]');
     await p.waitForSelector('#mapa-svg');
     await p.click('[data-ir=inventario]');

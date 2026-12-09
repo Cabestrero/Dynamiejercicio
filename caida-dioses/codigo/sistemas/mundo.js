@@ -12,6 +12,8 @@
 // ─────────────────────────────────────────────────────────────
 
 import { derivarSemilla, crearAzar } from '../nucleo/azar.js';
+import { teDejanPasar, nombreFaccion } from './facciones.js';
+import { factorPrecios, factorPeligro } from './sucesos.js';
 import { avanzarHoras } from './tiempo.js';
 import { calcularFicha } from './personaje.js';
 import { ganarExperiencia, descansar } from './progreso.js';
@@ -427,7 +429,7 @@ function comer(estado, dias, c) {
 export function peligroCasilla(estado, mapa, x, y, c, factor = 1) {
   const l = lugarEn(mapa, x, y);
   if (l && c.tiposLugar[l.tipo].seguro) return 0;
-  const base = c.terrenos[mapa.terreno[y * mapa.ancho + x]].peligro;
+  const base = c.terrenos[mapa.terreno[y * mapa.ancho + x]].peligro * factorPeligro(estado, mapa.id, c);
   return Math.min(0.9, base * factor * (esDeNoche(estado.tiempo, c) ? c.reglas.mundo.peligroNoche : 1));
 }
 
@@ -436,6 +438,11 @@ function emboscada(estado, mapa, azar, c, factor = 1) {
   if (!(azar.siguiente() < peligroCasilla(estado, mapa, x, y, c, factor))) return null;
   const terreno = mapa.terreno[y * mapa.ancho + x];
   const id = elegirEncuentro(c, { nivel: nivelZona(mapa, x, y, c), terreno }, azar);
+  const amigos = teDejanPasar(estado, c.encuentros[id], c);
+  if (amigos) {
+    anotarHecho(estado, 'pasoLibre', { encuentro: c.encuentros[id].nombre, faccion: nombreFaccion(amigos, c), enTerreno: c.terrenos[terreno].en });
+    return null;
+  }
   iniciarCombate(estado, id, azar, c, { origen: 'mapa' });
   const e = c.encuentros[id];
   anotarHecho(estado, 'emboscada', {
@@ -560,7 +567,8 @@ function exigirServicio(estado, servicio, c) {
   return l;
 }
 
-const precioLocal = (estado, base, c, factor = 1) => Math.max(1, Math.ceil(base * c.continentes[estado.mundo.continente].precios * factor));
+const precioLocal = (estado, base, c, factor = 1) => Math.max(1, Math.ceil(base * c.continentes[estado.mundo.continente].precios * factor
+  * factorPrecios(estado, estado.mundo.continente, c)));
 
 export function precioPosada(estado, c) {
   const l = lugarActual(estado, c);
@@ -653,7 +661,7 @@ export function viajesEnBarco(estado, c) {
   return c.ordenContinentes.filter((id) => id !== estado.mundo.continente).map((id) => {
     const def = c.continentes[id];
     const dias = c.reglas.mundo.barcoDias + Math.abs(c.ordenContinentes.indexOf(id) - aqui);
-    const precio = Math.max(1, Math.ceil(def.pasaje * factor));
+    const precio = Math.max(1, Math.ceil(def.pasaje * factor * factorPrecios(estado, estado.mundo.continente, c)));
     return {
       id, nombre: def.nombre, apodo: def.apodo, nivel: def.nivel, dias, precio,
       motivo: estado.jugador.oro < precio ? `Necesitas ${precio} de oro` : null,

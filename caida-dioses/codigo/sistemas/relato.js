@@ -14,7 +14,7 @@ export const MAX_ESCENAS = 40;
 export const MAX_NARRACION = 1500;
 export const MODOS_NARRADOR = ['auto', 'pedir', 'no'];
 /** Tipos de hecho que anotan los sistemas (cada uno necesita plantillas). */
-export const TIPOS_HECHO = ['inicio', 'viaje', 'descubrimiento', 'emboscada', 'explorar', 'victoria', 'derrota', 'huida', 'nivel', 'descanso', 'travesia', 'hambre', 'altercado', 'encargo', 'fallido', 'capitulo'];
+export const TIPOS_HECHO = ['inicio', 'viaje', 'descubrimiento', 'emboscada', 'explorar', 'victoria', 'derrota', 'huida', 'nivel', 'descanso', 'travesia', 'hambre', 'altercado', 'encargo', 'fallido', 'capitulo', 'fama', 'pasoLibre', 'suceso', 'situacion', 'desenlace'];
 
 /**
  * Anota un hecho en la escena de la acción en curso (la crea si hace falta).
@@ -50,11 +50,15 @@ export function buscarEscena(estado, id) {
 }
 
 /** Guarda el texto del narrador en una escena. Solo texto, ya revisado y con límite. */
-export function fijarNarracion(estado, id, texto) {
+export function fijarNarracion(estado, id, texto, sugerencias = null) {
   const e = buscarEscena(estado, id);
   if (!e) throw new Error('Esa escena ya no está en el relato');
   if (typeof texto !== 'string' || !texto.trim()) throw new Error('Narración vacía');
   e.narracion = texto.trim().slice(0, MAX_NARRACION);
+  // Sugerencias de Claude (ya comprobadas): solo claves y textos cortos.
+  if (Array.isArray(sugerencias) && sugerencias.length) {
+    e.sugerencias = sugerencias.slice(0, 4).map((s) => ({ clave: String(s.clave).slice(0, 60), texto: String(s.texto).slice(0, 80) }));
+  } else delete e.sugerencias;
 }
 
 export function cambiarNarrador(estado, modo) {

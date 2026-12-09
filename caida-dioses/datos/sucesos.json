@@ -1,0 +1,58 @@
+{
+  "nota": "Sucesos del mundo: cada «periodo» días, en cada continente puede empezar uno (con «probabilidad»). Salen de la semilla: en la misma partida, siempre los mismos. duracion: días que dura [mínimo, máximo]. Efectos mientras dura: precios (multiplica los de posadas, mercados y pasajes del continente), peligro (multiplica la probabilidad de encuentros en los caminos). repoblar: al empezar, ese número de ruinas o mazmorras ya limpiadas vuelven a llenarse de enemigos (y de tesoro). situaciones: multiplica la probabilidad de encontrarte situaciones por el camino.",
+  "periodo": 5,
+  "probabilidad": 0.55,
+  "lista": [
+    {
+      "id": "feria",
+      "nombre": "Feria de los caminos",
+      "descripcion": "Los mercaderes del gremio montan una feria: posadas, mercados y barcos cobran menos durante unos días.",
+      "duracion": [3, 5],
+      "precios": 0.8
+    },
+    {
+      "id": "escasez",
+      "nombre": "Escasez",
+      "descripcion": "Las cosechas se han echado a perder y los caminos están cortados: todo cuesta más.",
+      "duracion": [4, 7],
+      "precios": 1.35
+    },
+    {
+      "id": "bandidos",
+      "nombre": "Bandidos en los caminos",
+      "descripcion": "Partidas armadas asaltan a quien viaja solo. Los caminos son mucho más peligrosos.",
+      "duracion": [4, 6],
+      "peligro": 1.6
+    },
+    {
+      "id": "patrullas",
+      "nombre": "Patrullas de la guardia",
+      "descripcion": "La guardia de los reinos patrulla los caminos tras unos asaltos: viajar es más seguro.",
+      "duracion": [4, 6],
+      "peligro": 0.6
+    },
+    {
+      "id": "tumbas",
+      "nombre": "Las tumbas se agitan",
+      "descripcion": "Algo ha despertado a los muertos: lugares que ya estaban limpios vuelven a llenarse de enemigos.",
+      "duracion": [2, 3],
+      "repoblar": 2,
+      "peligro": 1.2
+    },
+    {
+      "id": "peregrinos",
+      "nombre": "Peregrinación",
+      "descripcion": "Caravanas de peregrinos recorren el continente camino de los santuarios. Por los caminos pasa de todo.",
+      "duracion": [3, 5],
+      "situaciones": 1.8
+    },
+    {
+      "id": "ceniza",
+      "nombre": "Lluvia de ceniza",
+      "descripcion": "El corazón de Pyrhos late más fuerte y cae ceniza del cielo. Las bestias están inquietas y escasea la comida.",
+      "duracion": [2, 4],
+      "peligro": 1.3,
+      "precios": 1.15
+    }
+  ]
+}

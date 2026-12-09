@@ -9,6 +9,7 @@
 
 import { TIPOS_HECHO } from '../sistemas/relato.js';
 import { INTENCIONES, CLAVES_RESPUESTA } from '../sistemas/gente.js';
+import { resolverFormula } from '../sistemas/progreso.js';
 
 export const ARCHIVOS = [
   'juego', 'atributos', 'reglas', 'razas', 'clases',
@@ -17,7 +18,7 @@ export const ARCHIVOS = [
   'mundo/terrenos', 'mundo/continentes', 'mundo/lugares',
   'ia/director', 'ia/plantillas',
   'gente', 'ia/conversacion',
-  'misiones',
+  'misiones', 'facciones', 'sucesos', 'situaciones', 'ia/aventura',
 ];
 
 const CATEGORIA_A_TIPO = { ligera: 'armadura', media: 'armadura', pesada: 'armadura', escudo: 'escudo' };
@@ -58,6 +59,10 @@ export async function cargarCatalogo(leer) {
     gente: crudo.gente,
     conversacion: crudo['ia/conversacion'],
     misiones: crudo.misiones,
+    facciones: crudo.facciones,
+    sucesos: crudo.sucesos,
+    situaciones: crudo.situaciones,
+    aventura: crudo['ia/aventura'],
   };
   return catalogo;
 }
@@ -132,6 +137,119 @@ export function validarCatalogo(c) {
   p.push(...problemasNarrador(c));
   p.push(...problemasGente(c));
   p.push(...problemasMisiones(c));
+  p.push(...problemasFacciones(c));
+  p.push(...problemasSucesos(c));
+  p.push(...problemasSituaciones(c));
+  return p;
+}
+
+const CAMPOS_EFECTO = ['texto', 'oro', 'xp', 'pv', 'curar', 'objeto', 'cantidad', 'rareza', 'reputacion', 'horas', 'combate', 'revelar'];
+const VALORES_PRUEBA = { nivel: 5, mitadNivel: 3, escala: 2, comp: 3, poder: 3, fue: 1, des: 1, con: 1, int: 1, sab: 1, car: 1 };
+
+function problemasSituaciones(c) {
+  const p = [];
+  const S = c.situaciones;
+  if (!S) return ['falta situaciones.json'];
+  for (const k of ['viaje', 'buscar', 'acampar']) if (!(S.probabilidad?.[k] >= 0 && S.probabilidad[k] <= 1)) p.push(`situaciones.json: probabilidad «${k}» no válida`);
+  const formula = (f, donde) => { try { resolverFormula(f, VALORES_PRUEBA); } catch { p.push(`${donde}: fórmula no válida «${f}»`); } };
+  formula(S.hallazgoBuscar?.oro, 'situaciones.json: hallazgoBuscar');
+  formula(S.hallazgoBuscar?.raciones, 'situaciones.json: hallazgoBuscar');
+  const facciones = new Set((c.facciones?.lista ?? []).map((f) => f.id));
+  const atributos = (c.atributos?.lista ?? []).map((a) => a.id);
+  const efecto = (ef, donde) => {
+    if (!ef || typeof ef.texto !== 'string' || !ef.texto) { p.push(`${donde}: falta el texto`); return; }
+    for (const k of Object.keys(ef)) if (!CAMPOS_EFECTO.includes(k)) p.push(`${donde}: campo desconocido «${k}»`);
+    for (const k of ['oro', 'xp', 'pv', 'curar']) if (ef[k] !== undefined) formula(ef[k], donde);
+    if (ef.objeto && !c.objetos?.[ef.objeto]) p.push(`${donde}: objeto desconocido «${ef.objeto}»`);
+    if (ef.rareza && !c.rarezas?.[ef.rareza]) p.push(`${donde}: rareza desconocida «${ef.rareza}»`);
+    if (ef.combate && ef.combate !== 'zona' && !c.encuentros?.[ef.combate]) p.push(`${donde}: encuentro desconocido «${ef.combate}»`);
+    if (ef.revelar && !c.tiposLugar?.[ef.revelar]) p.push(`${donde}: lugar desconocido «${ef.revelar}»`);
+    for (const f of Object.keys(ef.reputacion ?? {})) if (!facciones.has(f)) p.push(`${donde}: facción desconocida «${f}»`);
+    if (ef.horas !== undefined && !(Number.isInteger(ef.horas) && ef.horas > 0 && ef.horas <= 24)) p.push(`${donde}: horas no válidas`);
+  };
+  const ids = new Set();
+  for (const s of S.lista ?? []) {
+    const donde = `situaciones.json: «${s.id}»`;
+    if (ids.has(s.id)) p.push(`${donde}: id repetido`);
+    ids.add(s.id);
+    if (!s.titulo || !s.texto) p.push(`${donde}: falta título o texto`);
+    for (const t of s.terrenos ?? []) if (!c.terrenos?.[t]) p.push(`${donde}: terreno desconocido «${t}»`);
+    if (!(Number.isInteger(s.nivel?.[0]) && s.nivel[1] >= s.nivel[0])) p.push(`${donde}: niveles no válidos`);
+    if (!(s.opciones?.length >= 2)) p.push(`${donde}: necesita al menos dos opciones`);
+    const ops = new Set();
+    for (const o of s.opciones ?? []) {
+      const d2 = `${donde}, opción «${o.id}»`;
+      if (!o.id || ops.has(o.id) || o.id.includes(':')) p.push(`${d2}: id repetido o con «:»`);
+      ops.add(o.id);
+      if (!o.texto) p.push(`${d2}: falta el texto`);
+      if (o.requiere?.faccion && (!facciones.has(o.requiere.faccion) || !c.facciones.niveles.some((n) => n.id === o.requiere.nivel))) p.push(`${d2}: requisito de facción no válido`);
+      if (o.requiere?.objeto && !c.objetos?.[o.requiere.objeto]) p.push(`${d2}: objeto requerido desconocido`);
+      if (o.tirada) {
+        if (!atributos.includes(o.tirada.atributo) || !Number.isInteger(o.tirada.cd)) p.push(`${d2}: tirada no válida`);
+        for (const cl of o.tirada.competentes ?? []) if (!c.clases?.[cl]) p.push(`${d2}: clase desconocida «${cl}»`);
+        efecto(o.exito, `${d2} (éxito)`);
+        efecto(o.fallo, `${d2} (fallo)`);
+      } else efecto(o.efecto, d2);
+    }
+    if (!(s.opciones ?? []).some((o) => !o.requiere)) p.push(`${donde}: necesita una opción sin requisitos`);
+  }
+  if (!ids.size) p.push('situaciones.json no tiene situaciones');
+  const a = c.aventura;
+  if (!a || !Array.isArray(a.interprete) || !a.modelo || !Number.isInteger(a.maxMensaje) || !(a.sugerencias?.cuantas >= 1)) p.push('ia/aventura.json incompleto');
+  return p;
+}
+
+function problemasSucesos(c) {
+  const p = [];
+  const S = c.sucesos;
+  if (!S) return ['falta sucesos.json'];
+  if (!(Number.isInteger(S.periodo) && S.periodo > 0)) p.push('sucesos.json: «periodo» no válido');
+  if (!(S.probabilidad >= 0 && S.probabilidad <= 1)) p.push('sucesos.json: «probabilidad» debe ir de 0 a 1');
+  const ids = new Set();
+  for (const s of S.lista ?? []) {
+    const donde = `sucesos.json: «${s.id}»`;
+    if (ids.has(s.id)) p.push(`${donde}: id repetido`);
+    ids.add(s.id);
+    if (!s.nombre || !s.descripcion) p.push(`${donde}: falta nombre o descripción`);
+    if (!(Number.isInteger(s.duracion?.[0]) && s.duracion[0] >= 1 && s.duracion[1] >= s.duracion[0])) p.push(`${donde}: duración no válida`);
+    for (const k of ['precios', 'peligro', 'situaciones']) if (s[k] !== undefined && !(s[k] > 0 && s[k] <= 3)) p.push(`${donde}: «${k}» debe ir de 0 a 3`);
+    if (s.repoblar !== undefined && !(Number.isInteger(s.repoblar) && s.repoblar > 0)) p.push(`${donde}: «repoblar» no válido`);
+  }
+  if (!ids.size) p.push('sucesos.json no tiene sucesos');
+  return p;
+}
+
+function problemasFacciones(c) {
+  const p = [];
+  const F = c.facciones;
+  if (!F) return ['falta facciones.json'];
+  const niveles = F.niveles ?? [];
+  if (!niveles.length || niveles[0].desde !== -100) p.push('facciones.json: los niveles deben empezar en -100');
+  for (let i = 1; i < niveles.length; i++) if (!(niveles[i].desde > niveles[i - 1].desde)) p.push('facciones.json: niveles desordenados');
+  if (!niveles.some((n) => n.id === 'enemigo')) p.push('facciones.json: falta el nivel «enemigo»');
+  if (!niveles.some((n) => n.id === F.dejanPasar)) p.push('facciones.json: «dejanPasar» no es un nivel');
+  for (const k of ['actitud', 'matarMiembro', 'matarRival', 'gusta', 'maximoPorCombate']) if (typeof F[k] !== 'number') p.push(`facciones.json: falta «${k}»`);
+  for (const k of ['difusion', 'olvido', 'maximo', 'porConversacion']) if (!Number.isInteger(F.noticias?.[k])) p.push(`facciones.json: falta noticias.${k}`);
+  const ids = (F.lista ?? []).map((f) => f.id);
+  const oficios = new Set((c.gente?.oficios ?? []).map((o) => o.id));
+  const vistos = new Set();
+  for (const f of F.lista ?? []) {
+    const donde = `facciones.json: «${f.id}»`;
+    if (!f.nombre || !f.descripcion) p.push(`${donde}: falta nombre o descripción`);
+    for (const o of f.oficios ?? []) {
+      if (!oficios.has(o)) p.push(`${donde}: oficio desconocido «${o}»`);
+      if (vistos.has(o)) p.push(`${donde}: el oficio «${o}» ya es de otra facción`);
+      vistos.add(o);
+    }
+    for (const r of Object.keys(f.inicial ?? {})) if (!c.razas?.[r]) p.push(`${donde}: raza desconocida «${r}»`);
+    for (const e of [...(f.miembros ?? []), ...(f.gustan ?? [])]) if (!c.enemigos?.[e]) p.push(`${donde}: enemigo desconocido «${e}»`);
+    for (const r of f.rivales ?? []) if (!ids.includes(r)) p.push(`${donde}: rival desconocido «${r}»`);
+  }
+  for (const [k, v] of Object.entries(F.acciones ?? {})) {
+    if (typeof v === 'number') continue;
+    for (const id of Object.keys(v)) if (!ids.includes(id)) p.push(`facciones.json: acción «${k}»: facción desconocida «${id}»`);
+  }
+  for (const k of ['encargo', 'encargoFallido', 'encargoAbandonado', 'despejar', 'capitulo', 'jefe', 'altercado']) if (F.acciones?.[k] === undefined) p.push(`facciones.json: falta la acción «${k}»`);
   return p;
 }
 

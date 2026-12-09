@@ -1,0 +1,78 @@
+{
+  "nota": "Facciones. Tu REPUTACIÓN con cada una va de -100 a 100. Empieza en «inicial» (según tu raza) y cambia con lo que haces. niveles: desde qué valor empieza cada nivel. actitud: al conocer a alguien de esa facción, su actitud hacia ti empieza con reputación × este número. Con nivel «enemigo», su gente no te habla; con nivel «dejanPasar» o mejor, sus miembros armados te dejan pasar en los caminos. oficios: quién pertenece a ella. miembros: enemigos que son de la facción (matarlos baja su reputación «matarMiembro» y sube la de sus rivales «matarRival»). gustan: enemigos cuya muerte agradece. acciones: cuánto cambian las reputaciones al hacer ciertas cosas (encargo: la facción de quien te lo encargó). noticias: lo que se cuenta de ti tarda «difusion» días en llegar a otros continentes y se olvida a los «olvido» días.",
+  "niveles": [
+    { "id": "enemigo", "nombre": "Enemigo", "desde": -100 },
+    { "id": "hostil", "nombre": "Hostil", "desde": -50 },
+    { "id": "neutral", "nombre": "Neutral", "desde": -15 },
+    { "id": "amistoso", "nombre": "Amistoso", "desde": 20 },
+    { "id": "aliado", "nombre": "Aliado", "desde": 60 }
+  ],
+  "actitud": 0.4,
+  "dejanPasar": "amistoso",
+  "matarMiembro": -4,
+  "matarRival": 2,
+  "gusta": 1,
+  "maximoPorCombate": 12,
+  "noticias": { "difusion": 5, "olvido": 40, "maximo": 30, "porConversacion": 2 },
+  "acciones": {
+    "encargo": 5,
+    "encargoFallido": -4,
+    "encargoAbandonado": -2,
+    "despejar": { "gremio": 3 },
+    "capitulo": { "fieles": 6 },
+    "jefe": { "fieles": 25, "culto": -30 },
+    "altercado": { "guardia": -15 }
+  },
+  "lista": [
+    {
+      "id": "fieles",
+      "nombre": "Fieles de los dioses caídos",
+      "descripcion": "Sacerdotes y devotos que cuidan los santuarios y rezan a dioses que ya no contestan. Odian a quienes profanan los restos divinos.",
+      "oficios": ["sacerdote"],
+      "inicial": { "enano": -15, "eco": 10 },
+      "miembros": [],
+      "rivales": ["culto"],
+      "gustan": ["esqueleto", "zombi", "necrofago", "caballero_caido", "heraldo_caido"]
+    },
+    {
+      "id": "gremio",
+      "nombre": "Gremio de los Caminos",
+      "descripcion": "Mercaderes, posaderos y capitanes que mantienen vivo el comercio entre continentes. Pagan bien a quien limpia los caminos.",
+      "oficios": ["mercader", "posadero", "capitan"],
+      "inicial": { "mediano": 10 },
+      "miembros": [],
+      "rivales": ["saqueadores"],
+      "gustan": ["lobo", "goblin", "orco", "huargo", "ogro", "troll"]
+    },
+    {
+      "id": "guardia",
+      "nombre": "Guardia de los reinos",
+      "descripcion": "Las guardias de pueblos, puertos y capitales. Recuerdan a quien rompe la paz y a quien les ayuda a mantenerla.",
+      "oficios": ["guardia"],
+      "inicial": { "humano": 5 },
+      "miembros": ["guardia", "sargento", "guardia_elite", "caballero_guardia"],
+      "rivales": ["saqueadores"],
+      "gustan": []
+    },
+    {
+      "id": "saqueadores",
+      "nombre": "Hermandad de los Saqueadores",
+      "descripcion": "Bandidos, cazadores de reliquias y buscavidas que viven de lo que dejaron los dioses. Respetan a quien es de los suyos.",
+      "oficios": ["viajero"],
+      "inicial": {},
+      "miembros": ["bandido"],
+      "rivales": ["guardia", "gremio"],
+      "gustan": []
+    },
+    {
+      "id": "culto",
+      "nombre": "Culto de la Ceniza",
+      "descripcion": "Sectarios que adoran el corazón de Pyrhos y creen que el mundo debe arder con sus dioses. No tienen casas: se reúnen en ruinas y pantanos.",
+      "oficios": [],
+      "inicial": { "cenizo": 15, "enano": -5 },
+      "miembros": ["cultista_ceniza"],
+      "rivales": ["fieles"],
+      "gustan": []
+    }
+  ]
+}

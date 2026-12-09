@@ -24,6 +24,10 @@ import { textoLinea } from '../ia/plantillas.js';
 import { promptPersonaje } from '../ia/charla.js';
 import { generarContinente, entrarEnMundo, mapaActual, mover, vecinos, motivoCasilla } from '../sistemas/mundo.js';
 import { ofertaDe, describirCapitulo, lugarDeObjetivo, revisarPlazos } from '../sistemas/misiones.js';
+import { candidatas, ejecutar } from '../sistemas/aventura.js';
+import { cambiarReputacion, reputacion } from '../sistemas/facciones.js';
+import { avanzarMundo } from '../sistemas/mundo-vivo.js';
+import { leerAccion } from '../ia/acciones.js';
 
 export function autocomprobar({ datos, catalogo }) {
   const resultados = [];
@@ -98,7 +102,7 @@ export function autocomprobar({ datos, catalogo }) {
 
   probar('Exportar e importar conserva la partida', () => {
     const e = crearEstadoInicial({ semilla: 21, nombre: 'Prueba ñ 🐉' });
-    e.cronica.push({ texto: 'Cayó el primer dios' });
+    e.cronica.push({ tipo: 'mundo', texto: 'Cayó el primer dios', dia: 1, continente: null });
     const vuelta = leerArchivo(crearArchivo(e)).estado;
     if (JSON.stringify(vuelta) !== JSON.stringify(e)) throw new Error('La partida importada difiere');
     return 'con acentos y emoji';
@@ -299,6 +303,35 @@ export function autocomprobar({ datos, catalogo }) {
       const problemas = validarEstado(e);
       if (problemas.length) throw new Error(problemas[0]);
       return `${catalogo.misiones.historia.length} capítulos; encargos aquí: ${[...tipos].join(', ')}`;
+    });
+
+    probar('Acciones libres, situaciones, facciones y mundo vivo', () => {
+      const e = crearEstadoInicial({ semilla: 29 });
+      e.jugador = crearPersonaje({ nombre: 'Prueba', raza: 'humano', clase: 'explorador', reparto: catalogo.clases.explorador.repartoSugerido }, catalogo);
+      darEquipoInicial(e.jugador, catalogo);
+      entrarEnMundo(e, catalogo);
+      const az = crearAzar(e.azar);
+      if (candidatas(e, catalogo).length < 3) throw new Error('pocas acciones posibles');
+      if (leerAccion(e, '{"accion":"ir:norte"}', catalogo) !== 'ir:norte') throw new Error('el intérprete no acepta un rumbo');
+      if (leerAccion(e, '{"accion":"dar_oro"}', catalogo) !== null) throw new Error('el intérprete acepta claves inventadas');
+      let hechas = 0;
+      for (let i = 0; i < 25; i++) {
+        e.combate = null;
+        e.jugador.pv = Math.max(e.jugador.pv, 1);
+        const lista = candidatas(e, catalogo).filter((x) => !/^(hablar|zarpar)/.test(x.clave));
+        if (!lista.length) break;
+        try { ejecutar(e, az.elegir(lista).clave, az, catalogo); hechas++; } catch { /* no posible ahora */ }
+      }
+      e.combate = null;
+      const antes = reputacion(e, 'gremio', catalogo);
+      cambiarReputacion(e, { gremio: 25 }, catalogo);
+      if (reputacion(e, 'gremio', catalogo) !== Math.min(100, antes + 25)) throw new Error('la reputación no cambia bien');
+      avanzarMundo(e, catalogo);
+      e.tiempo.dia += 30;
+      avanzarMundo(e, catalogo);
+      const problemas = validarEstado(e);
+      if (problemas.length) throw new Error(problemas[0]);
+      return `${hechas} acciones seguidas sin fallos; ${catalogo.situaciones.lista.length} situaciones, ${catalogo.facciones.lista.length} facciones`;
     });
   }
 

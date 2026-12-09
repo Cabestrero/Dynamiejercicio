@@ -135,6 +135,11 @@ test('todas las plantillas se rellenan bien con datos de ejemplo', () => {
     altercado: { lugar: 'Elston', persona: 'Marta, la posadera', motivo: 'insultos', encuentro: 'la guardia del lugar', enemigos: ['2 × Guardia'] },
     encargo: { titulo: 'Limpiar Valia', quien: 'Marta', entrega: false, recompensa: '+20 de oro' },
     fallido: { titulo: 'Limpiar Valia', quien: 'Marta' },
+    fama: { faccion: 'Gremio de los Caminos', nivel: 'amistoso', sube: true },
+    pasoLibre: { encuentro: 'Bandidos', faccion: 'Hermandad de los Saqueadores', enTerreno: 'en el bosque' },
+    suceso: { nombre: 'Feria', descripcion: 'Los precios bajan.', continente: 'Valdris' },
+    situacion: { titulo: 'Un carro volcado', texto: 'Un carro yace en el camino.' },
+    desenlace: { opcion: 'Ayudar', texto: 'Levantáis el carro.', efectos: '+5 de oro' },
     capitulo: { titulo: 'La diosa que no responde', cierre: 'Las flores se inclinan.', recompensa: '+20 de oro', final: false, siguiente: 'Lo que respira', encargo: 'Baja a la mazmorra.' },
   };
   for (const tipo of TIPOS_HECHO) {

@@ -68,6 +68,16 @@ export const MIGRACIONES = {
     e.version = 7;
     return e;
   },
+  // v7 → v8 (etapa 9): reputación (cambios sobre la de partida), noticias,
+  // sucesos del mundo (se empiezan a contar desde hoy) y situación pendiente.
+  7: (e) => {
+    e.facciones = {};
+    e.cronica = [];
+    if (e.mundo) e.mundo.periodo = null;
+    e.situacion = null;
+    e.version = 8;
+    return e;
+  },
 };
 
 export function migrar(estado, { hasta = VERSION_ESTADO, migraciones = MIGRACIONES } = {}) {

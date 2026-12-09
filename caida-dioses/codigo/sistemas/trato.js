@@ -10,6 +10,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { derivarSemilla, crearAzar } from '../nucleo/azar.js';
+import { bonoActitud } from './facciones.js';
 
 export const idPnj = (lugarId, oficio) => `${lugarId}:${oficio}`;
 
@@ -22,6 +23,17 @@ export function oficioDeServicio(servicio, c) {
 export function proscritoHasta(estado, lugarId) {
   const h = estado.mundo.lugares[lugarId]?.proscrito;
   return Number.isInteger(h) && h > estado.tiempo.dia ? h : null;
+}
+
+const oficioDeId = (pnjId) => pnjId.slice(pnjId.lastIndexOf(':') + 1);
+
+/**
+ * Actitud con la que alguien te recibe la primera vez: la de partida,
+ * más si es de tu raza, más lo que su facción piensa de ti.
+ */
+export function actitudInicial(estado, pnjId, raza, c) {
+  return c.gente.actitud.inicial + (raza && estado.jugador?.raza === raza ? c.gente.actitud.mismaRaza : 0)
+    + (c.facciones ? bonoActitud(estado, oficioDeId(pnjId), c) : 0);
 }
 
 /** Actitud de hoy: lo negativo se va olvidando con los días. */
@@ -51,7 +63,7 @@ export function factorTrato(estado, lugarId, servicio, c) {
   const oficio = oficioDeServicio(servicio, c);
   if (!oficio || !c.gente) return 1;
   const id = idPnj(lugarId, oficio);
-  const nivel = nivelActitud(actitudActual(estado, id, c.gente.actitud.inicial, c), c);
+  const nivel = nivelActitud(actitudActual(estado, id, actitudInicial(estado, id, null, c), c), c);
   return nivel.precio * (1 - descuentoVigente(estado, id));
 }
 
@@ -88,7 +100,7 @@ export function generarPnj(semilla, continente, lugar, oficioId, c) {
 /** Cambia la actitud de alguien aunque no estés hablando con él. `raza`: la suya, para su actitud de partida. */
 export function ajustarTrato(estado, pnjId, delta, c, raza = null) {
   const hoy = estado.tiempo.dia;
-  const base = c.gente.actitud.inicial + (raza && estado.jugador?.raza === raza ? c.gente.actitud.mismaRaza : 0);
+  const base = actitudInicial(estado, pnjId, raza, c);
   const r = estado.gente[pnjId] ?? { actitud: base, dia: hoy, charla: 0, regateo: 0, favor: 0, rumores: 0, descuento: null };
   r.actitud = Math.max(-100, Math.min(100, Math.round(actitudActual(estado, pnjId, r.actitud, c) + delta)));
   r.dia = hoy;

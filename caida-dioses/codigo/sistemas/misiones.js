@@ -22,6 +22,7 @@ import { recibirObjeto, buscarObjeto } from './inventario.js';
 import { generarObjeto, nombreObjeto } from './objetos.js';
 import { iniciarCombate } from './combate.js';
 import { anotarHecho } from './relato.js';
+import { cambiarReputacion, faccionDeOficio, anotarNoticia } from './facciones.js';
 import { rellenar } from '../ia/plantillas.js';
 
 export { crearMisiones } from '../nucleo/estado.js';
@@ -141,6 +142,10 @@ export function continuarHistoria(estado, azar, c) {
     siguiente: siguiente?.titulo ?? null, encargo: siguiente?.encargo ?? null,
   });
   for (const n of r.niveles) anotarHecho(estado, 'nivel', { nivel: n });
+  if (c.facciones) {
+    cambiarReputacion(estado, siguiente ? c.facciones.acciones.capitulo : c.facciones.acciones.jefe, c);
+    anotarNoticia(estado, 'hazana', siguiente ? `Se dice que cumpliste «${cap.titulo}».` : 'Venciste al sueño del Padre: el mundo ya no depende de los dioses.', cap.objetivo.continente, c);
+  }
   return `Capítulo completado: ${cap.titulo}. ${r.texto ? `Recompensa: ${r.texto}.` : ''}${siguiente ? ` Empieza «${siguiente.titulo}».` : ' Has terminado la historia.'}`;
 }
 
@@ -308,12 +313,20 @@ function cerrar(estado, m, resultado, c) {
   if (M.hechas.length > c.misiones.maxHechas) M.hechas.splice(0, M.hechas.length - c.misiones.maxHechas);
 }
 
+/** La facción de quien te dio el encargo te aprecia más (o menos). */
+function reputacionEncargo(estado, m, accion, c) {
+  if (!c.facciones) return;
+  const f = faccionDeOficio(m.pnj.slice(m.pnj.lastIndexOf(':') + 1), c);
+  if (f) cambiarReputacion(estado, { [f]: c.facciones.acciones[accion] }, c);
+}
+
 /** Los encargos cuyo plazo ha pasado fallan (y quien te los dio se enfada). */
 export function revisarPlazos(estado, c) {
   const textos = [];
   for (const m of [...(estado.misiones?.activas ?? [])]) {
     if (estado.tiempo.dia > m.plazo) {
       ajustarTrato(estado, m.pnj, c.misiones.actitud.fallida, c, m.pnjRaza);
+      reputacionEncargo(estado, m, 'encargoFallido', c);
       cerrar(estado, m, 'fallida', c);
       anotarHecho(estado, 'fallido', { titulo: m.titulo, quien: m.pnjNombre });
       textos.push(`Encargo fallido (se pasó el plazo): ${m.titulo}.`);
@@ -326,6 +339,7 @@ export function abandonarEncargo(estado, id, c) {
   const m = estado.misiones.activas.find((x) => x.id === id);
   if (!m) throw new Error('Ese encargo ya no está');
   ajustarTrato(estado, m.pnj, c.misiones.actitud.abandonada, c, m.pnjRaza);
+  reputacionEncargo(estado, m, 'encargoAbandonado', c);
   cerrar(estado, m, 'abandonada', c);
   return `Abandonas el encargo: ${m.titulo}. A ${m.pnjNombre} no le hará gracia.`;
 }
@@ -344,6 +358,8 @@ export function cerrarConPersonaje(estado, pnjId, azar, c) {
   for (const m of lista) {
     const r = darRecompensa(estado, m.recompensa, azar, c);
     ajustarTrato(estado, m.pnj, c.misiones.actitud.cumplida, c, m.pnjRaza);
+    reputacionEncargo(estado, m, 'encargo', c);
+    if (c.facciones) anotarNoticia(estado, 'hazana', `Cumpliste el encargo «${m.titulo}» de ${m.pnjNombre}.`, m.origenContinente, c);
     if (m.tipo === 'llevar') ajustarTrato(estado, m.objetivo.destinatario, c.misiones.actitud.destinatario, c, m.objetivo.destinatarioRaza);
     cerrar(estado, m, 'cumplida', c);
     anotarHecho(estado, 'encargo', { titulo: m.titulo, quien: m.pnjNombre, entrega: m.tipo === 'llevar', recompensa: r.texto });

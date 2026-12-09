@@ -19,7 +19,8 @@ import { objetoBasico } from './objetos.js';
 import { iniciarCombate } from './combate.js';
 import { anotarHecho } from './relato.js';
 import { mapaActual, lugarActual, descubiertas, distanciaHex, revelarZona } from './mundo.js';
-import { proscritoHasta, actitudActual, nivelActitud, descuentoVigente, generarPnj, oficiosDeLugar } from './trato.js';
+import { proscritoHasta, actitudActual, nivelActitud, descuentoVigente, generarPnj, oficiosDeLugar, actitudInicial } from './trato.js';
+import { teRechazan, cambiarReputacion, anotarNoticia, noticiasConocidas, faccionDeOficio, nombreFaccion } from './facciones.js';
 import { ofertaDe, aceptarEncargo, pendientesCon, cerrarConPersonaje, textoRecompensa } from './misiones.js';
 
 export { generarPnj, oficiosDeLugar };
@@ -49,7 +50,7 @@ function oficioDe(pnj, c) {
 }
 
 function actitudBase(estado, pnj, c) {
-  return c.gente.actitud.inicial + (estado.jugador?.raza === pnj.raza ? c.gente.actitud.mismaRaza : 0);
+  return actitudInicial(estado, pnj.id, pnj.raza, c);
 }
 
 /** Actitud de hoy de un personaje hacia ti. */
@@ -66,7 +67,11 @@ export function gentePresente(estado, c) {
     const p = generarPnj(estado.semilla, estado.mundo.continente, l, o.id, c);
     const actitud = actitudDe(estado, p, c);
     const nivel = nivelActitud(actitud, c);
-    return { ...p, actitud, nivel: nivel.id, nivelNombre: nivel.nombre, habla: nivel.habla, descuento: descuentoVigente(estado, p.id) };
+    const rechazo = c.facciones ? teRechazan(estado, p.oficio, c) : false;
+    return {
+      ...p, actitud, nivel: nivel.id, nivelNombre: nivel.nombre, habla: nivel.habla && !rechazo, descuento: descuentoVigente(estado, p.id),
+      faccion: c.facciones ? faccionDeOficio(p.oficio, c) : null, rechazo,
+    };
   });
 }
 
@@ -140,13 +145,19 @@ export function empezarConversacion(estado, pnjId, c) {
   if (hasta) throw new Error(`La guardia de ${l.nombre} te busca: nadie te hablará aquí hasta el día ${hasta}`);
   const pnj = buscarPnj(estado, pnjId, c);
   if (!pnj) throw new Error('Esa persona no está aquí');
+  if (c.facciones && teRechazan(estado, pnj.oficio, c)) {
+    throw new Error(`${pnj.nombre} no habla con enemigos de ${nombreFaccion(faccionDeOficio(pnj.oficio, c), c)}`);
+  }
   const nivel = nivelActitud(actitudDe(estado, pnj, c), c);
   if (!nivel.habla) throw new Error(`${pnj.nombre} no quiere hablar contigo`);
   relacion(estado, pnj, c);
   estado.conversacion = { pnj: pnj.id, lugar: l.id, lineas: [], siguiente: 1, pendiente: null, cerrada: false, oferta: null };
   const k = estado.conversacion;
   const clave = nivel.id === 'desconfia' ? 'saludo.receloso' : ['amigable', 'leal'].includes(nivel.id) ? 'saludo.amigable' : 'saludo.normal';
-  dice(k, clave, datosPnj(pnj), [`Te recibe. Su actitud hacia ti: ${nivel.nombre.toLowerCase()}.`]);
+  const oido = c.facciones ? noticiasConocidas(estado, estado.mundo.continente, c).slice(0, c.facciones.noticias.porConversacion) : [];
+  dice(k, clave, datosPnj(pnj), [`Te recibe. Su actitud hacia ti: ${nivel.nombre.toLowerCase()}.`,
+    ...oido.map((n) => `Ha oído contar de ti: ${n.texto} Puede mencionarlo${n.tipo === 'fechoria' ? ' con recelo' : ''}.`)]);
+  if (oido.length) sistema(k, `Ha oído hablar de ti: ${oido.map((n) => n.texto).join(' ')}`);
   return `Hablas con ${pnj.nombre}, ${pnj.oficioNombre}.`;
 }
 
@@ -250,6 +261,10 @@ function llamarGuardia(estado, pnj, motivo, azar, c) {
     lugar: l.nombre, persona: `${pnj.nombre}, ${articuloOficio(pnj)} ${pnj.oficioNombre}`, motivo, encuentro: e.nombre.toLowerCase(),
     enemigos: e.enemigos.map((g) => `${g.cantidad} × ${c.enemigos[g.id].nombre}`),
   });
+  if (c.facciones) {
+    cambiarReputacion(estado, c.facciones.acciones.altercado, c);
+    anotarNoticia(estado, 'fechoria', `Armaste un altercado en ${l.nombre} y la guardia tuvo que intervenir.`, estado.mundo.continente, c);
+  }
   return `¡La guardia de ${l.nombre} te ataca! Hasta el día ${hasta} nadie te atenderá aquí.`;
 }
 

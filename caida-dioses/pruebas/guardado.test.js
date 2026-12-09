@@ -16,7 +16,7 @@ const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 function estadoGrande(semilla = 1, entradas = 300) {
   const e = crearEstadoInicial({ semilla, nombre: 'Ceniza ñandú 🐉' });
-  for (let i = 0; i < entradas; i++) e.cronica.push({ dia: i, texto: `El dios ${i} cayó sobre «Vael» 🔥 "comillas" \\ barra` });
+  for (let i = 0; i < entradas; i++) e.cronica.push({ tipo: 'mundo', continente: null, dia: i, texto: `El dios ${i} cayó sobre «Vael» 🔥 "comillas" \\ barra` });
   return e;
 }
 
@@ -110,16 +110,18 @@ function partidaV1(conJugador) {
   return e;
 }
 
-test('conversión real v1 → v7: inventario, equipo, oro, usos de habilidades y mundo', () => {
+test('conversión real v1 → v8: inventario, equipo, oro, usos de habilidades y mundo', () => {
   const { estado, pasos } = migrar(partidaV1(true));
-  assert.deepEqual(pasos, ['v1 → v2', 'v2 → v3', 'v3 → v4', 'v4 → v5', 'v5 → v6', 'v6 → v7']);
-  assert.equal(estado.version, 7);
+  assert.deepEqual(pasos, ['v1 → v2', 'v2 → v3', 'v3 → v4', 'v4 → v5', 'v5 → v6', 'v6 → v7', 'v7 → v8']);
+  assert.equal(estado.version, 8);
   assert.equal(estado.misiones.historia.capitulo, 0);
   assert.deepEqual(estado.gente, {});
   assert.equal(estado.conversacion, null);
   assert.deepEqual(estado.relato, []);
   assert.equal(estado.ajustes.narrador, 'auto');
-  assert.deepEqual(estado.mundo, { cambios: {}, continente: null, posicion: null, descubierto: {}, lugares: {} });
+  assert.deepEqual(estado.mundo, { cambios: {}, continente: null, posicion: null, descubierto: {}, lugares: {}, periodo: null });
+  assert.equal(estado.situacion, null);
+  assert.deepEqual(estado.facciones, {});
   assert.deepEqual(estado.jugador.usosGastados, {});
   assert.equal(estado.combate, null);
   assert.deepEqual(estado.jugador.inventario, []);
@@ -135,7 +137,7 @@ test('una partida v1 guardada se carga convertida', () => {
   const vieja = partidaV1(true);
   const archivo = crearArchivoSinValidar(vieja);
   const { estado, pasos } = leerArchivo(archivo);
-  assert.deepEqual(pasos, ['v1 → v2', 'v2 → v3', 'v3 → v4', 'v4 → v5', 'v5 → v6', 'v6 → v7']);
+  assert.deepEqual(pasos, ['v1 → v2', 'v2 → v3', 'v3 → v4', 'v4 → v5', 'v5 → v6', 'v6 → v7', 'v7 → v8']);
   assert.equal(estado.jugador.nombre, 'Brokk');
 });
 

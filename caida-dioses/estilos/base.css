@@ -623,3 +623,31 @@ body:not([data-vista=mapa]) .conversacion-banda { display: none; }
 .lista-hechas small { color: var(--suave); }
 .resultado-fallida strong, .resultado-abandonada strong { color: var(--suave); text-decoration: line-through; }
 @media (max-width: 860px) { .misiones-rejilla { grid-template-columns: 1fr; } }
+
+/* ── Etapa 9: aventura, facciones y mundo vivo ───────────────── */
+body:not([data-vista=mapa]) .aventura-banda { display: none; }
+.aventura-banda { padding-top: 14px; padding-bottom: 0; }
+.aventura-banda[hidden] { display: none; }
+.aventura-banda h2 { margin: 0 0 8px; font-size: 20px; }
+.situacion { max-width: 80ch; padding: 12px 14px; margin-bottom: 10px; border: 1px solid #6d5530; border-left: 4px solid #f0c45a; border-radius: 10px; background: #221d1a; }
+.situacion h3 { margin: 0 0 4px; color: #f0c45a; }
+.situacion p { margin: 4px 0; line-height: 1.5; }
+.situacion small { color: var(--suave); font: 12px var(--mono); }
+.sugerencias { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; max-width: 80ch; }
+.sugerencias .nota { margin: 0; width: 100%; font-size: 13px; }
+.sugerencia { border-radius: 999px; }
+.sugerencias[data-autor=Claude] .sugerencia { border-color: #2f6157; }
+.aventura-banda .mensaje { max-width: 80ch; margin: 8px 0 0; }
+.chips-sucesos { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.chip-suceso { font: 12px var(--mono); padding: 3px 9px; border-radius: 999px; border: 1px solid #6d5530; color: #e5b36b; }
+.lista-facciones { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.lista-facciones li { padding: 8px 12px; border: 1px solid var(--borde); border-radius: 10px; background: #1d1a24; }
+.lista-facciones .barra-rep { height: 6px; margin-top: 6px; border-radius: 3px; background: #2a2433; overflow: hidden; }
+.lista-facciones .barra-rep span { display: block; height: 100%; background: var(--patina); }
+.rep-enemigo .barra-rep span, .rep-hostil .barra-rep span { background: #c0584c; }
+.rep-neutral .barra-rep span { background: #8b8496; }
+.lista-cronica { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.lista-cronica small { color: var(--suave); font: 12px var(--mono); }
+.cronica-fechoria { color: #f08a7e; }
+.cronica-hazana { color: var(--patina); }
+.inv-bloque h3 + .lista-cronica + h3, #sucesos > h3:not(:first-child) { margin-top: 18px; }

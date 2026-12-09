@@ -25,6 +25,7 @@ import { baseDe, generarObjeto, nombreObjeto } from './objetos.js';
 import {
   habilidadesDe, usosRestantes, gastarUso, valoresFormula, tirarFormula, ganarExperiencia,
 } from './progreso.js';
+import { porVencidos, cambiarReputacion, anotarNoticia } from './facciones.js';
 import { avanzarHoras } from './tiempo.js';
 
 const MAX_REGISTRO = 400;
@@ -407,6 +408,7 @@ function terminar(estado, tipo, azar, c) {
     const vencidos = estado.misiones?.vencidos;
     if (vencidos) for (const l of muertos) vencidos[l.base] = (vencidos[l.base] ?? 0) + 1;
     if (k.alGanar?.historia && estado.misiones?.historia) estado.misiones.historia.jefe = true;
+    const fama = c.facciones ? porVencidos(estado, muertos.map((l) => l.base), c) : [];
     const xp = muertos.reduce((s, l) => s + c.enemigos[l.base].xp, 0)
       + Math.floor(huidos.reduce((s, l) => s + c.enemigos[l.base].xp, 0) / 2);
     let oro = 0;
@@ -440,6 +442,11 @@ function terminar(estado, tipo, azar, c) {
     if (tesoro) k.resultado.despejado = g.nombre ?? g.lugar;
     anotar(k, `¡Victoria! Ganas ${xp} de experiencia${oro ? ` y ${oro} de oro` : ''}.`, 'bien');
     if (tesoro) anotar(k, `${g.nombre ?? 'El lugar'} queda despejado.`, 'bien');
+    if (tesoro && c.facciones) {
+      fama.push(...cambiarReputacion(estado, c.facciones.acciones.despejar, c));
+      anotarNoticia(estado, 'hazana', `Limpiaste ${g.nombre ?? 'un lugar peligroso'}.`, estado.mundo.continente, c);
+    }
+    if (fama.length) anotar(k, `Reputación: ${fama.join(', ')}.`, 'info');
     for (const o of objetos) anotar(k, `${o.tesoro ? 'Tesoro' : 'Botín'}: ${o.nombre}.`, 'bien');
     for (const n of niveles) anotar(k, `¡Subes a nivel ${n}!`, 'bien');
     anotarHecho(estado, 'victoria', {

@@ -1,0 +1,210 @@
+{
+  "nota": "Situaciones que pueden salirte al paso al viajar, buscar o acampar. probabilidad: al llegar a un sitio tras viajar (viaje), al buscar por la zona (buscar) y al acampar (acampar). terrenos: dónde pueden pasar ([] = en cualquiera). nivel: niveles de zona. noche: true solo de noche, false solo de día. Cada opción puede pedir algo para aparecer (requiere: clase, objeto o reputación con una facción) y puede llevar una tirada (atributo y dificultad; la dificultad sube 1 cada 4 niveles de zona; competentes: clases que suman su competencia). Efectos (en exito/fallo, o en efecto si no hay tirada): texto (lo que pasa; obligatorio), oro, xp, pv (daño, nunca te deja por debajo de 1), curar, objeto (un objeto básico), rareza (un objeto al azar de esa rareza), reputacion, horas, combate (un encuentro o «zona» para uno del terreno), revelar (descubre el lugar más cercano de ese tipo). Las fórmulas pueden usar {nivel}, {mitadNivel}… como las habilidades.",
+  "probabilidad": { "viaje": 0.18, "buscar": 0.65, "acampar": 0.12 },
+  "hallazgoBuscar": { "probabilidad": 0.5, "raciones": "1d2", "oro": "1d6+{mitadNivel}" },
+  "lista": [
+    {
+      "id": "carro_volcado",
+      "titulo": "Un carro volcado",
+      "texto": "Un carro de mercader yace volcado junto al camino. Una rueda aún gira despacio y bajo la lona se oye un quejido.",
+      "terrenos": ["llanura", "colinas", "bosque", "tundra"],
+      "nivel": [1, 20],
+      "opciones": [
+        { "id": "ayudar", "texto": "Levantar el carro y ayudar al mercader", "tirada": { "atributo": "fue", "cd": 12, "competentes": ["guerrero", "paladin"] },
+          "exito": { "texto": "Enderezáis el carro entre los dos. El mercader, agradecido, te paga de lo que lleva y promete hablar bien de ti.", "oro": "2d6+{nivel}", "reputacion": { "gremio": 5 } },
+          "fallo": { "texto": "El carro se te viene encima antes de que el mercader consiga salir. Al final lo lográis, magullados.", "pv": "1d6", "horas": 1, "reputacion": { "gremio": 2 } } },
+        { "id": "rebuscar", "texto": "Rebuscar en la carga mientras nadie mira", "tirada": { "atributo": "des", "cd": 13, "competentes": ["picaro"] },
+          "exito": { "texto": "Te llenas los bolsillos sin que el mercader se dé cuenta.", "oro": "4d6+{nivel}", "reputacion": { "gremio": -3, "saqueadores": 4 } },
+          "fallo": { "texto": "El mercader te ve y grita. Pronto todo el gremio sabrá lo que has hecho.", "reputacion": { "gremio": -10 } } },
+        { "id": "seguir", "texto": "Seguir tu camino", "efecto": { "texto": "Dejas atrás el carro y sus quejidos." } }
+      ]
+    },
+    {
+      "id": "viajero_herido",
+      "titulo": "Un viajero herido",
+      "texto": "Junto a una piedra hay un viajero con una flecha en el muslo. Te mira con desconfianza y aprieta su bolsa.",
+      "terrenos": [],
+      "nivel": [1, 20],
+      "opciones": [
+        { "id": "curar", "texto": "Curarle la herida", "tirada": { "atributo": "sab", "cd": 11, "competentes": ["sacerdote", "paladin", "explorador"] },
+          "exito": { "texto": "Sacas la flecha y vendas la herida. Antes de irse cojeando te cuenta de un lugar que ha visto cerca.", "xp": "{nivel*15}", "revelar": "ruinas", "reputacion": { "fieles": 3 } },
+          "fallo": { "texto": "La herida sangra demasiado y no consigues gran cosa. Te da las gracias de todos modos.", "xp": "{nivel*5}" } },
+        { "id": "robar", "texto": "Quitarle la bolsa", "tirada": { "atributo": "fue", "cd": 10 },
+          "exito": { "texto": "Le arrancas la bolsa. Te maldice mientras te alejas.", "oro": "3d6", "reputacion": { "saqueadores": 3, "guardia": -5 } },
+          "fallo": { "texto": "Se defiende con más fuerza de la que parecía y te hace un buen corte antes de que te rindas.", "pv": "1d8" } },
+        { "id": "seguir", "texto": "Dejarle estar", "efecto": { "texto": "Sigues tu camino. Sus ojos te siguen un buen rato." } }
+      ]
+    },
+    {
+      "id": "setas",
+      "titulo": "Un corro de setas",
+      "texto": "Entre las raíces crece un corro de setas pálidas. Algunas parecen comestibles; otras, no tanto.",
+      "terrenos": ["bosque", "pantano"],
+      "nivel": [1, 20],
+      "opciones": [
+        { "id": "recoger", "texto": "Recoger las que parecen buenas", "tirada": { "atributo": "sab", "cd": 12, "competentes": ["explorador", "sacerdote"] },
+          "exito": { "texto": "Sabes distinguirlas: llenas el zurrón con las buenas.", "objeto": "raciones", "cantidad": 2 },
+          "fallo": { "texto": "Una de ellas no era lo que parecía. Pasas un rato malo.", "pv": "1d4+{mitadNivel}", "horas": 2 } },
+        { "id": "seguir", "texto": "No arriesgarse", "efecto": { "texto": "Mejor no fiarse de setas desconocidas." } }
+      ]
+    },
+    {
+      "id": "rastro",
+      "titulo": "Un rastro fresco",
+      "texto": "Huellas profundas cruzan el barro, todavía húmedas. Algo grande ha pasado por aquí hace muy poco.",
+      "terrenos": ["bosque", "colinas", "tundra", "nieve", "pantano", "montana"],
+      "nivel": [1, 20],
+      "opciones": [
+        { "id": "seguir_rastro", "texto": "Seguir el rastro", "tirada": { "atributo": "sab", "cd": 12, "competentes": ["explorador", "picaro"] },
+          "exito": { "texto": "Sigues el rastro hasta la guarida de la bestia y la sorprendes.", "combate": "zona", "xp": "{nivel*10}" },
+          "fallo": { "texto": "Pierdes el rastro entre las piedras tras horas de búsqueda.", "horas": 3 } },
+        { "id": "evitar", "texto": "Dar un rodeo", "efecto": { "texto": "Das un buen rodeo para no cruzarte con lo que sea que dejó esas huellas.", "horas": 1 } }
+      ]
+    },
+    {
+      "id": "altar_roto",
+      "titulo": "Un altar roto",
+      "texto": "Entre la hierba asoma un altar partido por la mitad. Sobre la piedra quedan ofrendas viejas y una moneda de plata.",
+      "terrenos": [],
+      "nivel": [1, 20],
+      "opciones": [
+        { "id": "rezar", "texto": "Rezar ante el altar", "tirada": { "atributo": "sab", "cd": 13, "competentes": ["sacerdote", "paladin"] },
+          "exito": { "texto": "Por un instante sientes un calor tibio, como un recuerdo de lo que fue un dios. Tus heridas se cierran.", "curar": "{nivel*4}", "reputacion": { "fieles": 4 } },
+          "fallo": { "texto": "Nadie contesta. Solo el viento entre la hierba." } },
+        { "id": "saquear", "texto": "Llevarse las ofrendas", "efecto": { "texto": "Te guardas las monedas y lo que queda de valor. Los fieles no lo perdonarán si se enteran.", "oro": "2d6+{mitadNivel}", "reputacion": { "fieles": -6, "saqueadores": 2 } } },
+        { "id": "seguir", "texto": "Dejarlo como está", "efecto": { "texto": "Inclinas la cabeza y sigues." } }
+      ]
+    },
+    {
+      "id": "peaje_bandidos",
+      "titulo": "Un peaje improvisado",
+      "texto": "Unos tipos armados han cruzado un tronco en el camino. «Peaje», dice uno, señalando un cuenco con monedas.",
+      "terrenos": ["llanura", "bosque", "colinas"],
+      "nivel": [1, 8],
+      "opciones": [
+        { "id": "pagar", "texto": "Pagar el peaje", "efecto": { "texto": "Dejas unas monedas en el cuenco y te apartan el tronco.", "oro": "-{nivel*3}" } },
+        { "id": "contrasena", "texto": "Decir que vienes de parte de la Hermandad", "requiere": { "faccion": "saqueadores", "nivel": "amistoso" },
+          "efecto": { "texto": "Se miran entre ellos, se ríen y te dejan pasar sin pagar. Hasta te ofrecen un trago.", "reputacion": { "saqueadores": 2 } } },
+        { "id": "intimidar", "texto": "Intimidarles para que se aparten", "tirada": { "atributo": "car", "cd": 13, "competentes": ["guerrero", "paladin", "brujo", "bardo"] },
+          "exito": { "texto": "Algo en tu mirada les convence. Se apartan sin decir nada.", "reputacion": { "saqueadores": -2 } },
+          "fallo": { "texto": "Se ríen de ti y desenvainan.", "combate": "bandidos" } },
+        { "id": "luchar", "texto": "Atacar", "efecto": { "texto": "Desenvainas sin decir palabra.", "combate": "bandidos" } }
+      ]
+    },
+    {
+      "id": "cultistas_hoguera",
+      "titulo": "Una hoguera de ceniza",
+      "texto": "Unas figuras encapuchadas cantan alrededor de una hoguera de llamas grises. Uno de ellos te ve y alza la mano.",
+      "terrenos": ["pantano", "ceniza", "bosque", "volcan"],
+      "nivel": [2, 12],
+      "noche": true,
+      "opciones": [
+        { "id": "unirse", "texto": "Acercarte y escuchar sus cantos", "tirada": { "atributo": "car", "cd": 12, "competentes": ["brujo", "bardo"] },
+          "exito": { "texto": "Te dejan sentarte junto al fuego. Hablan del corazón de Pyrhos y de un mundo que debe arder. Te despiden como a uno de los suyos.", "reputacion": { "culto": 8, "fieles": -4 }, "xp": "{nivel*10}" },
+          "fallo": { "texto": "Desconfían de ti y te echan de allí entre amenazas.", "reputacion": { "culto": -2 } } },
+        { "id": "atacar", "texto": "Romper el ritual", "efecto": { "texto": "Cargas contra el círculo antes de que terminen el canto.", "combate": "ritual" } },
+        { "id": "seguir", "texto": "Alejarte en silencio", "tirada": { "atributo": "des", "cd": 11, "competentes": ["picaro", "explorador"] },
+          "exito": { "texto": "Te alejas sin que te sigan." },
+          "fallo": { "texto": "Te siguen hasta el amanecer. Al final los despistas, agotado.", "horas": 3, "pv": "1d6" } }
+      ]
+    },
+    {
+      "id": "nevada",
+      "titulo": "Se acerca una ventisca",
+      "texto": "El cielo se cierra y el viento empieza a aullar. En pocos minutos no verás ni tus propias manos.",
+      "terrenos": ["tundra", "nieve", "glaciar", "montana"],
+      "nivel": [1, 20],
+      "opciones": [
+        { "id": "refugio", "texto": "Buscar refugio", "tirada": { "atributo": "sab", "cd": 12, "competentes": ["explorador"] },
+          "exito": { "texto": "Encuentras una grieta en la roca y esperas a que pase.", "horas": 4 },
+          "fallo": { "texto": "No encuentras dónde meterte. El frío se te mete en los huesos.", "horas": 4, "pv": "2d6+{mitadNivel}" } },
+        { "id": "seguir", "texto": "Seguir adelante a pesar de todo", "tirada": { "atributo": "con", "cd": 14, "competentes": ["guerrero", "paladin"] },
+          "exito": { "texto": "Apretas los dientes y avanzas a ciegas hasta que amaina." },
+          "fallo": { "texto": "La ventisca te tumba una y otra vez.", "pv": "3d6+{nivel}" } }
+      ]
+    },
+    {
+      "id": "cofre_hundido",
+      "titulo": "Algo brilla en el agua",
+      "texto": "En el fondo de una charca turbia brilla algo metálico. El agua apesta y burbujea de vez en cuando.",
+      "terrenos": ["pantano", "llanura", "bosque"],
+      "nivel": [1, 20],
+      "opciones": [
+        { "id": "bucear", "texto": "Meterte a sacarlo", "tirada": { "atributo": "con", "cd": 12 },
+          "exito": { "texto": "Sacas un cofrecillo cubierto de limo. Dentro hay algo que alguien quiso esconder.", "rareza": "poco_comun" },
+          "fallo": { "texto": "Algo se te enrosca en la pierna y tira de ti hacia el fondo. Sales a duras penas, con las manos vacías.", "pv": "2d6" } },
+        { "id": "cuerda", "texto": "Pescarlo con la cuerda", "requiere": { "objeto": "cuerda" }, "efecto": { "texto": "Con paciencia y la cuerda, sacas el cofrecillo sin mojarte.", "rareza": "poco_comun" } },
+        { "id": "seguir", "texto": "Dejarlo", "efecto": { "texto": "Lo que haya ahí abajo, ahí se queda." } }
+      ]
+    },
+    {
+      "id": "peregrinos",
+      "titulo": "Peregrinos perdidos",
+      "texto": "Un grupo de peregrinos discute junto a un cruce. Llevan días buscando un santuario y ya no saben dónde están.",
+      "terrenos": [],
+      "nivel": [1, 20],
+      "opciones": [
+        { "id": "guiar", "texto": "Indicarles el camino", "tirada": { "atributo": "int", "cd": 11, "competentes": ["explorador", "mago", "bardo"] },
+          "exito": { "texto": "Les explicas el camino con calma. A cambio te bendicen y te dan algo de comida.", "objeto": "raciones", "cantidad": 2, "reputacion": { "fieles": 5 } },
+          "fallo": { "texto": "Les mandas en la dirección equivocada. Te darás cuenta demasiado tarde.", "reputacion": { "fieles": -2 } } },
+        { "id": "escoltar", "texto": "Acompañarlos un trecho", "efecto": { "texto": "Caminas con ellos unas horas. Cantan viejos himnos y uno te regala un símbolo de su fe.", "horas": 4, "objeto": "simbolo_sagrado", "reputacion": { "fieles": 8 } } },
+        { "id": "seguir", "texto": "Seguir tu camino", "efecto": { "texto": "Les deseas suerte y te alejas." } }
+      ]
+    },
+    {
+      "id": "patrulla",
+      "titulo": "Una patrulla de la guardia",
+      "texto": "Una patrulla de la guardia te da el alto. El sargento te mira de arriba abajo.",
+      "terrenos": ["llanura", "colinas", "bosque", "tundra"],
+      "nivel": [1, 20],
+      "opciones": [
+        { "id": "colaborar", "texto": "Contarles lo que has visto por los caminos", "tirada": { "atributo": "car", "cd": 11, "competentes": ["bardo", "paladin"] },
+          "exito": { "texto": "Les das buenas pistas sobre los peligros de la zona. Te lo agradecen con unas monedas.", "oro": "1d6+{nivel}", "reputacion": { "guardia": 5, "saqueadores": -2 } },
+          "fallo": { "texto": "No les sirve de mucho lo que cuentas, pero te dejan seguir." } },
+        { "id": "sobornar", "texto": "Pagarles para que te dejen en paz", "efecto": { "texto": "Unas monedas cambian de mano y la patrulla mira hacia otro lado.", "oro": "-{nivel*2}", "reputacion": { "guardia": -2 } } },
+        { "id": "seguir", "texto": "Seguir sin decir nada", "efecto": { "texto": "Te dejan pasar, aunque el sargento no te quita ojo." } }
+      ]
+    },
+    {
+      "id": "eco_susurro",
+      "titulo": "Un susurro en el aire",
+      "texto": "El aire tiembla como sobre una hoguera y oyes palabras sin boca: un eco de algún dios muerto que aún busca a quién hablar.",
+      "terrenos": ["ceniza", "volcan", "glaciar", "montana"],
+      "nivel": [6, 20],
+      "opciones": [
+        { "id": "escuchar", "texto": "Escuchar lo que dice", "tirada": { "atributo": "int", "cd": 14, "competentes": ["mago", "brujo", "sacerdote"] },
+          "exito": { "texto": "Entiendes fragmentos de un saber muy antiguo. Algo de él se queda contigo.", "xp": "{nivel*25}" },
+          "fallo": { "texto": "Las palabras te taladran la cabeza hasta que caes de rodillas.", "pv": "2d8+{mitadNivel}" } },
+        { "id": "romper", "texto": "Atacar al eco", "efecto": { "texto": "Golpeas el aire y el eco toma forma para defenderse.", "combate": "eco" } },
+        { "id": "seguir", "texto": "Taparte los oídos y seguir", "efecto": { "texto": "Avanzas sin escuchar. El susurro se apaga a tu espalda." } }
+      ]
+    },
+    {
+      "id": "campamento_abandonado",
+      "titulo": "Un campamento abandonado",
+      "texto": "Encuentras los restos de un campamento: brasas frías, una tienda rasgada y un macuto medio enterrado.",
+      "terrenos": [],
+      "nivel": [1, 20],
+      "opciones": [
+        { "id": "registrar", "texto": "Registrar el campamento", "tirada": { "atributo": "int", "cd": 11, "competentes": ["picaro", "explorador"] },
+          "exito": { "texto": "Bajo la tienda hay un pequeño alijo que nadie volvió a buscar.", "oro": "2d8+{nivel}", "objeto": "pocion_menor" },
+          "fallo": { "texto": "Solo encuentras trapos y huesos roídos. Y algo que no te gustó nada.", "combate": "zona" } },
+        { "id": "seguir", "texto": "No tocar nada", "efecto": { "texto": "Lo que sea que echó a sus dueños quizá siga cerca. Te vas." } }
+      ]
+    },
+    {
+      "id": "nino_perdido",
+      "titulo": "Un llanto entre los árboles",
+      "texto": "Oyes un llanto. Una niña sucia y asustada se esconde tras un tronco: se ha perdido buscando a su cabra.",
+      "terrenos": ["bosque", "colinas", "llanura"],
+      "nivel": [1, 10],
+      "noche": false,
+      "opciones": [
+        { "id": "llevar", "texto": "Llevarla de vuelta al pueblo más cercano", "efecto": { "texto": "Tardas unas horas, pero la devuelves a su familia. Su madre te llena el zurrón y en el pueblo se habla bien de ti.", "horas": 4, "objeto": "raciones", "cantidad": 3, "reputacion": { "guardia": 4, "gremio": 3 } } },
+        { "id": "cabra", "texto": "Buscar la cabra con ella", "tirada": { "atributo": "sab", "cd": 12, "competentes": ["explorador"] },
+          "exito": { "texto": "Encontráis la cabra atrapada en unas zarzas. La niña ríe por primera vez.", "xp": "{nivel*12}", "reputacion": { "gremio": 2 } },
+          "fallo": { "texto": "No hay rastro de la cabra. Al menos la niña ya no llora.", "horas": 2 } }
+      ]
+    }
+  ]
+}

@@ -14,6 +14,7 @@
 
 import { construirPrompt } from './contexto.js';
 import { limpiarNarracion } from './validar.js';
+import { separarSugerencias, leerSugerencias } from './acciones.js';
 import { fijarNarracion } from '../sistemas/relato.js';
 import { explicarError } from './errores.js';
 
@@ -64,12 +65,15 @@ export function crearDirector({ juego, eventos, catalogo: c, obtenerSample }) {
     try {
       const r = await s(prompt, {
         modelTier: c.director.modelo, signal: ctl.signal, cache: false,
-        onText: ({ text }) => { if (actual?.ctl === ctl) { actual.texto = text; avisar(); } },
+        onText: ({ text }) => { if (actual?.ctl === ctl) { actual.texto = separarSugerencias(text).narracion; avisar(); } },
       });
-      const limpio = limpiarNarracion(r?.text);
+      const partes = separarSugerencias(r?.text);
+      const limpio = limpiarNarracion(partes.narracion);
       if (!limpio) motivo = 'Claude no devolvió una narración útil: se muestra la versión de plantillas.';
       else {
-        try { juego.cambiar('Narración', (b) => fijarNarracion(b, id, limpio)); } catch { /* la escena ya no está (se cargó otra partida) */ }
+        try {
+          juego.cambiar('Narración', (b) => fijarNarracion(b, id, limpio, b.relato.at(-1)?.id === id ? leerSugerencias(b, partes.linea, c) : null));
+        } catch { /* la escena ya no está (se cargó otra partida) */ }
       }
     } catch (e) {
       const x = explicarError(e);
