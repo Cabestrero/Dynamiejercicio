@@ -38,6 +38,10 @@ export interface Draft {
   primary: SendaId; secondary: SendaId | null;
   pregunta?: string;
   rolls: number[];
+  /** Los pasos de tu misión personal (lo que te mueve). */
+  etapas: string[];
+  /** Quien viaja contigo desde el principio, si tu historia lo trae (un perro, una hermana…). */
+  companion: { name: string; role: string; kind: 'persona' | 'bestia' } | null;
 }
 
 export function validateBackstoryInput(i: BackstoryInput): string[] {
@@ -120,6 +124,8 @@ export function coerceDraft(raw: unknown, input: BackstoryInput): Draft {
     primary, secondary,
     pregunta: str(j.pregunta, 300) || undefined,
     rolls: [...input.rolls],
+    etapas: (Array.isArray(j.etapas) ? j.etapas : []).map(x => str(x, 160)).filter(Boolean).slice(0, 4),
+    companion: (() => { const c = (j.companero && typeof j.companero === 'object' ? j.companero : null) as Record<string, unknown> | null; const nm = c && str(c.nombre, 30); return nm ? { name: nm, role: str(c!.papel, 60, 'te acompaña'), kind: c!.tipo === 'bestia' ? 'bestia' as const : 'persona' as const } : null; })(),
   };
 }
 
@@ -188,6 +194,10 @@ export function campaignFromDraft(d: Draft, seed: number): CampaignState {
     unlocks: [`arma:${d.weapon}`], unlockLog: [{ id: `arma:${d.weapon}`, reason: 'Tu arma de siempre', at: now }],
     codex: [...START_CODEX[d.origin]], visited: [region], bestiary: { ...START_BESTIARY[d.origin] },
     backstory: [d.trasfondo, d.apariencia].filter(Boolean).join('\n'), hilo: d.hilo, startPlace: d.place, factions: {},
+    threat: { level: 0, stage: 0, clues: [] },
+    quests: [{ id: 'personal', kind: 'personal', title: d.hilo, status: 'activa', day: 1,
+      steps: (d.etapas.length >= 2 ? d.etapas : ['Averigua por dónde empezar: alguien en este lugar sabe algo', 'Sigue la primera pista hasta donde lleve', 'Consigue lo que te mueve']).map(text => ({ text, done: false })) }],
+    companions: d.companion ? [{ id: 'c0', name: d.companion.name, role: d.companion.role, kind: d.companion.kind, dmg: d.companion.kind === 'bestia' ? '1d4' : '1d6', since: 1 }] : [],
   };
   // Ya pasaste el Rito de la Vela: conoces tu Tono y su primer Movimiento. Lo demás se gana jugando.
   s = unlock(s, 'rito', 'Pasaste el Rito de la Vela antes de que empiece esta historia');

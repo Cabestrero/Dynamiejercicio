@@ -825,3 +825,111 @@ button,input,.attr,.weapon,.skill,.ideal,.creation-card,.rite-stage,.builder,.se
 .bs-attr-m{font-size:12px;color:var(--star)}
 .bs-swap{margin:4px 0 8px}
 .attr-mod{font-weight:400;font-size:.85em;opacity:.7}
+
+/* ---------- La Llamada: el mundo se tiñe según avanza ---------- */
+.shell{position:relative;isolation:isolate}
+.shell::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.2s ease;
+  background:radial-gradient(ellipse 90% 55% at 85% 0%,#a8382b33,transparent 65%),radial-gradient(ellipse 70% 40% at 0% 100%,#5b6d7a22,transparent 70%)}
+.shell[data-threat="1"]::before{opacity:.25}.shell[data-threat="2"]::before{opacity:.45}.shell[data-threat="3"]::before{opacity:.65}
+.shell[data-threat="4"]::before{opacity:.85}.shell[data-threat="5"]::before{opacity:1}
+
+.gauge{--g:var(--star);width:100%}
+.gauge[data-stage="2"],.gauge[data-stage="3"]{--g:#d9a441}.gauge[data-stage="4"],.gauge[data-stage="5"]{--g:#d65a48}
+.gauge-track{position:relative;height:10px;border-radius:5px;background:#0000002a;overflow:visible}
+.llamada .gauge-track{background:#1c1b2018}
+.gauge-track i{position:absolute;inset:0;border-radius:5px;background:linear-gradient(90deg,var(--star-deep),var(--g));transform-origin:left center;transition:transform 600ms var(--ease-out)}
+.gauge-track b{position:absolute;top:-3px;width:2px;height:16px;margin-left:-1px;background:currentColor;opacity:.3;border-radius:1px}
+.gauge-track b.hit{opacity:.85;background:var(--g)}
+.gauge.done .gauge-track i{background:var(--star-deep)}
+.gauge-label{margin:6px 0 0;font-weight:700}
+.gauge.compact{width:64px}.gauge.compact .gauge-track{height:6px;background:#ffffff1a}.gauge.compact .gauge-track b{top:-2px;height:10px}
+
+.threat-chip{display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 12px;border-radius:999px;background:var(--ink2);flex:none;font-size:13px}
+.threat-name{white-space:nowrap}
+.threat-eye{width:10px;height:10px;border-radius:50%;background:var(--star);box-shadow:0 0 0 3px #8fe0d222}
+.threat-chip[data-stage="2"] .threat-eye,.threat-chip[data-stage="3"] .threat-eye{background:#d9a441;box-shadow:0 0 0 3px #d9a44133}
+.threat-chip[data-stage="4"] .threat-eye,.threat-chip[data-stage="5"] .threat-eye{background:#d65a48;box-shadow:0 0 0 3px #d65a4844;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #d65a4800}}
+@media (max-width:720px){.threat-name{display:none}}
+
+.tracker ul{list-style:none;padding:0;margin:0 0 8px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.tracker li{display:flex;flex-direction:column;padding-left:10px;border-left:3px solid var(--line)}
+.tracker li.k-personal{border-color:var(--star)}.tracker li.k-amenaza{border-color:var(--seal)}
+.tracker li span{color:#b8c0cc;font-size:13px;line-height:1.4}
+
+/* ---------- Inventario, Misiones, Compañeros ---------- */
+.menu-view{display:grid;gap:16px;align-items:start}
+.menu-view h2 .small{font-family:var(--body);font-weight:500;margin-left:6px}
+.inv-weapon{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.weapon-art{width:120px;height:140px;display:grid;place-items:center;border-radius:var(--r);background:var(--sumi);color:var(--paper)}
+.weapon-art[data-material="estelita"]{color:var(--star);box-shadow:0 0 24px -6px var(--star) inset}
+.stat-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.stat-row div{padding:6px 12px;border-radius:var(--r);background:#1c1b200d;border:1px solid #1c1b2018;text-align:center;min-width:70px}
+.stat-row dt{font-size:12px;color:var(--sumi2)}.stat-row dd{margin:0;font-family:var(--display);font-weight:800;font-size:20px}
+.item-grid{list-style:none;padding:0 !important;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.item{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px;background:#fffaf080;border:1px solid #c9bea6;color:var(--sumi);text-align:center;font-size:14px;line-height:1.3}
+.item.on{border-color:var(--seal);background:#fffaf0;box-shadow:0 0 0 2px #a8382b33}
+.item-icon{width:40px;height:40px;color:var(--sumi2)}
+.item.on .item-icon{color:var(--seal)}
+@media (hover:hover) and (pointer:fine){.item:hover:not(.on){background:#fffaf0;transform:translateY(-2px)}}
+.item{transition:transform 160ms var(--ease-out),background-color 160ms ease,border-color 160ms ease}
+.item-actions{margin-top:14px;padding-top:12px;border-top:1px dashed #b9ae96}
+.item-actions p{margin:0 0 8px}
+
+.missions{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.llamada{position:relative;overflow:hidden}
+.llamada::after{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#a8382b22,transparent 70%)}
+.llamada-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.countdown{display:flex;flex-direction:column;align-items:flex-end;margin:0;color:var(--seal);text-align:right;line-height:1.1}
+.countdown b{font-family:var(--display);font-size:34px}.countdown span{font-size:12px}
+.llamada h3 .small{font-family:var(--body);font-weight:500;margin-left:6px}
+.clues,.vias{list-style:none;padding:0 !important;margin:0;display:flex;flex-direction:column;gap:8px}
+.clues li{display:grid;grid-template-columns:18px 1fr;gap:10px;align-items:start}
+.clues li div{display:flex;flex-direction:column}
+.clues li:not(.got){color:var(--sumi2)}
+.clue-mark{width:14px;height:14px;margin-top:4px;border:2px solid #b9ae96;transform:rotate(45deg)}
+.clues li.got .clue-mark{background:var(--seal);border-color:var(--seal)}
+.vias li{display:flex;flex-direction:column;padding:8px 12px;border-radius:var(--r);border:1px solid #c9bea6;color:var(--sumi2)}
+.vias li b{color:var(--sumi)}
+.vias li.ready{border-color:var(--star-deep);background:#3d8f830f}
+.vias li.here{border-color:var(--seal);background:#a8382b10;color:var(--sumi)}
+.quest-col{display:flex;flex-direction:column;gap:12px}
+.col-h{margin:6px 0 0;color:var(--paper)}.col-note{margin:0}
+.quest{background:var(--grain),var(--paper);color:var(--sumi);border-radius:var(--r);padding:14px 16px;border-left:4px solid #b9ae96}
+.quest.k-personal{border-left-color:var(--star-deep)}.quest.k-amenaza{border-left-color:var(--seal)}
+.quest.st-cumplida{opacity:.75}.quest.st-fallida{opacity:.6}
+.quest header{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:baseline;margin-bottom:8px}
+.quest-kind{grid-column:1/-1;font-size:12px;color:var(--sumi2)}
+.quest h3{margin:0;font-size:18px;color:var(--sumi)}
+.quest-count{color:var(--sumi2)}
+.steps{list-style:none;padding:0 !important;margin:0;display:flex;flex-direction:column;gap:6px;font-size:14px;counter-reset:st}
+.steps li{position:relative;padding-left:26px;counter-increment:st}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;border:1.5px solid #b9ae96;font-size:11px;display:grid;place-items:center;color:var(--sumi2)}
+.steps li.done{color:var(--sumi2);text-decoration:line-through;text-decoration-color:#1c1b2055}
+.steps li.done::before{content:'';background:var(--star-deep);border-color:var(--star-deep)}
+.steps li.now{font-weight:700}
+.steps li.now::before{border-color:var(--seal);color:var(--seal)}
+.steps li.cross{background:#a8382b0d;border-radius:4px;padding:4px 6px 4px 30px}
+.steps li.cross::before{left:4px;top:5px}
+.closed summary{cursor:pointer;color:#b8c0cc;font-size:14px;margin-bottom:8px}
+.closed .quest{margin-bottom:8px}
+
+.comp-grid{list-style:none;padding:0 !important;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.comp{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:12px;border-radius:var(--r);border:1px solid #c9bea6;background:#fffaf066}
+.comp-art{width:96px;height:120px;border-radius:var(--r);overflow:hidden;background:var(--slate);display:grid;place-items:start center}
+.comp-art svg{width:116px;height:auto;margin-top:-6px}
+.comp.k-bestia .comp-art{place-items:center;background:var(--sumi)}
+.beast-art{width:80px !important;margin:0 !important;fill:hsl(var(--h) 30% 62%);stroke:hsl(var(--h) 30% 30%);stroke-width:2}
+.beast-art circle{fill:var(--star);stroke:none}
+.comp-body h3{margin:0;font-size:19px;color:var(--sumi)}
+.comp-body p{margin:2px 0}
+.comp-body .bond{display:block;margin:6px 0 8px}
+.people{list-style:none;padding:0 !important;margin:0;display:flex;flex-direction:column;gap:8px}
+.people li{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.people li.fallen b{text-decoration:line-through;opacity:.6}
+.pc-list li.done{opacity:.55}
+
+@media (max-width:900px){.missions{grid-template-columns:1fr}.inv-weapon{grid-template-columns:1fr}.weapon-art{width:100%;height:110px}}
+@media (prefers-reduced-motion:reduce){.gauge-track i,.shell::before,.item{transition:none}.threat-chip .threat-eye{animation:none}}
+.weapon-art .weapon-icon{color:var(--paper);opacity:1}.weapon-art[data-material="estelita"] .weapon-icon{color:var(--star)}

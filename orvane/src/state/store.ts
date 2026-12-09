@@ -14,7 +14,7 @@ import { campaignFromDraft, type Draft } from '../engine/backstory';
 import { SAVE_VERSION, type CampaignState } from './types';
 import { AUTOSAVE_SLOT, detectStore, exportCampaign, importCampaign, type SaveStore, type SlotInfo } from './persistence';
 
-export type View = 'titulo' | 'creacion' | 'historia' | 'ficha' | 'mundo' | 'diario' | 'ajustes';
+export type View = 'titulo' | 'creacion' | 'historia' | 'ficha' | 'inventario' | 'misiones' | 'companeros' | 'mundo' | 'diario' | 'ajustes';
 export type SaveStatus = { state: 'idle' | 'saving' | 'ok' | 'error'; message?: string };
 
 interface AppState { view: View; game: CampaignState | null; store: SaveStore | null; slots: SlotInfo[]; save: SaveStatus }
@@ -150,6 +150,10 @@ export async function storyFree(text: string, signal?: AbortSignal): Promise<{ o
 function resume(g: CampaignState): CampaignState {
   const up = upgradeAttributes(g.character.attributes);
   if (up) g = { ...g, character: { ...g.character, attributes: up } };
+  // Mundo abierto anterior a la Llamada: empieza ahora, con lo que te movía como misión personal.
+  if (g.chapter.id === 'mundo' && !g.threat) g = { ...g, threat: { level: 0, stage: 0, clues: [] }, companions: g.companions ?? [],
+    quests: g.quests ?? (g.hilo ? [{ id: 'personal', kind: 'personal', title: g.hilo, status: 'activa', steps: [
+      { text: 'Averigua por dónde empezar: alguien sabe algo', done: false }, { text: 'Sigue la pista hasta donde lleve', done: false }, { text: 'Consigue lo que te mueve', done: false }] }] : []) };
   if (g.storyMode === 'libre') return g;
   if (g.story) return { ...g, storyMode: 'guiado' };
   return g;
@@ -289,6 +293,13 @@ export async function continueAct() {
   setApp({ game: beginNextAct(g) });
   window.scrollTo?.(0, 0);
   await saveGame(AUTOSAVE_SLOT);
+}
+
+/** Mundo abierto: tras el desenlace de la Llamada, el mundo sigue y se puede seguir jugando. */
+export async function libreKeepPlaying() {
+  const g = app.game; if (!g?.libre?.ended) return;
+  const n = structuredClone(g); delete n.libre!.ended;
+  setApp({ game: n }); await saveGame(AUTOSAVE_SLOT);
 }
 
 export async function libreEnd() {

@@ -52,4 +52,23 @@ export interface CampaignState {
   startPlace?: string;
   /** Reputación y rango con cada facción (data/factions.ts). */
   factions?: Partial<Record<FactionId, { rep: number; rank: number }>>;
+  /** Misiones: la personal (del trasfondo), la Llamada y los encargos. */
+  quests?: Quest[];
+  /** Quien viaja contigo (personas y bestias). Luchan a tu lado. */
+  companions?: Companion[];
+  /** La amenaza del mundo abierto (data/threat.ts). */
+  threat?: ThreatState;
 }
+
+export interface QuestStep { text: string; done: boolean }
+export interface Quest {
+  id: string; kind: 'personal' | 'amenaza' | 'encargo';
+  title: string; steps: QuestStep[];
+  status: 'activa' | 'cumplida' | 'fallida';
+  giver?: string; result?: string; day?: number;
+}
+export interface Companion {
+  id: string; name: string; role: string; kind: 'persona' | 'bestia';
+  dmg: string; npc?: string; since: number;
+}
+export interface ThreatState { level: number; stage: number; clues: string[]; resolved?: string; heraldo?: boolean; awokeDay?: number }

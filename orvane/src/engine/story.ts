@@ -304,8 +304,8 @@ export function fightRound(n: S, f: FightState, actionId: string, extra: FightEx
   else if (actionId === 'unguento') { const h = rollAmount(rng, '1d6', 'Ungüento').total; c.hp = Math.min(c.maxHp, c.hp + h); n.inventory = n.inventory.filter(i => i !== 'Ungüento de Sayo'); lines.push(`El ungüento de Sayo escuece y cierra: +${h} de Vida.`); }
 
   // Aliado
-  const ally = f.ally;
-  if (ally && f.round >= ally.from && living().length) {
+  for (const ally of [f.ally, ...(f.allies ?? [])]) {
+    if (!ally || f.round < ally.from || !living().length) continue;
     const t = living()[0]; const d = rollAmount(rng, ally.dmg, `Golpe de ${ally.name}`).total;
     t.hp = Math.max(0, t.hp - d);
     lines.push(`${ally.name} golpea: ${d} de daño${t.hp === 0 ? `. ${t.name} cae.` : '.'}`);

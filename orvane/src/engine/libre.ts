@@ -9,6 +9,7 @@ import { FRANJAS, type ChronicleEntry, type LibreState } from './libreTypes';
 import { Rng, type RollRecord } from './rng';
 import { applyEffects, fightRound, newFight, type FightExtra } from './story';
 import { openProposal } from './open';
+import { companionAllies, threatTick } from './quests';
 import { checkXp, gainXp } from './sendas';
 import { sendaOfSkill, type SendaId } from '../data/sendas';
 import type { Effect, StoryEvent } from './storyTypes';
@@ -82,7 +83,7 @@ export function advance(s: S, steps: number, events: StoryEvent[]): S {
   for (let i = 0; i < steps; i++) {
     const l = n.libre!;
     const k = FRANJAS.indexOf(l.franja);
-    if (k === FRANJAS.length - 1) { l.day += 1; l.franja = FRANJAS[0]; } else l.franja = FRANJAS[k + 1];
+    if (k === FRANJAS.length - 1) { l.day += 1; l.franja = FRANJAS[0]; if (B(n).open) threatTick(n, events); } else l.franja = FRANJAS[k + 1];
     l.turnsHere = 0;
     for (const ev of B(n).events.filter(e => e.day === l.day && e.franja === l.franja && !l.events.includes(e.id))) {
       n = fireEvent(n, ev, events);
@@ -105,6 +106,7 @@ export function fireEvent(s: S, ev: BibleEvent, events: StoryEvent[]): S {
   const fight = ev.fight?.(n);
   if (fight) {
     n.libre!.fight = newFight(fight.enemies, fight.ally, fight.advantage);
+    if (B(n).open) n.libre!.fight.allies = companionAllies(n);
     n.libre!.fightReason = fight.reason;
     push(n.libre!, { role: 'evento', text: `${ev.text(n).split('.')[0]}.` });
   }
@@ -193,7 +195,7 @@ export function applyProposal(s: S, p: Proposal, ctx: ApplyCtx, events: StoryEve
     if (!found) throw new Error(`personaje desconocido: ${String(x)}`);
     return found;
   };
-  if (b.open) { const r = openProposal(n, p, ctx, events, advance); if (r) return r; }
+  if (b.open) { const r = openProposal(n, p, ctx, events, advance, b); if (r) return r; }
   switch (p.type) {
     case 'marca': case 'flag': {
       const def = b.flags.find(x => x.id === p.id);
@@ -272,6 +274,7 @@ export function applyProposal(s: S, p: Proposal, ctx: ApplyCtx, events: StoryEve
       if (allyNpc && !allyDef) throw new Error(`${allyNpc.name} no lucha a tu lado`);
       const ally = allyNpc && allyDef && l.npcs[allyNpc.id].alive && l.npcs[allyNpc.id].where === l.place ? { name: allyNpc.name, dmg: allyDef.dmg, from: 1 } : null;
       l.fight = newFight(foes, ally, p.sorpresa === 'jugador' ? 'Los pillas por sorpresa: ventaja en la primera ronda.' : null);
+      if (b.open) l.fight.allies = companionAllies(n).filter(a => a.name !== ally?.name);
       l.fightReason = str(p.motivo ?? 'combate', 80);
       return { s: n, text: `Combate: ${foes.map(f => f.name).join(', ')}` };
     }
@@ -361,10 +364,12 @@ export function libreFight(s: S, actionId: string, extra: FightExtra = {}): S {
   if (!end) return n;
   const reason = l.fightReason ?? 'combate';
   const rounds = l.fight!.round - 1;
+  const heraldo = l.fight!.enemies.some(e => e.id.startsWith('heraldo'));
   l.fight = undefined; l.fightReason = undefined;
   const won = end === 'win';
   const b = B(n);
   l.flags[`${reason}_ganado`] = won;
+  if (won && heraldo && n.threat) n.threat.heraldo = true;
   push(l, { role: 'motor', text: won ? `Ganas el combate en ${rounds} ${rounds === 1 ? 'ronda' : 'rondas'}.` : b.defeat });
   l.unnarrated.push(won ? `combate:${reason}:victoria` : `combate:${reason}:derrota`);
   const nextId = b.afterFight?.[reason];
@@ -414,7 +419,7 @@ export function travel(s: S, dest: string): S {
   if (!b.open || !l0) throw new Error('Aquí no se viaja por el mapa.');
   if (l0.fight || l0.pending || l0.ended) throw new Error('Ahora no puedes ponerte en camino.');
   const events: StoryEvent[] = [];
-  const r = openProposal(structuredClone(s), { type: 'viaje', id: dest }, {}, events, advance)!;
+  const r = openProposal(structuredClone(s), { type: 'viaje', id: dest }, {}, events, advance, b)!;
   const n = r.s; const l = n.libre!;
   if (l.place === l0.place && !l.fight) return s;
   const extra = events.filter(e => e.kind === 'senda' || e.kind === 'hp' || e.kind === 'unlock').map(e => e.text);

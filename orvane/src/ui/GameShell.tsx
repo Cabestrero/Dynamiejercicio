@@ -18,11 +18,12 @@ import { Portrait } from './Portrait';
 import { Bar, Story } from './Story';
 import { Sheet, download } from './Sheet';
 import { World } from './World';
+import { Companions, Inventory, Missions, QuestTracker, ThreatChip } from './Menus';
 
 /** «El taller» → «al taller»; «La plaza» → «a la plaza». */
 const goTo = (name: string) => /^El /.test(name) ? `al ${name.slice(3)}` : `a ${name.replace(/^(La|Los|Las) /, m => m.toLowerCase())}`;
 
-const NAV: [View, string][] = [['historia', 'Aventura'], ['ficha', 'Personaje'], ['mundo', 'Mundo'], ['diario', 'Diario'], ['ajustes', 'Ajustes']];
+const NAV: [View, string][] = [['historia', 'Aventura'], ['ficha', 'Personaje'], ['inventario', 'Inventario'], ['misiones', 'Misiones'], ['companeros', 'Compañeros'], ['mundo', 'Mundo'], ['diario', 'Diario'], ['ajustes', 'Ajustes']];
 
 export function GameShell() {
   const { game, view, save } = useApp();
@@ -31,7 +32,7 @@ export function GameShell() {
   if (!game) return null;
   const inFight = !!(game.libre?.fight || game.story?.fight);
   return (
-    <div className="shell">
+    <div className="shell" data-threat={game.threat && !game.threat.resolved ? game.threat.stage : 0}>
       <header className="topbar">
         <button className="brand" onClick={() => setApp({ view: 'titulo' })} title="Volver al menú principal">ORVANE<small>La Era del Anillo Roto</small></button>
         <nav className="topnav tabs" aria-label="Secciones">
@@ -40,6 +41,7 @@ export function GameShell() {
               {label}{v === 'historia' && inFight && view !== 'historia' ? <span className="nav-alert" aria-label=" (combate en curso)">⚔</span> : null}
             </button>))}
         </nav>
+        <ThreatChip s={game} />
         <span className={`save-state ${save.state}`} role="status">{save.state === 'saving' ? 'Guardando…' : save.state === 'ok' ? 'Guardado' : save.state === 'error' ? 'Sin guardar' : ''}</span>
       </header>
       <div className="shell-body">
@@ -47,6 +49,9 @@ export function GameShell() {
         <main className="shell-main">
           {view === 'historia' && <Story />}
           {view === 'ficha' && <Sheet />}
+          {view === 'inventario' && <Inventory s={game} />}
+          {view === 'misiones' && <Missions s={game} />}
+          {view === 'companeros' && <Companions s={game} />}
           {view === 'mundo' && <World />}
           {view === 'diario' && <Journal s={game} />}
           {view === 'ajustes' && <Settings />}
@@ -117,6 +122,9 @@ function RightPanel({ s }: { s: CampaignState }) {
         <h3>{node.title}</h3>
         <p className="small muted">«{storyFor(s.character.origin).title}», escena {node.scene}</p>
       </section> : <section className="ctx"><h3>{originById(s.character.origin)!.title}</h3><p className="small muted">{actOf(s) ? 'El Acto I aún no ha empezado.' : 'El prólogo aún no ha empezado.'}</p></section>}
+      <QuestTracker s={s} />
+      {(s.companions?.length ?? 0) > 0 && <section className="ctx"><h4>Contigo</h4>
+        <ul className="pc-list">{s.companions!.map(c => <li key={c.id}>{c.name}<span className="muted"> · {c.role}</span></li>)}</ul></section>}
       <section className="ctx">
         <h4>Tu gente</h4>
         <ul className="ctx-bonds">{s.bonds.map(x => (

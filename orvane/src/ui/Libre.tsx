@@ -7,7 +7,7 @@ import { getSample } from '../narrative/director';
 import { actOf, bibleFor, bibleOf } from '../story/libres';
 import { hasStory } from '../story';
 import type { CampaignState } from '../state/types';
-import { chooseMode, continueAct, libreEnd, libreFightAct, libreFightFree, librePlay, libreRetry, useApp, useLibreStatus } from '../state/store';
+import { chooseMode, continueAct, libreEnd, libreFightAct, libreFightFree, libreKeepPlaying, librePlay, libreRetry, useApp, useLibreStatus } from '../state/store';
 import { DiceTray } from './DiceTray';
 import { OriginScene } from './OriginScene';
 import { Fight, UnlockMoment } from './Story';
@@ -161,7 +161,10 @@ function LibreEnding({ s }: { s: CampaignState }) {
       <h3>{o.title}</h3>
       {l.ended!.text && <p>{l.ended!.text}</p>}
       {o.lines.map((x, i) => <p key={i}>{x}</p>)}
-      {next ? <>
+      {s.chapter.id === 'mundo' ? <>
+        <p className="small muted">La Llamada ha terminado, pero el mundo no. Lo que persigues sigue ahí.</p>
+        <button className="primary" onClick={() => libreKeepPlaying()}>Seguir en el mundo</button>
+      </> : next ? <>
         <p className="small muted">El prólogo ha terminado. Tu ficha guarda lo aprendido, los vínculos y las pérdidas, y el Acto I parte de aquí.</p>
         <button className="primary" onClick={() => continueAct()}>Empezar el Acto I: «{bibleFor(s.character.origin, 1)!.title}»</button>
       </> : <p className="small muted">{actOf(s) ? 'Fin del Acto I. El Acto II todavía no está escrito: tu partida queda guardada para cuando lo esté.' : 'El prólogo ha terminado. Tu ficha guarda lo aprendido, los vínculos y las pérdidas.'}</p>}

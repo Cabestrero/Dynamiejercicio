@@ -101,3 +101,57 @@ Para gastar poco, el contexto de cada turno solo incluye:
 - de los personajes, solo los de aquí, los de tu región y los que ya conoces.
 
 No incluye la lista entera de lugares. Un turno ronda los 8 000–9 000 caracteres.
+
+## La Llamada del Pastor, misiones y compañeros
+
+**La amenaza.** Bajo el Cráter de Estelita despierta el Pastor, el Eco del dios muerto de las bestias. El Imperio lo alimenta con los ganadores de los Juegos.
+- Sube 2 puntos al día. Cada pista la frena 6 y los Juegos la calman 12, porque alguien paga por ello.
+- Tiene cinco etapas:
+
+  | Nivel | Etapa | Qué ocurre |
+  |---|---|---|
+  | 10 | Bestias inquietas | Abre la misión «La Llamada del Pastor» |
+  | 30 | Fiebre gris | Se cruza con tu misión personal |
+  | 50 | Manadas | Más peligro en los caminos |
+  | 75 | La Niebla se mueve | |
+  | 100 | Despertar | Empieza un plazo de 30 días; si nadie la detiene, gana la Niebla |
+
+- Hay seis pistas (`data/threat.ts`). Cada una se descubre solo en ciertos lugares, y el narrador las propone con `pista{id}`.
+
+**Cinco formas de acabar con ella.** Cada una va ligada a una senda:
+
+| Vía | Senda |
+|---|---|
+| domar | Bestias |
+| sellar | Trazado o Aliento |
+| destruir | Armas; además hay que vencer al Heraldo |
+| curar | Medicina |
+| exponer | Sombra |
+
+Cada vía pide:
+- 3 pistas, incluida la suya
+- rango Adepto en su senda (o Iniciado si tienes 5 pistas)
+- estar en el lugar correcto
+
+El narrador la propone con `desenlace{via}`. Después de la Llamada se puede seguir jugando en el mundo.
+
+**El cruce.** Cuando llega la fiebre gris, se añade un paso a tu misión personal según tu senda principal. Por ejemplo, si quieres dominar a las bestias, estas dejan de oír cualquier otra llamada que no sea la del Pastor.
+
+**Misiones.**
+- **Personal:** sale del trasfondo, con sus `etapas`.
+- **La Llamada:** sus pasos los marca solo el motor.
+- **Encargos:** como mucho 5 a la vez.
+
+Propuestas que las mueven: `mision`, `paso` y `mision_fin`. Cada paso da 3 de experiencia a tu senda principal, y cumplir la misión da 6 más.
+
+**Compañeros.**
+- Como mucho 3 a la vez. Se suman con `companero` y se van con `despedir`.
+- Un personaje del mundo solo se une si está en el mismo lugar y su aprecio es de 25 o más. Si se une, te sigue al viajar.
+- Todos luchan a tu lado desde la primera ronda.
+- El trasfondo puede traer un compañero inicial, como una mascota.
+
+**Interfaz.**
+- Hay tres menús nuevos: Inventario, Misiones y Compañeros. Desde ellos puedes usar, examinar u ofrecer objetos, hablar o despedirte, y todo pasa por el narrador.
+- La barra superior muestra cuánto ha avanzado la Llamada.
+- El panel derecho sigue tus misiones.
+- El fondo se tiñe a medida que crece la amenaza.

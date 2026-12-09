@@ -100,6 +100,8 @@ export interface FightState {
   enemies: FightEnemy[]; round: number; used: string[]; lines: string[]; ward: number;
   /** Aliado y ventaja inicial, fijados al empezar (así el combate no depende de la escena). */
   ally?: { name: string; dmg: string; from: number } | null;
+  /** Compañeros de viaje (mundo abierto): cada uno golpea en su turno. */
+  allies?: { name: string; dmg: string; from: number }[];
   advantage?: string | null;
 }
 

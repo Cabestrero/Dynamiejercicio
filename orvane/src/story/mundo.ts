@@ -10,6 +10,8 @@ import { sendaRank } from '../engine/character';
 import { FOES, foesIn, routesHere, standing, whyNotRank } from '../engine/open';
 import { LAZO_RANK, sendaCap } from '../engine/sendas';
 import { TONE } from './acto1/common';
+import { CLUES, CROSS, STAGES, THREAT_GRACE, THREAT_NAME, VIAS, viaById } from '../data/threat';
+import { CLUES_NEEDED, mainSenda, viaWhyNot } from '../engine/quests';
 
 const npc = (id: string, name: string, role: string, where: string, desc: string, personality: string, wants: string, fears: string, secret: string): BibleNpc =>
   ({ id, name, role, where, desc, personality, wants, fears, secret });
@@ -37,7 +39,8 @@ const NEWS: Bible['events'] = [
     effects: s => (locationById(s.libre!.place)?.region === 'vaskar' && locationById(s.libre!.place)?.kind === 'salvaje' ? [{ t: 'hp', delta: -2 }] : []) },
   { id: 'examen', day: 14, franja: 'mañana', text: () => 'En Amagiri empieza el Examen de Vigía de este año. Los aspirantes de la Orden se presentan en el puesto.' },
   { id: 'leva', day: 21, franja: 'mañana', text: () => 'Se pregonan los tributos de los Juegos en todas las plazas. Los espejos-eco repiten sus nombres.' },
-  { id: 'juegos', day: 35, franja: 'mañana', text: () => 'Empiezan los Juegos de la Ascensión en el Cráter de Estelita, retransmitidos a todo el Imperio.' },
+  { id: 'juegos', day: 35, franja: 'mañana', text: s => `Empiezan los Juegos de la Ascensión en el Cráter de Estelita, retransmitidos a todo el Imperio.${s.threat && !s.threat.resolved ? ' [SOLO NARRADOR] El ganador será entregado al Pastor bajo la arena: su sacrificio calma la Llamada unas semanas. Si el protagonista lo sabe, es una decisión terrible: dejarlo pasar o impedirlo.' : ''}`,
+    resolve: s => { const t = s.threat; if (!t || t.resolved) return []; t.level = Math.max(0, t.level - 12); return ['La Llamada se calma unos días. Alguien ha pagado por ello.']; } },
 ];
 
 export const MUNDO: Bible = {
@@ -64,7 +67,9 @@ Este es un mundo abierto: no hay trama obligatoria. El protagonista crece por SE
   flags: [],
   events: NEWS,
   hitos: WEAPONS.map(w => ({ id: `arma:${w.id}`, text: `Aprender a usar ${w.name.toLowerCase()} (si alguien te enseña o la usas de verdad).`, ok: s => sendaRank(s.character, 'armas') >= 1, needs: 12, reason: `Aprendiste a usar ${w.name.toLowerCase()}.` })),
-  enemies: Object.values(FOES).flat().map(f => ({ ...f, where: f.regions.join(', '), max: 3, ok: l => f.regions.includes(locationById(l.place)?.region ?? '') })),
+  enemies: Object.values(FOES).flat().map(f => f.id === 'heraldo'
+    ? { ...f, where: 'el Cráter, cuando la Llamada está muy avanzada', max: 1, ok: l => l.place === 'crater' }
+    : { ...f, where: f.id === 'bestia-llamada' ? 'en cualquier parte desde que empieza la Llamada' : f.regions.join(', '), max: 3, ok: l => f.regions.includes(locationById(l.place)?.region ?? '') }),
   lazos: CREATURES.filter(c => c.kind === 'lazo' && c.region !== '?').map(c => ({
     creature: c.id, needs: { pequena: 11, mediana: 13, grande: 16, colosal: 20 }[c.size],
     text: `${c.name} (${c.region}; ${c.size}; Bestias ${RANKS[LAZO_RANK[c.size]]})`,
@@ -73,13 +78,22 @@ Este es un mundo abierto: no hay trama obligatoria. El protagonista crece por SE
   canDie: () => true,
   codex: CODEX.flatMap(c => [c.id, ...(c.layers ?? []).map(x => x.id)]),
   study: CREATURES.map(c => c.id),
-  canEnd: () => false,
+  canEnd: s => !!s.threat?.resolved,
   met: [],
   allies: [{ npc: 'hrafn', dmg: '1d10' }, { npc: 'kanzaki', dmg: '1d8' }, { npc: 'iskra', dmg: '1d8' }, { npc: 'natsu', dmg: '1d4' }],
   home: 'donde estás',
   dieRule: 'Cualquiera puede morir si la historia lo trae, pero los personajes importantes solo por decisiones del jugador o en combate.',
   defeat: 'Caes. Cuando despiertas, alguien te ha arrastrado lejos, te han quitado algo y el día ha cambiado.',
-  outcome: s => ({ title: s.character.name, lines: [] }),
+  outcome: s => {
+    const v = s.threat?.resolved ? viaById(s.threat.resolved) : null;
+    const done = (s.quests ?? []).filter(q => q.status === 'cumplida' && q.kind !== 'amenaza');
+    return { title: v ? v.name : s.character.name, lines: [
+      ...(v ? [v.ending] : []),
+      ...(s.quests?.find(q => q.id === 'personal')?.status === 'cumplida' ? [`Y cumpliste lo que te movía: ${s.hilo}`] : s.hilo ? [`Lo que te movía sigue abierto: ${s.hilo}`] : []),
+      ...(done.length ? [`Misiones cumplidas: ${done.map(q => q.title).join(', ')}.`] : []),
+      ...((s.companions ?? []).length ? [`A tu lado: ${s.companions!.map(c => c.name).join(', ')}.`] : []),
+    ] };
+  },
   context: s => {
     const l = s.libre!; const here = locationById(l.place)!; const c = s.character;
     const sendas = SENDAS.map(x => { const xp = c.sendas?.[x.id] ?? 0; const r = sendaRank(c, x.id); const cap = sendaCap(s, x.id); return `${x.name} ${RANKS[r]} (${xp}/${RANK_XP[Math.min(5, r + 1)]}${cap < 5 && r >= cap ? ', TOPE' : ''})`; }).join('; ');
@@ -93,6 +107,31 @@ Este es un mundo abierto: no hay trama obligatoria. El protagonista crece por SE
 FACCIONES: ${facs}
 En ${here.name}: ${here.kind}, peligro ${here.danger}/5. Servicios: ${here.services.join(', ') || 'ninguno'}. Enseñan aquí: ${here.trains.join(', ') || 'nadie'}. Facciones presentes: ${present.join(', ') || 'ninguna'}. Peligros: ${foesIn(here.region).map(f => f.id).join(', ') || '—'}.
 RUTAS desde aquí (para ir, propón "viaje"): ${routesHere(l.place).map(r => `${r.loc.name} [${r.to}] ${r.days ? `${r.days} d` : 'al lado'}${r.by === 'barco' ? ' en barco' : ''}`).join('; ')}
-Lazos posibles aquí: ${CREATURES.filter(x => x.kind === 'lazo' && x.region === here.region).map(x => `${x.id} (${x.size})`).join(', ') || '—'}.${s.hilo ? `\nHILO PERSONAL: ${s.hilo}` : ''}`;
+Lazos posibles aquí: ${CREATURES.filter(x => x.kind === 'lazo' && x.region === here.region).map(x => `${x.id} (${x.size})`).join(', ') || '—'}.${s.hilo ? `\nHILO PERSONAL: ${s.hilo}` : ''}
+${quests(s)}
+CONTIGO (luchan a tu lado; propón "companero" si alguien se une, "despedir" si se va o muere): ${(s.companions ?? []).map(c => `${c.name} (${c.role}, ${c.kind})`).join('; ') || 'nadie'}
+${threat(s)}`;
   },
 };
+
+/** Misiones activas para el narrador: el siguiente paso de cada una. */
+function quests(s: Parameters<NonNullable<Bible['context']>>[0]): string {
+  const act = (s.quests ?? []).filter(q => q.status === 'activa');
+  if (!act.length) return 'MISIONES: ninguna activa (si alguien le encarga algo concreto, propón "mision").';
+  return `MISIONES (propón "paso" al cumplir el siguiente paso de verdad; "mision_fin" si se cumple o fracasa): ${act.map(q => {
+    const next = q.steps.find(x => !x.done);
+    return `[${q.id}] ${q.title}${q.giver ? ` (de ${q.giver})` : ''} → siguiente: ${next?.text ?? '—'}`;
+  }).join(' | ')}`;
+}
+
+/** La Llamada, para el narrador: dónde está, qué pistas hay aquí y cómo se puede acabar. */
+function threat(s: Parameters<NonNullable<Bible['context']>>[0]): string {
+  const t = s.threat; if (!t) return '';
+  if (t.resolved) return `${THREAT_NAME}: TERMINADA (${viaById(t.resolved)!.name}).`;
+  const l = s.libre!; const st = STAGES[t.stage - 1];
+  const here = CLUES.filter(c => !t.clues.includes(c.id) && c.where.includes(l.place));
+  const vias = VIAS.filter(v => v.id !== 'niebla').map(v => `${v.id}: ${viaWhyNot(s, v.id, l.place) ?? 'POSIBLE AQUÍ (propón "desenlace")'}`);
+  return `AMENAZA [SOLO NARRADOR salvo lo que ya se ve] ${THREAT_NAME}: nivel ${t.level}/100, etapa ${st ? st.name : 'aún sin señales'}. Bajo el Cráter de Estelita despierta el Pastor, el Eco mayor del dios de las bestias, alimentado por el Imperio con los ganadores de los Juegos. Haz que se note en el mundo y que SE CRUCE con lo que persigue el protagonista (${CROSS[mainSenda(s)]}).
+Pistas encontradas ${t.clues.length}/${CLUES.length} (hacen falta ${CLUES_NEEDED}): ${t.clues.join(', ') || 'ninguna'}. Pistas que se pueden descubrir AQUÍ si investiga bien (propón "pista"): ${here.map(c => `${c.id}: ${c.text}`).join(' | ') || 'ninguna'}.
+Desenlaces: ${vias.join(' | ')}${t.awokeDay ? `. EL PASTOR HA DESPERTADO: quedan ${t.awokeDay + THREAT_GRACE - l.day} días antes de que la Niebla lo decida.` : ''}`;
+}

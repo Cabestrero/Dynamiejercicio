@@ -11,6 +11,9 @@ import { gainXp } from './sendas';
 import { newFight } from './story';
 import type { EnemyDef, StoryEvent } from './storyTypes';
 import { unlockById } from '../data/unlocks';
+import type { Bible } from './bibleTypes';
+import { addClue, addCompanion, addQuest, closeQuest, companionAllies, companionsFollow, dropCompanion, resolve, stepQuest, threatDanger, threatStage, viaWhyNot } from './quests';
+import type { ViaId } from '../data/threat';
 
 type S = CampaignState;
 type P = { type: string; [k: string]: unknown };
@@ -50,6 +53,9 @@ export const FOES: Record<string, (EnemyDef & { regions: string[] })[]> = {
   serpiente: [{ id: 'serpiente-niebla', name: 'Serpiente de niebla', hp: 14, def: 13, atk: 5, dmg: '1d10', regions: ['hjaldmark'] }],
   pirata: [{ id: 'pirata', name: 'Pirata', hp: 8, def: 12, atk: 4, dmg: '1d6', regions: ['velas'] }],
   soldado: [{ id: 'soldado', name: 'Soldado imperial', hp: 8, def: 13, atk: 4, dmg: '1d8', regions: ['aurelia', 'ishmer', 'kirasame'] }],
+  // La Llamada: bestias que han oído al Pastor, y su Heraldo, que guarda el Cráter.
+  llamada: [{ id: 'bestia-llamada', name: 'Bestia de la Llamada', hp: 9, def: 12, atk: 4, dmg: '1d8', regions: ['hjaldmark', 'vaskar', 'aurelia', 'kirasame', 'ishmer', 'mirr', 'vael', 'velas'] }],
+  heraldo: [{ id: 'heraldo', name: 'Heraldo del Pastor', hp: 34, def: 15, atk: 6, dmg: '2d6', regions: [] }],
 };
 export const foesIn = (region: string) => Object.values(FOES).flat().filter(f => f.regions.includes(region));
 
@@ -61,7 +67,7 @@ const num = (x: unknown, lo: number, hi: number) => { const v = Math.round(Numbe
  * Valida y aplica las propuestas propias del mundo abierto. Devuelve null si el tipo no es de aquí.
  * `advance` es el reloj del motor libre (se pasa para no crear dependencias circulares).
  */
-export function openProposal(s: S, p: P, ctx: { check?: { ok: boolean; dc: number } }, events: StoryEvent[], advance: (s: S, franjas: number, ev: StoryEvent[]) => S): { s: S; text?: string } | null {
+export function openProposal(s: S, p: P, ctx: { check?: { ok: boolean; dc: number } }, events: StoryEvent[], advance: (s: S, franjas: number, ev: StoryEvent[]) => S, b?: Bible): { s: S; text?: string } | null {
   let n = s; const l = n.libre!;
   switch (p.type) {
     case 'lugar': case 'viaje': {
@@ -76,15 +82,18 @@ export function openProposal(s: S, p: P, ctx: { check?: { ok: boolean; dc: numbe
       const ln = n.libre!;
       if (ln.fight) return { s: n, text: 'El viaje se interrumpe' };
       ln.place = dest.id; ln.turnsHere = 0;
+      companionsFollow(n);
       n = visitRegion(n, dest.region);
       let text = path.days > 0 ? `Viajas a ${dest.name}: ${path.days} ${path.days === 1 ? 'día' : 'días'}${path.stops.length > 2 ? ` por ${path.stops.slice(1, -1).map(x => locationById(x)!.name).join(', ')}` : ''}` : `Vas a ${dest.name}`;
       // Encuentro al llegar: cuanto más peligroso el sitio y más largo el viaje, más fácil.
       if (path.days > 0) {
         const rng = new Rng(n.rng); const d = rng.die(20); n.rng = rng.state();
-        const pool = foesIn(dest.region);
-        if (pool.length && d <= dest.danger * 2 + Math.min(3, path.days) - 2) {
+        // La Llamada vuelve los caminos más peligrosos y suelta bestias por todas partes.
+        const pool = threatStage(n) >= 1 && !n.threat?.resolved ? [...foesIn(dest.region), ...FOES.llamada] : foesIn(dest.region).filter(f => f.id !== 'bestia-llamada');
+        if (pool.length && d <= (dest.danger + threatDanger(n)) * 2 + Math.min(3, path.days) - 2) {
           const foe = pool[d % pool.length]; const count = dest.danger >= 4 ? 2 : 1;
           ln.fight = newFight(Array.from({ length: count }, (_, i) => ({ id: `${foe.id}-${i + 1}`, name: count > 1 ? `${foe.name} ${i + 1}` : foe.name, hp: foe.hp, def: foe.def, atk: foe.atk, dmg: foe.dmg })), null, null);
+          ln.fight.allies = companionAllies(n);
           ln.fightReason = 'encuentro';
           ln.unnarrated.push(`viaje:${dest.id}:${foe.id}`);
           text += `. Te sale al paso: ${foe.name}${count > 1 ? ' (2)' : ''}`;
@@ -135,6 +144,29 @@ export function openProposal(s: S, p: P, ctx: { check?: { ok: boolean; dc: numbe
       n = gainXp(n, id, (teacher ? 4 : 2) + (ctx.check?.ok ? 1 : 0), events);
       return { s: n, text: `Practicas ${sendaById(id)!.name.toLowerCase()}${teacher ? ' con alguien que sabe' : ''}` };
     }
+    case 'pista': {
+      const text = addClue(n, String(p.id ?? p.pista ?? ''), l.place);
+      events.push({ kind: 'know', text, good: true });
+      return { s: n, text };
+    }
+    case 'desenlace': {
+      const via = String(p.via ?? p.id ?? '') as ViaId;
+      const why = viaWhyNot(n, via, l.place);
+      if (why) throw new Error(why);
+      n = resolve(n, via, events);
+      return { s: n, text: 'La Llamada termina' };
+    }
+    case 'mision': {
+      const q = addQuest(n, String(p.titulo ?? ''), Array.isArray(p.pasos) ? p.pasos.map(String) : [], typeof p.de === 'string' ? p.de : undefined);
+      return { s: n, text: `Misión nueva: ${q.title}` };
+    }
+    case 'paso': { const r = stepQuest(n, String(p.mision ?? p.id ?? ''), events); return r; }
+    case 'mision_fin': return { s: n, text: closeQuest(n, String(p.mision ?? p.id ?? ''), p.exito !== false, String(p.texto ?? '')) };
+    case 'companero': {
+      if (!b) throw new Error('sin biblia');
+      return { s: n, text: addCompanion(n, b, String(p.nombre ?? p.npc ?? ''), String(p.papel ?? ''), p.tipo === 'bestia' ? 'bestia' : p.tipo === 'persona' ? 'persona' : undefined) };
+    }
+    case 'despedir': return { s: n, text: dropCompanion(n, String(p.nombre ?? p.npc ?? ''), p.muere === true || p.motivo === 'muere', events) };
     default: return null;
   }
 }
