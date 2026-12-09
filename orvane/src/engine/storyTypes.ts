@@ -90,7 +90,7 @@ export interface Story {
 }
 
 export interface StoryEvent {
-  kind: 'roll' | 'unlock' | 'bond' | 'know' | 'item' | 'drop' | 'codex' | 'study' | 'hp' | 'lazo' | 'wound' | 'fallen';
+  kind: 'roll' | 'unlock' | 'bond' | 'know' | 'item' | 'drop' | 'codex' | 'study' | 'hp' | 'lazo' | 'wound' | 'fallen' | 'senda' | 'faccion';
   text: string; good?: boolean; roll?: RollRecord;
 }
 export interface LogEntry { node: string; choice?: string; result: string[]; events: StoryEvent[] }

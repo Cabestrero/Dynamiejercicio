@@ -1,5 +1,6 @@
 // Motor de la historia: aplica decisiones, tiradas y efectos. La interfaz nunca cambia el estado por su cuenta.
 import { weaponById } from '../data/combat';
+import { sendaRank } from './character';
 import { creatureById } from '../data/world';
 import { unlockById } from '../data/unlocks';
 import { storyFor } from '../story';
@@ -205,6 +206,8 @@ export function fightActions(s: S, fight?: FightState): FightAction[] {
     acts.push({ id: `mov:${m.id}`, label: fx.label, detail: `1 Aliento. ${fx.detail}`, disabled: c.breath < 1 ? 'Sin Aliento.' : noArrows && m.id !== 'corriente' ? 'No te quedan flechas.' : undefined });
   }
   acts.push({ id: 'defender', label: 'Cubrirte', detail: '+4 de Defensa esta ronda.' });
+  const med = sendaRank(c, 'medicina');
+  if (med >= 1) acts.push({ id: 'curar', label: 'Primeros auxilios', detail: `1 Aliento. Curas 1d4+${med} de Vida.`, disabled: c.breath < 1 ? 'Sin Aliento.' : c.hp >= c.maxHp ? 'No estás herido.' : undefined });
   if (s.inventory.some(i => i.startsWith('Farol de estelita')) && !f.used.includes('farol'))
     acts.push({ id: 'farol', label: 'Alzar el farol', detail: 'Una vez. La luz de estelita hace retroceder a los Huecos: atacan con desventaja dos rondas.' });
   if (s.inventory.includes('Ungüento de Sayo'))
@@ -296,6 +299,7 @@ export function fightRound(n: S, f: FightState, actionId: string, extra: FightEx
     else if (id === 'hueco-de-aire') { attack({ label: name }); negate = 1; }
   } else if (actionId === 'defender') { defBonus += 4; lines.push('Te cubres y esperas el golpe.'); }
   else if (actionId === 'farol') { f.used.push('farol'); f.ward = 2; enemyDis = true; lines.push('Alzas el farol. La luz de estelita los hace retroceder.'); }
+  else if (actionId === 'curar') { const med = sendaRank(c, 'medicina'); c.breath -= 1; const h = rollAmount(rng, `1d4+${med}`, 'Primeros auxilios').total; c.hp = Math.min(c.maxHp, c.hp + h); lines.push(`Aprietas el vendaje entre golpe y golpe: +${h} de Vida.`); }
   else if (actionId === 'unguento') { const h = rollAmount(rng, '1d6', 'Ungüento').total; c.hp = Math.min(c.maxHp, c.hp + h); n.inventory = n.inventory.filter(i => i !== 'Ungüento de Sayo'); lines.push(`El ungüento de Sayo escuece y cierra: +${h} de Vida.`); }
 
   // Aliado

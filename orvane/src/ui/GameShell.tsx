@@ -8,7 +8,12 @@ import { has } from '../engine/progress';
 import { actOf, bibleOf } from '../story/libres';
 import { storyFor } from '../story';
 import type { CampaignState } from '../state/types';
-import { exportFile, librePlay, saveGame, setApp, useApp, useLibreStatus, type View } from '../state/store';
+import { routesHere } from '../engine/open';
+import { sendaRank } from '../engine/character';
+import { FACTIONS } from '../data/factions';
+import { locationById } from '../data/map';
+import { RANKS, SENDAS } from '../data/sendas';
+import { exportFile, libreTravel, librePlay, saveGame, setApp, useApp, useLibreStatus, type View } from '../state/store';
 import { Portrait } from './Portrait';
 import { Bar, Story } from './Story';
 import { Sheet, download } from './Sheet';
@@ -66,6 +71,7 @@ function LeftPanel({ s }: { s: CampaignState }) {
           {rite ? <p className="pc-tono" style={{ ['--tc' as string]: t.color }}><span className="tono-dot" />Tono {t.name}</p> : <p className="pc-tono pending">Tono por revelar</p>}
         </div>
       </div>
+      {c.sendas && <SendaLine s={s} />}
       <Bar label="Vida" v={c.hp} max={c.maxHp} kind="hp" />
       <Bar label="Aliento" v={c.breath} max={c.maxBreath} kind="br" />
       <button className="side-toggle small ghost" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Ocultar atributos' : 'Ver atributos y equipo'}</button>
@@ -101,12 +107,12 @@ function RightPanel({ s }: { s: CampaignState }) {
           <li key={n.id}><span><b>{n.name}</b><span className="muted"> · {n.role}</span></span>
             <button className="small" disabled={blocked} onClick={() => talk(`Hablo con ${n.name}.`)}>Hablar</button></li>))
           : <li className="muted">No hay nadie conocido.</li>}</ul>
-        <details className="ctx-go">
+        {b.open ? <OpenContext s={s} blocked={blocked} talk={talk} /> : <details className="ctx-go">
           <summary>Ir a otro sitio</summary>
           <ul className="ctx-list">{b.places.filter(p => p.id !== l.place).map(p => (
             <li key={p.id}><span>{p.name}{p.away ? <span className="muted"> · lejos</span> : null}</span>
               <button className="small ghost" disabled={blocked} onClick={() => talk(`Voy ${goTo(p.name)}.`)}>Ir</button></li>))}</ul>
-        </details>
+        </details>}
       </section> : node ? <section className="ctx">
         <h3>{node.title}</h3>
         <p className="small muted">«{storyFor(s.character.origin).title}», escena {node.scene}</p>
@@ -120,6 +126,33 @@ function RightPanel({ s }: { s: CampaignState }) {
       {open.length > 0 && <section className="ctx"><h4>Hilos abiertos</h4><ul className="pc-list">{open.slice(-6).map(x => <li key={x.id}>{x.text}</li>)}</ul></section>}
     </aside>
   );
+}
+
+/** Tu especialidad (o tus dos sendas más altas) en una línea. */
+function SendaLine({ s }: { s: CampaignState }) {
+  const c = s.character;
+  const top = [...SENDAS].sort((a, b) => (c.sendas![b.id] ?? 0) - (c.sendas![a.id] ?? 0)).filter(x => sendaRank(c, x.id) > 0).slice(0, 2);
+  if (!top.length) return null;
+  return <p className="pc-sendas small">{top.map(x => <span key={x.id} className="senda-pill" style={{ ['--c' as string]: x.color }}>{x.name} · {RANKS[sendaRank(c, x.id)]}</span>)}</p>;
+}
+
+/** Mundo abierto: lo que hay en este lugar, quién manda aquí y a dónde se puede ir. */
+function OpenContext({ s, blocked, talk }: { s: CampaignState; blocked: boolean; talk: (t: string) => void }) {
+  const here = locationById(s.libre!.place)!;
+  const factions = FACTIONS.filter(f => f.presence.includes(here.id));
+  const [msg, setMsg] = useState('');
+  const go = async (id: string) => { setMsg(''); const e = await libreTravel(id); if (e) setMsg(e); };
+  return <>
+    {here.trains.length > 0 && <div className="ctx-train"><h4>Entrenar aquí</h4>
+      <div className="row wrap">{here.trains.map(t => { const x = SENDAS.find(y => y.id === t)!; return <button key={t} className="small" disabled={blocked} onClick={() => talk(`Busco a alguien que me enseñe ${x.name.toLowerCase()} y practico con él.`)}>{x.name}</button>; })}</div></div>}
+    {factions.length > 0 && <><h4>Facciones aquí</h4><ul className="pc-list">{factions.map(f => <li key={f.id}>{f.name}</li>)}</ul></>}
+    <h4>Caminos</h4>
+    <ul className="ctx-list">{routesHere(here.id).map(r => (
+      <li key={r.to}><span>{r.loc.name}<span className="muted"> · {r.days ? `${r.days} d` : 'al lado'}{r.by === 'barco' ? ', barco' : ''}</span></span>
+        <button className="small ghost" disabled={blocked} onClick={() => go(r.to)}>{r.days ? 'Viajar' : 'Ir'}</button></li>))}</ul>
+    {msg && <p className="error small" role="alert">{msg}</p>}
+    <button className="small ghost" onClick={() => setApp({ view: 'mundo' })}>Abrir el mapa</button>
+  </>;
 }
 
 /** El diario: todo lo vivido, por días, y lo que se ha aprendido. */

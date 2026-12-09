@@ -5,6 +5,8 @@ import { coerceDm, placeName, timeLabel, type DmResponse } from '../engine/libre
 import type { ChronicleEntry } from '../engine/libreTypes';
 import type { RollRecord } from '../engine/rng';
 import { bibleOf } from '../story/libres';
+import { locationById } from '../data/map';
+import { CREATURES } from '../data/world';
 import type { CampaignState } from '../state/types';
 import { extractJson, getSample } from './director';
 import { MANEUVERS, sanitize, type Interpretation } from '../engine/free';
@@ -13,11 +15,11 @@ import { fightActions } from '../engine/story';
 type S = CampaignState;
 const list = (xs: string[]) => (xs.length ? xs.join('; ') : '—');
 
-const PROTOCOL = `Responde SOLO con JSON: {"narracion":"...","habla":"nombre (opcional)","prueba":null|{"attr":"id","skill":"id?","dc":12,"motivo":"breve","ventaja":false},"propuestas":[...],"sugerencias":["...","..."]}
+const PROTOCOL = `Responde SOLO con JSON: {"narracion":"...","habla":"nombre (opcional)","prueba":null|{"attr":"id","skill":"id?","dc":12,"motivo":"breve","ventaja":false,"senda":"id?"},"propuestas":[...],"sugerencias":["...","..."]}
 attr: ${ATTRIBUTES.map(a => a.id).join(',')}. skill: ${SKILLS.map(k => k.id).join(',')}. dc: 9 fácil, 12 normal, 15 difícil, 18 muy difícil.
 Propuestas (el motor valida y rechaza lo ilegal):
-tiempo{franjas} · lugar{id} · npc{npc,lugar} · vinculo{npc,delta −15..15} · memoria{npc,nota} · marca{id,valor} · saber{texto} · objeto{texto,cantidad ±1} · vida{delta: −1..−6 solo tras prueba fallada; +1..4} · combate{enemigos:[{id,n}],motivo,aliado?,sorpresa?:"jugador"|"enemigo"} · hito{id} · lazo{criatura,nombre} · muerte{npc} · codice{id} · estudio{criatura,nivel 1-3} · hecho{texto} · personaje{nombre,papel,nota} · hilo{texto}|hilo{cerrar:ID} · fin{texto}
-Ejemplo: {"type":"marca","id":"x"}`;
+tiempo{franjas} · lugar{id} · viaje{id} (mundo abierto: ir a otro lugar por las rutas; el motor cuenta los días y los encuentros) · reputacion{faccion,delta −10..10} · unirse{faccion} · ascender{faccion} · abandonar{faccion} · practica{senda} (entrenar de verdad, una vez por franja) · npc{npc,lugar} · vinculo{npc,delta −15..15} · memoria{npc,nota} · marca{id,valor} · saber{texto} · objeto{texto,cantidad ±1} · vida{delta: −1..−6 solo tras prueba fallada; +1..4} · combate{enemigos:[{id,n}],motivo,aliado?,sorpresa?:"jugador"|"enemigo"} · hito{id} · lazo{criatura,nombre} · muerte{npc} · codice{id} · estudio{criatura,nivel 1-3} · hecho{texto} · personaje{nombre,papel,nota} · hilo{texto}|hilo{cerrar:ID} · fin{texto}
+Ejemplo: {"type":"marca","id":"x"}. "senda" en la prueba: la disciplina que se ejercita (armas,aliento,bestias,medicina,trazado,sombra) si no se deduce de la habilidad.`;
 
 function rules(tone: string) {
   return `Eres el NARRADOR de Orvane, RPG narrativo en español. ${tone}
@@ -37,7 +39,8 @@ ${PROTOCOL}`;
 function character(s: S) {
   const c = s.character;
   const tono = s.unlocks.includes('rito') ? tonoById(c.tono)!.name : 'sin revelar';
-  return `PROTAGONISTA: ${c.name}, ${c.age} años. Vida ${c.hp}/${c.maxHp}, Aliento ${c.breath}/${c.maxBreath}. ${ATTRIBUTES.map(a => `${a.id} ${c.attributes[a.id]}`).join(', ')}. Entrenado: ${Object.keys(c.skills).join(', ')}.
+  return `${s.backstory ? `TRASFONDO: ${s.backstory.slice(0, 700)}
+` : ''}PROTAGONISTA: ${c.name}, ${c.age} años. Vida ${c.hp}/${c.maxHp}, Aliento ${c.breath}/${c.maxBreath}. ${ATTRIBUTES.map(a => `${a.id} ${c.attributes[a.id]}`).join(', ')}. Entrenado: ${Object.keys(c.skills).join(', ')}.
 Tono ${tono}. Movimientos: ${list(c.movements.map(m => m.name))}. Arma: ${c.weapon.family}. Ideal: ${c.ideal}. Desbloqueado: ${list(s.unlocks.map(u => unlockById(u)?.name ?? u))}.${c.lazos.length ? ` Lazos: ${c.lazos.map(z => `${z.name} (${z.creature})`).join(', ')}.` : ''}
 Lleva: ${list(s.inventory)}.${c.wounds.length ? ` Heridas: ${c.wounds.map(w => w.name).join(', ')}.` : ''} Sabe: ${list(s.knowledge.slice(-8).map(k => k.text))}`;
 }
@@ -52,7 +55,9 @@ export function libreContext(s: S): string {
   const b = bibleOf(s)!; const l = s.libre!;
   const alive = (id: string) => l.npcs[id]?.alive;
   const here = b.npcs.filter(n => alive(n.id) && l.npcs[n.id]?.where === l.place);
-  const elsewhere = b.npcs.filter(n => !here.includes(n));
+  const region = (id?: string | null) => (id ? locationById(id)?.region : undefined);
+  // En el mundo abierto solo cuenta a quien conoces o a quien está en tu región: el resto no gasta palabras.
+  const elsewhere = b.npcs.filter(n => !here.includes(n) && (!b.open || l.npcs[n.id]?.memories.length || (n.bond && s.bonds.some(x => x.npc === n.bond)) || region(l.npcs[n.id]?.where) === region(l.place)));
   const feel = (n: typeof b.npcs[number]) => { const bond = n.bond ? s.bonds.find(x => x.npc === n.bond) : null; return bond ? bond.value : l.npcs[n.id].attitude; };
   const npc = (n: typeof b.npcs[number]) => {
     const st = l.npcs[n.id];
@@ -66,24 +71,28 @@ export function libreContext(s: S): string {
   const upcoming = b.events.filter(e => e.day < 99 && !l.events.includes(e.id)).slice(0, 3);
   const since = l.chronicle.filter(e => e.id > l.summarizedUpTo);
   const window = (since.length >= 6 ? since : l.chronicle).slice(-10);
-  const hitos = b.hitos.filter(h => !s.unlocks.includes(h.id));
-  const zs = b.lazos.filter(z => !s.character.lazos.some(x => x.creature === z.creature));
+  const hitos = b.hitos.filter(h => !s.unlocks.includes(h.id) && (!b.open || !h.ok || h.ok(s, l)));
+  const zs = b.lazos.filter(z => !s.character.lazos.some(x => x.creature === z.creature) && (!b.open || z.ok?.(s, l)));
+  const foes = b.open ? b.enemies.filter(e => e.ok(l)) : b.enemies;
+  const marks = b.open && !open.length ? '' : `MARCAS posibles (propón "marca" al cumplirse): ${open.map(f => `${f.id}: ${f.text}${f.needs ? ` [prueba ≥${f.needs}]` : ''}${f.requires?.some(r => !l.flags[r]) ? ` [antes: ${f.requires.filter(r => !l.flags[r]).join(',')}]` : ''}`).join(' | ') || '—'}\nYa puestas: ${list(done)}\n`;
+  // El códice y el bestiario del mundo entero son largos: en el mundo abierto solo lo que falta y lo de la región.
+  const codex = b.open ? b.codex.filter(c => !s.codex.includes(c)).slice(0, 30) : b.codex;
+  const study = b.open ? b.study.filter(id => { const c = CREATURES.find(x => x.id === id); return !c || c.region === region(l.place); }) : b.study;
   return `=== MUNDO ===
 ${b.world}
 
 === AHORA ===
 ${timeLabel(l)}. En ${here2?.name ?? l.place} [${l.place}]: ${here2?.desc ?? ''}
-Otros lugares: ${b.places.filter(p => p !== here2).map(p => `${p.name} [${p.id}]${p.away ? ' (lejos: lo de ' + b.home + ' pasa sin ti)' : ''}`).join('; ')}
-${character(s)}
+${b.open ? '' : `Otros lugares: ${b.places.filter(p => p !== here2).map(p => `${p.name} [${p.id}]${p.away ? ' (lejos: lo de ' + b.home + ' pasa sin ti)' : ''}`).join('; ')}
+`}${character(s)}${b.context ? `
+${b.context(s)}` : ''}
 
 AQUÍ:
 ${here.map(npc).join('\n') || '—'}
 OTROS: ${elsewhere.map(far).join('; ') || '—'}
 
-MARCAS posibles (propón "marca" al cumplirse): ${open.map(f => `${f.id}: ${f.text}${f.needs ? ` [prueba ≥${f.needs}]` : ''}${f.requires?.some(r => !l.flags[r]) ? ` [antes: ${f.requires.filter(r => !l.flags[r]).join(',')}]` : ''}`).join(' | ') || '—'}
-Ya puestas: ${list(done)}
-${hitos.length ? `HITOS: ${hitos.map(h => `${h.id}: ${h.text}`).join(' | ')}\n` : ''}${zs.length ? `Lazos: ${zs.map(z => `${z.creature}: ${z.text}`).join(' | ')}\n` : ''}Combate con: ${b.enemies.map(e => `${e.id} (${e.where}, máx ${e.max})`).join('; ')}. Aliados: ${list(b.allies.map(a => a.npc))}. ${b.dieRule}
-Códice: ${b.codex.join(',')}. Bestiario: ${b.study.join(',')}.
+${marks}${hitos.length ? `HITOS: ${hitos.map(h => `${h.id}: ${h.text}`).join(' | ')}\n` : ''}${zs.length ? `Lazos: ${zs.map(z => `${z.creature}: ${z.text}`).join(' | ')}\n` : ''}Combate con: ${foes.map(e => `${e.id} (${e.where}, máx ${e.max})`).join('; ') || '—'}. Aliados: ${list(b.allies.map(a => a.npc))}. ${b.dieRule}
+Códice: ${codex.join(',')}. Bestiario: ${study.join(',')}.
 ${b.canEnd(s, l) ? 'YA se puede cerrar con "fin" cuando concluya la escena.' : 'Aún no se puede cerrar.'}
 CALENDARIO [SOLO NARRADOR]: ${upcoming.map(e => `d${e.day} ${e.franja}: ${e.id}`).join('; ') || '—'}. Ocurridos: ${list(l.events)}.
 
@@ -109,7 +118,9 @@ export function worldPrompt(s: S): string {
   const what = l.unnarrated.map(id => {
     const ev = b.events.find(e => e.id === id);
     if (ev) return `SUCESO «${id}»: ${ev.text(s)}`;
-    const [, reason, res] = id.split(':');
+    const [kind, reason, res] = id.split(':');
+    if (kind === 'llegada') return `LLEGADA: el protagonista acaba de llegar a ${placeName(s, reason)} tras el viaje. Describe el lugar con lo que ve, oye y huele, y quién hay.`;
+    if (kind === 'viaje') return `ENCUENTRO EN EL CAMINO a ${placeName(s, reason)}: ${res}.`;
     return `FIN DEL COMBATE (${reason}): ${res === 'victoria' ? 'el protagonista ganó' : 'el protagonista cayó (sigue vivo, malherido)'}.`;
   });
   return `${libreContext(s)}\n\n=== ACABA DE OCURRIR (el jugador no ha escrito nada: cuéntalo tú) ===\n${what.join('\n')}\n\nNarra lo que ocurre ahora, con el protagonista donde está (si no está presente, cuenta lo que ve, oye o le llega). Termina dejando claro qué puede hacer el jugador. No pidas prueba salvo que el suceso obligue a reaccionar de inmediato.`;

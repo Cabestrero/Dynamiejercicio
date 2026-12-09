@@ -8,6 +8,9 @@ import { rollCheck, type CheckSpec } from './dice';
 import { FRANJAS, type ChronicleEntry, type LibreState } from './libreTypes';
 import { Rng, type RollRecord } from './rng';
 import { applyEffects, fightRound, newFight, type FightExtra } from './story';
+import { openProposal } from './open';
+import { checkXp, gainXp } from './sendas';
+import { sendaOfSkill, type SendaId } from '../data/sendas';
 import type { Effect, StoryEvent } from './storyTypes';
 
 type S = CampaignState;
@@ -15,7 +18,7 @@ type S = CampaignState;
 // ------------------------------------------------------------------ Protocolo
 
 export type Proposal = { type: string; [k: string]: unknown };
-export interface DmCheck { attr: AttrId; skill?: SkillId; dc: number; motivo: string; ventaja?: boolean; desventaja?: boolean }
+export interface DmCheck { attr: AttrId; skill?: SkillId; dc: number; motivo: string; ventaja?: boolean; desventaja?: boolean; senda?: string }
 export interface DmResponse { narracion: string; habla?: string; prueba: DmCheck | null; propuestas: Proposal[]; sugerencias: string[] }
 
 /** Normaliza lo que devuelve el narrador (sin validar contra el mundo todavía). */
@@ -30,7 +33,7 @@ export function coerceDm(raw: unknown): DmResponse {
     if (!ATTRIBUTES.some(a => a.id === attr)) throw new Error(`Atributo desconocido en la prueba: ${attr}`);
     const skill = p.skill ? String(p.skill) as SkillId : undefined;
     if (skill && !SKILLS.some(k => k.id === skill)) throw new Error(`Habilidad desconocida en la prueba: ${skill}`);
-    prueba = { attr, skill, dc: Math.max(5, Math.min(25, Math.round(Number(p.dc) || 12))), motivo: String(p.motivo ?? '').slice(0, 120), ventaja: !!p.ventaja, desventaja: !!p.desventaja };
+    prueba = { attr, skill, dc: Math.max(5, Math.min(25, Math.round(Number(p.dc) || 12))), motivo: String(p.motivo ?? '').slice(0, 120), ventaja: !!p.ventaja, desventaja: !!p.desventaja, senda: typeof p.senda === 'string' ? p.senda : undefined };
   }
   const propuestas = (Array.isArray(o.propuestas) ? o.propuestas : []).filter((p): p is Proposal => !!p && typeof p === 'object' && typeof (p as Proposal).type === 'string').slice(0, 16);
   const sugerencias = (Array.isArray(o.sugerencias) ? o.sugerencias : []).filter((x): x is string => typeof x === 'string').map(x => x.slice(0, 90)).slice(0, 4);
@@ -53,7 +56,7 @@ export function beginLibre(s: S): S {
     npcs[n.id] = { attitude: bond?.value ?? was?.attitude ?? 0, alive: !(was?.alive === false || bond?.fallen), where: n.startWhere?.(s) ?? n.where, memories: was?.memories.slice(-4) ?? [], met: !!n.bond || !!was?.met || b.met.includes(n.id) };
   }
   const l: LibreState = {
-    day: b.start.day, franja: b.start.franja, place: b.start.place, npcs, flags: {}, clocks: {}, events: [], facts: [], threads: [], cast: [],
+    day: b.start.day, franja: b.start.franja, place: b.startPlace?.(s) ?? b.start.place, npcs, flags: {}, clocks: {}, events: [], facts: [], threads: [], cast: [],
     chronicle: [], summary: '', summarizedUpTo: 0, suggestions: b.start.suggestions, nextId: 1, rolls: [], turnsHere: 0, unnarrated: [],
   };
   const n: S = { ...structuredClone(s), storyMode: 'libre', libre: l };
@@ -139,7 +142,7 @@ export function applyResponse(s: S, r: DmResponse, ctx: ApplyCtx = {}): S {
   const events: StoryEvent[] = [];
   // Si pide una prueba (y no es ya un desenlace), solo se guarda la memoria: el resto espera al dado.
   const waiting = !!r.prueba && !ctx.check;
-  if (waiting) l.pending = { spec: { attr: r.prueba!.attr, skill: r.prueba!.skill, dc: r.prueba!.dc, advantage: r.prueba!.ventaja }, reason: r.prueba!.motivo, playerText: ctx.playerText ?? '' };
+  if (waiting) l.pending = { spec: { attr: r.prueba!.attr, skill: r.prueba!.skill, dc: r.prueba!.dc, advantage: r.prueba!.ventaja }, reason: r.prueba!.motivo, playerText: ctx.playerText ?? '', senda: r.prueba!.senda };
   let timeMoved = false;
   for (const p of r.propuestas) {
     if (waiting && !MEMORY.has(p.type)) { entry.rejected!.push(`${p.type}: espera al resultado de la prueba`); continue; }
@@ -190,6 +193,7 @@ export function applyProposal(s: S, p: Proposal, ctx: ApplyCtx, events: StoryEve
     if (!found) throw new Error(`personaje desconocido: ${String(x)}`);
     return found;
   };
+  if (b.open) { const r = openProposal(n, p, ctx, events, advance); if (r) return r; }
   switch (p.type) {
     case 'marca': case 'flag': {
       const def = b.flags.find(x => x.id === p.id);
@@ -224,7 +228,11 @@ export function applyProposal(s: S, p: Proposal, ctx: ApplyCtx, events: StoryEve
       l.npcs[m.id].where = place.id; return { s: n };
     }
     case 'vinculo': case 'actitud': {
-      const m = npcId(p.npc); const d = num(p.delta, -15, 15);
+      const d = num(p.delta, -15, 15);
+      // Vínculos del trasfondo: gente que no está en la biblia, pero sí en la ficha.
+      const free = s.bonds.find(x => x.npc.toLowerCase() === String(p.npc ?? '').toLowerCase());
+      if (free && !b.npcs.some(m => m.bond === free.npc)) { if (free.fallen) throw new Error(`${free.npc} ha muerto`); fx([{ t: 'bond', npc: free.npc, delta: d }]); return { s: n }; }
+      const m = npcId(p.npc);
       if (!l.npcs[m.id].alive) throw new Error(`${m.name} ha muerto`);
       l.npcs[m.id].met = true;
       if (m.bond) { fx([{ t: 'bond', npc: m.bond, delta: d }]); return { s: n }; }
@@ -327,14 +335,18 @@ export function applyProposal(s: S, p: Proposal, ctx: ApplyCtx, events: StoryEve
 /** Tira la prueba que pidió el narrador. Devuelve el estado y el resultado para el siguiente turno. */
 export function rollPending(s: S): { s: S; check: { ok: boolean; dc: number }; roll: RollRecord; spec: CheckSpec; reason: string; playerText: string } {
   const p = s.libre?.pending; if (!p) throw new Error('No hay ninguna prueba pendiente.');
-  const n: S = structuredClone(s);
+  let n: S = structuredClone(s);
   const rng = new Rng(n.rng);
   const roll = rollCheck(rng, n.character, p.spec);
   n.rng = rng.state();
-  const l = n.libre!;
+  let l = n.libre!;
   l.rolls = [...l.rolls, roll].slice(-30);
   l.pending = undefined;
-  push(l, { role: 'tirada', text: `${p.reason ? `${p.reason}. ` : ''}${roll.purpose}: ${roll.kept}${roll.modifier >= 0 ? '+' : '−'}${Math.abs(roll.modifier)} = ${roll.total} contra ${p.spec.dc}. ${roll.success ? 'Éxito' : 'Fallo'}${roll.crit === 'exito' ? ' crítico' : roll.crit === 'fracaso' ? ' (pifia)' : ''}.`, roll });
+  // Lo que haces te cambia: cada prueba da experiencia a su senda (más si sale bien).
+  const senda = (p.senda ?? sendaOfSkill(p.spec.skill)) as SendaId | undefined;
+  let ups = '';
+  if (senda && n.character.sendas) { const ev: StoryEvent[] = []; n = gainXp(n, senda, checkXp(!!roll.success, p.spec.dc, roll.crit), ev); l = n.libre!; if (ev.length) ups = ` ${ev.map(e => e.text).join('. ')}.`; }
+  push(l, { role: 'tirada', text: `${p.reason ? `${p.reason}. ` : ''}${roll.purpose}: ${roll.kept}${roll.modifier >= 0 ? '+' : '−'}${Math.abs(roll.modifier)} = ${roll.total} contra ${p.spec.dc}. ${roll.success ? 'Éxito' : 'Fallo'}${roll.crit === 'exito' ? ' crítico' : roll.crit === 'fracaso' ? ' (pifia)' : ''}.${ups}`, roll });
   return { s: n, check: { ok: !!roll.success, dc: p.spec.dc }, roll, spec: p.spec, reason: p.reason, playerText: p.playerText };
 }
 
@@ -358,6 +370,8 @@ export function libreFight(s: S, actionId: string, extra: FightExtra = {}): S {
   const nextId = b.afterFight?.[reason];
   const after = nextId && b.events.find(e => e.id === nextId);
   if (after && !l.events.includes(after.id)) { const ev: StoryEvent[] = []; n = fireEvent(n, after, ev); }
+  // Pelear también enseña: el acero sube más si ganas.
+  if (n.character.sendas) { const ev: StoryEvent[] = []; n = gainXp(n, 'armas', won ? 4 : 1, ev); if (ev.length) push(n.libre!, { role: 'motor', text: ev.map(e => e.text).join('. ') + '.' }); }
   return n;
 }
 
@@ -388,5 +402,23 @@ export function beginNextAct(s: S): S {
   if (!n.unlocks.includes('rito')) n = applyEffects(n, [{ t: 'unlock', id: 'rito', reason: 'El Rito de la Vela, en el prólogo' }], ev);
   n = beginLibre(n);
   n.libre!.summary = `PRÓLOGO «${b.title}»: ${outcome.title} ${outcome.lines.join(' ')}${l.summary ? `\n${l.summary}` : ''}`.slice(0, 2400);
+  return n;
+}
+
+/**
+ * Mundo abierto: el jugador elige destino en el mapa. El motor cuenta los días, los sucesos y los encuentros;
+ * después el narrador describe la llegada (o el encuentro) sin que el jugador escriba nada.
+ */
+export function travel(s: S, dest: string): S {
+  const b = B(s); const l0 = s.libre;
+  if (!b.open || !l0) throw new Error('Aquí no se viaja por el mapa.');
+  if (l0.fight || l0.pending || l0.ended) throw new Error('Ahora no puedes ponerte en camino.');
+  const events: StoryEvent[] = [];
+  const r = openProposal(structuredClone(s), { type: 'viaje', id: dest }, {}, events, advance)!;
+  const n = r.s; const l = n.libre!;
+  if (l.place === l0.place && !l.fight) return s;
+  const extra = events.filter(e => e.kind === 'senda' || e.kind === 'hp' || e.kind === 'unlock').map(e => e.text);
+  push(l, { role: 'motor', text: `${r.text ?? 'Te pones en camino'}.${extra.length ? ` ${extra.join('. ')}.` : ''}` });
+  if (!l.fight) l.unnarrated.push(`llegada:${l.place}`);
   return n;
 }

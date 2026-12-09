@@ -8,8 +8,9 @@ import { has } from '../engine/progress';
 import { beginStory, choose, fightAct } from '../engine/story';
 import { applyFree } from '../engine/free';
 import { interpret } from '../narrative/director';
-import { applyResponse, beginLibre, beginNextAct, endLibre, libreFight, needsWorldTurn, rollPending } from '../engine/libre';
+import { applyResponse, beginLibre, travel, beginNextAct, endLibre, libreFight, needsWorldTurn, rollPending } from '../engine/libre';
 import { askFightMove, askFollowup, askPlayer, askWorld, needsSummary, summarize } from '../narrative/libreDirector';
+import { campaignFromDraft, type Draft } from '../engine/backstory';
 import { SAVE_VERSION, type CampaignState } from './types';
 import { AUTOSAVE_SLOT, detectStore, exportCampaign, importCampaign, type SaveStore, type SlotInfo } from './persistence';
 
@@ -53,6 +54,13 @@ export function newCampaign(input: CreationInput, seed = newSeed()): CampaignSta
 
 export async function startGame(input: CreationInput) {
   const game = newCampaign(input);
+  setApp({ game, view: 'historia' });
+  await saveGame(AUTOSAVE_SLOT);
+}
+
+/** Mundo abierto: empieza con la ficha escrita a partir del trasfondo. */
+export async function startFromDraft(draft: Draft, seed: number) {
+  const game = campaignFromDraft(draft, seed);
   setApp({ game, view: 'historia' });
   await saveGame(AUTOSAVE_SLOT);
 }
@@ -262,6 +270,15 @@ export async function libreFightFree(text: string): Promise<string | null> {
 async function afterFight() {
   await saveGame(AUTOSAVE_SLOT);
   if (!app.game!.libre!.fight) { await afterTurn(); setLibre(null); }
+}
+
+/** Mundo abierto: viajar a un lugar del mapa. El motor resuelve el viaje y el narrador cuenta la llegada. */
+export async function libreTravel(dest: string): Promise<string | null> {
+  const g = app.game; if (!g?.libre || libreBusy) return null;
+  try { setApp({ game: travel(g, dest), view: 'historia' }); } catch (e) { return (e as Error).message; }
+  window.scrollTo?.(0, 0);
+  await afterFight();
+  return null;
 }
 
 /** Del prólogo cerrado al Acto I. */

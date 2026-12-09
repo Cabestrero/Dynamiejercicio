@@ -7,6 +7,7 @@ import {
 import { STARTING_ARROWS, weaponById, type WeaponFamily } from '../data/combat';
 import { STARTING_WEAPONS } from '../data/unlocks';
 import type { TechniqueState } from './technique';
+import { RANK_XP, SENDAS, type SendaId } from '../data/sendas';
 
 export type Attributes = Record<AttrId, number>;
 
@@ -46,6 +47,10 @@ export interface Character {
   defenseBase: number; preparations: number;
   wounds: Wound[];
   pastWound: { name: string; text: string };
+  /** Experiencia en cada senda (mundo abierto). Ver data/sendas.ts. */
+  sendas?: Partial<Record<SendaId, number>>;
+  /** Ventajas de senda ya aplicadas («armas:1»…). */
+  perks?: string[];
 }
 
 export interface Bond { npc: string; role: string; value: number; about?: string; fallen?: boolean }
@@ -124,7 +129,21 @@ export function createCharacter(i: CreationInput): { character: Character; bonds
 
 /** Modificador de una prueba: atributo + entrenamiento (si lo tiene). */
 export function checkModifier(c: Character, attr: AttrId, skill?: SkillId): number {
-  return c.attributes[attr] + (skill ? c.skills[skill] ?? 0 : 0);
+  return c.attributes[attr] + (skill ? c.skills[skill] ?? 0 : 0) + sendaBonus(c, skill);
+}
+
+/** Rango (0–5) de una senda según su experiencia. */
+export function sendaRank(c: Character, id: SendaId): number {
+  const xp = c.sendas?.[id] ?? 0; let r = 0;
+  RANK_XP.forEach((need, i) => { if (xp >= need) r = i; });
+  return r;
+}
+/** Una senda dominada ayuda en sus pruebas: +1 desde Iniciado, +2 desde Maestro. */
+export function sendaBonus(c: Character, skill?: SkillId): number {
+  if (!skill || !c.sendas) return 0;
+  const s = SENDAS.find(x => x.skills.includes(skill)); if (!s) return 0;
+  const r = sendaRank(c, s.id);
+  return r >= 4 ? 2 : r >= 2 ? 1 : 0;
 }
 
 export const trainingName = (t: Training) => (t === 2 ? 'Iniciado' : t === 4 ? 'Experto' : 'Maestro');

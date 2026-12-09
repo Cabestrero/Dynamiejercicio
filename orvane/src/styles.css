@@ -749,3 +749,68 @@ button,input,.attr,.weapon,.skill,.ideal,.creation-card,.rite-stage,.builder,.se
   .topnav{order:3;flex-basis:100%;gap:18px}
   .brand{font-size:19px}
 }
+
+/* ---------- Creación por trasfondo ---------- */
+.backstory textarea{width:100%;background:var(--ink2);color:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;font-size:16px;line-height:1.55;resize:vertical}
+.backstory textarea::placeholder{color:#8b93a3}
+.bs-title{margin:0;font-size:clamp(24px,3.4vw,34px)}
+.bs-write{max-width:760px;display:grid;gap:18px}
+.bs-write .field{display:grid;gap:8px}
+.bs-actions{align-items:center;gap:14px;flex-wrap:wrap}
+.bs-story{display:grid;gap:22px;min-width:0}
+.bs-prose{font-family:var(--display);font-size:18px;line-height:1.75;max-width:40em}
+.bs-prose p{margin:0 0 .8em}
+.bs-ask{background:var(--slate);border:1px solid var(--line);border-left:3px solid var(--star);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.bs-q{margin:0;font-weight:700}
+.bs-ask .row{gap:10px;flex-wrap:wrap}
+.bs-facts{display:grid;gap:10px;margin:0}
+.bs-facts dt{font-size:13px;color:#a8a294}
+.bs-facts dd{margin:0}
+.bs-facts ul{margin:0;padding-left:1.1em}
+.bs-attrs{grid-template-columns:repeat(3,1fr);margin:10px 0}
+.bs-line{margin:6px 0;color:#c9c3b4}
+.bs-sendas{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 14px}
+.senda-pill{border:1px solid var(--c);color:var(--c);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.bs-go{width:100%}
+@media (max-width:900px){.backstory .creation-body{grid-template-columns:1fr}.backstory .creation-card{position:static;display:block;order:2}.backstory .bs-story{order:1}}
+
+/* ---------- Mapa del mundo abierto ---------- */
+.map-routes .route{stroke:#c9c3b4;stroke-opacity:.35;stroke-width:2}
+.map-routes .route.barco{stroke-dasharray:6 6}
+.map-routes .route.on{stroke:var(--star);stroke-opacity:1;stroke-width:3}
+.map-loc{cursor:pointer;outline:none}
+.map-loc .hit{fill:transparent}
+.map-loc .dot{fill:var(--paper);stroke:#10141c;stroke-width:2.5;transition:transform 160ms var(--ease-out);transform-box:fill-box;transform-origin:center}
+.map-loc.rumor .dot{fill:#9aa2b1}
+.map-loc text{fill:var(--paper);font:600 20px var(--body);paint-order:stroke;stroke:#10141c;stroke-width:4px}
+.map-loc.rumor text{fill:#b5bcc8}
+.map-loc.sel .dot{fill:var(--star);transform:scale(1.35)}
+.map-loc:focus-visible .dot{stroke:var(--star);stroke-width:4}
+.map-loc.here .ring-here{fill:none;stroke:var(--star);stroke-width:2.5;animation:here-pulse 2.4s var(--ease-out) infinite;transform-box:fill-box;transform-origin:center}
+@keyframes here-pulse{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.map-loc.here .ring-here{animation:none}}
+@media (hover:hover) and (pointer:fine){.map-loc:hover .dot{transform:scale(1.25)}}
+.here-tag{display:inline-block;color:var(--seal);font-weight:700}
+.travel-btn{width:100%;margin-top:4px}
+
+/* ---------- Sendas y facciones ---------- */
+.sendas-panel,.factions-panel{margin-top:18px}
+.sendas-panel h2 .tag,.factions-panel .tag{margin-left:10px;font-size:13px;vertical-align:middle}
+.senda-list,.faction-list{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.senda-list > li,.faction-list > li{display:grid;gap:6px;align-content:start}
+.senda-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.senda-rank{margin-left:auto;font-weight:700;color:color-mix(in srgb,var(--c) 55%,#1c1b20)}
+.senda-bar{height:8px;border-radius:999px;background:#0002;overflow:hidden}
+.senda-bar i{display:block;height:100%;background:var(--c);transform-origin:left;transition:transform 400ms var(--ease-out)}
+.senda-bar i.capped{opacity:.45}
+.perk-list{margin:0;padding-left:1.1em}
+.faction-list > li.member b{color:var(--seal)}
+.pc-sendas{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.ctx-train .row{gap:6px;margin-bottom:6px}
+.map-region.passive{cursor:default;pointer-events:none}
+
+.open-layout{grid-template-columns:1fr}
+.open-layout .region-card{position:static}
+.open-map .map-label{opacity:.45}
+.map-routes .route{stroke-width:2.5}
+.senda-pill{white-space:nowrap}

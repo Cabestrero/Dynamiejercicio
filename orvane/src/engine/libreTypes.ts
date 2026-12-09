@@ -21,7 +21,7 @@ export interface ChronicleEntry {
   roll?: RollRecord;
 }
 
-export interface PendingCheck { spec: CheckSpec; reason: string; playerText: string }
+export interface PendingCheck { spec: CheckSpec; reason: string; playerText: string; senda?: string }
 
 export interface LibreState {
   day: number;

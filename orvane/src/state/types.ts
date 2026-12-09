@@ -1,4 +1,5 @@
 import type { RngState } from '../engine/rng';
+import type { FactionId } from '../data/factions';
 import type { Bond, Character, Knowledge } from '../engine/character';
 import type { StoryState } from '../engine/storyTypes';
 import type { ChronicleEntry, LibreState, NpcState } from '../engine/libreTypes';
@@ -23,7 +24,7 @@ export interface CampaignState {
   /** Hechos que el personaje SABE. Los planes y preparativos solo pueden apoyarse en estos. */
   knowledge: Knowledge[];
   inventory: string[];
-  /** Capítulo actual: prologo-<origen> o acto1-<origen>. */
+  /** Capítulo actual: «mundo» (mundo abierto), prologo-<origen> o acto1-<origen>. */
   chapter: { id: string; scene: number };
   /** Desbloqueos (poderes y armas). Ver data/unlocks.ts. */
   unlocks: string[];
@@ -43,4 +44,12 @@ export interface CampaignState {
   libre?: LibreState;
   /** Capítulos ya jugados (el prólogo, cuando se pasa al Acto I). */
   past?: PastChapter[];
+  /** Mundo abierto: el trasfondo escrito entre el jugador y el narrador. */
+  backstory?: string;
+  /** Lo que mueve al personaje (hilo personal). */
+  hilo?: string;
+  /** Lugar del mapa donde empieza (data/map.ts). */
+  startPlace?: string;
+  /** Reputación y rango con cada facción (data/factions.ts). */
+  factions?: Partial<Record<FactionId, { rep: number; rank: number }>>;
 }

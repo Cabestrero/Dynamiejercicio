@@ -38,6 +38,7 @@ function eventText(e: StoryEvent): string {
     case 'lazo': return `Lazo: ${e.text}`;
     case 'wound': return `Herida: ${e.text}`;
     case 'fallen': return `${e.text} ha muerto`;
+    default: return e.text;
   }
 }
 

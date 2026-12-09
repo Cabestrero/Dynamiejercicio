@@ -77,4 +77,10 @@ export interface Bible {
   /** Qué ves al perder un combate. */
   defeat: string;
   outcome: (s: S, l: LibreState) => { title: string; lines: string[] };
+  /** Mundo abierto: viajes por el mapa, facciones y sendas (engine/open.ts). */
+  open?: boolean;
+  /** Dónde se empieza, si depende de la partida. */
+  startPlace?: (s: S) => string;
+  /** Contexto extra para el narrador. */
+  context?: (s: S) => string;
 }

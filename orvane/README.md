@@ -2,7 +2,7 @@
 
 Un RPG narrativo nuevo, con un mundo original. Es un proyecto separado de `aethoria/`, aunque reutilizará su motor: dados verificables, validador del DM, memoria y guardado.
 
-**Estado:** mundo y orígenes diseñados; la creación del personaje, los seis prólogos y el Acto I de cada origen ya son jugables. Ver [docs/MUNDO.md](docs/MUNDO.md).
+**Estado:** las partidas nuevas empiezan en el [mundo abierto](docs/MUNDO_ABIERTO.md): creas el personaje escribiendo su trasfondo con el narrador y viajas por un mapa de 31 lugares, creciendo por sendas y uniéndote a facciones. Las partidas guardadas de los prólogos y del Acto I siguen cargando. Ver [docs/MUNDO.md](docs/MUNDO.md).
 
 1. Fase 1: documento del mundo ([MUNDO.md](docs/MUNDO.md)) y orígenes del personaje ([ORIGENES.md](docs/ORIGENES.md)), en revisión.
 2. Fase 2: reglas jugables: [creación del personaje](docs/CREACION.md) y [armas, técnicas y lazos](docs/ARMAS_TECNICAS_LAZOS.md), en revisión.
@@ -20,6 +20,7 @@ Un RPG narrativo nuevo, con un mundo original. Es un proyecto separado de `aetho
    - ✅ Marco de juego al estilo Aethoria: secciones Aventura, Personaje, Mundo, Diario y Ajustes; panel del personaje a la izquierda y del contexto a la derecha (dónde estás, con quién hablar, adónde ir).
    - ✅ [Acto I](docs/ACTO1.md) de los seis orígenes: continúa donde acaba el prólogo, con lo que pasó en él (quién vive, qué sabes, qué marcas dejaste).
    - ✅ Narrador de bajo consumo: modelo rápido y contexto recortado (unos 10 000 caracteres por turno en vez de 16 000–25 000).
+   - ✅ [Mundo abierto](docs/MUNDO_ABIERTO.md): creación por trasfondo escrito a dos manos, mapa de 31 lugares en 8 regiones con rutas y viajes, seis sendas de especialización (Armas, Aliento, Bestias, Medicina, Trazado, Sombra) y nueve facciones con rangos.
    - ⏭️ Acto II: el Examen, la Academia, la Torre y los Juegos.
 
 ## Desarrollo

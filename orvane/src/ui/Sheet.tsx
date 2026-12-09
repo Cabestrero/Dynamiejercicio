@@ -6,6 +6,13 @@ import { bondSlots } from '../engine/technique';
 import { has } from '../engine/progress';
 import { currentNode } from '../engine/story';
 import { setApp, useApp } from '../state/store';
+import { MAX_ABOVE, RANKS, RANK_XP, SENDAS } from '../data/sendas';
+import { FACTIONS } from '../data/factions';
+import { locationById } from '../data/map';
+import { sendaRank } from '../engine/character';
+import { sendaCap, specialty } from '../engine/sendas';
+import { standing, whyNotRank } from '../engine/open';
+import type { CampaignState } from '../state/types';
 import { TechniqueWorkshop } from './TechniqueWorkshop';
 import { WeaponIcon } from './WeaponIcon';
 import { OriginScene, SealMark } from './OriginScene';
@@ -37,6 +44,7 @@ export function Sheet() {
   const w = weaponById(c.weapon.family)!; const inf = infusionFor(c.tono, c.weapon.family);
   const weaponName = STARTING_WEAPON_NAME[c.origin]?.[c.weapon.family] ?? w.name;
   const rite = has(game, 'rito');
+  const open = game.chapter.id === 'mundo';
   return (
     <div className="sheet">
       <header className="sheet-banner">
@@ -82,16 +90,20 @@ export function Sheet() {
           <ul>{game.knowledge.map(k => <li key={k.id}>{k.text}</li>)}</ul>
           <h3>Tu gente</h3>
           <ul className="bonds">{game.bonds.map(b => (
-            <li key={b.npc} className={b.fallen ? 'fallen' : ''} title={originById(c.origin)!.bonds.find(x => x.npc === b.npc)?.about}><span><b>{b.npc}</b>, {b.role}</span>
+            <li key={b.npc} className={b.fallen ? 'fallen' : ''} title={b.about ?? originById(c.origin)!.bonds.find(x => x.npc === b.npc)?.about}><span><b>{b.npc}</b>, {b.role}</span>
               {b.fallen ? <span className="small muted">murió</span> : <span className={`bond ${b.value >= 0 ? 'pos' : 'neg'}`} aria-label={`Vínculo ${b.value}`}><i style={{ transform: `scaleX(${Math.abs(b.value) / 100})` }} /></span>}</li>))}</ul>
           <h3>Llevas</h3>
           <ul>{game.inventory.map(i => <li key={i}>{i}</li>)}</ul>
           <h3>Herida del pasado</h3>
           <p><b>{c.pastWound.name}.</b> {c.pastWound.text}</p>
           <h3>Tu hilo</h3>
-          <p>{o.thread}</p>
+          <p>{open ? game.hilo : o.thread}</p>
+          {open && game.backstory && <details className="j-past"><summary>Tu trasfondo</summary>{game.backstory.split(/\n+/).map((p, i) => <p key={i}>{p}</p>)}</details>}
         </section>
       </div>
+
+      {c.sendas && <Sendas game={game} />}
+      {open && <Factions game={game} />}
 
       <section className="paper progress">
         <h2>Lo que aún no sabes hacer</h2>
@@ -122,12 +134,57 @@ export function Sheet() {
         <TechniqueWorkshop c={c} />
       </section>}
 
-      <div className="next-piece paper">
+      {open ? <div className="next-piece paper"><button className="primary" onClick={() => setApp({ view: 'historia' })}>Volver al mundo</button></div> : <div className="next-piece paper">
         <h2>«{o.title}»</h2>
         <p className="small muted">{o.place}</p>
         <ol className="prologue">{o.prologue.map(p => <li key={p}>{p}</li>)}</ol>
         <button className="primary" onClick={() => setApp({ view: 'historia' })}>{(game.story && currentNode(game)?.end) || game.libre?.ended ? `Ver el final ${game.past?.length ? 'del Acto I' : 'del prólogo'}` : game.storyMode ? `Continuar ${game.past?.length ? 'el Acto I' : 'el prólogo'}` : 'Empezar el prólogo'}</button>
-      </div>
+      </div>}
     </div>
+  );
+}
+
+/** Las sendas: en qué te vas convirtiendo, con su experiencia y su tope. */
+function Sendas({ game }: { game: CampaignState }) {
+  const c = game.character; const best = specialty(game);
+  return (
+    <section className="paper sendas-panel">
+      <h2>Sendas{best ? <span className="tag">Especialidad: {SENDAS.find(x => x.id === best)!.name}</span> : null}</h2>
+      <p className="small muted">Suben con lo que haces: cada prueba superada, cada combate, cada rato de práctica (el doble con alguien que enseñe). Solo {MAX_ABOVE.iniciado} sendas pueden pasar de Iniciado y solo {MAX_ABOVE.adepto} de Adepto: especializarte es elegir.</p>
+      <ul className="senda-list">{SENDAS.map(x => {
+        const xp = c.sendas?.[x.id] ?? 0; const r = sendaRank(c, x.id); const cap = sendaCap(game, x.id);
+        const lo = RANK_XP[r], hi = RANK_XP[Math.min(5, r + 1)];
+        const pct = r >= 5 ? 1 : (xp - lo) / (hi - lo);
+        const capped = r >= cap && r < 5;
+        return (
+          <li key={x.id} style={{ ['--c' as string]: x.color }}>
+            <div className="senda-head"><b>{x.name}</b><span className="small muted">{x.short}</span><span className="senda-rank">{RANKS[r]}</span></div>
+            <div className="senda-bar" role="progressbar" aria-valuemin={lo} aria-valuemax={hi} aria-valuenow={xp} aria-label={`${x.name}: ${xp} de ${hi}`}><i style={{ transform: `scaleX(${Math.max(0, Math.min(1, capped ? 1 : pct))})` }} className={capped ? 'capped' : ''} /></div>
+            <div className="small muted">{r >= 5 ? 'Leyenda.' : capped ? 'Tope: otras sendas ya ocupan ese rango.' : `${xp}/${hi} · siguiente: ${x.perks[r].name}`}</div>
+            {r > 0 && <ul className="perk-list small">{x.perks.slice(0, r).map(p => <li key={p.name}><b>{p.name}</b>: {p.text}</li>)}</ul>}
+          </li>);
+      })}</ul>
+    </section>
+  );
+}
+
+/** Facciones: reputación, rango y qué falta para el siguiente. */
+function Factions({ game }: { game: CampaignState }) {
+  const list = FACTIONS.filter(f => f.public || standing(game, f.id).rep !== 0 || standing(game, f.id).rank > 0);
+  return (
+    <section className="paper factions-panel">
+      <h2>Facciones</h2>
+      <p className="small muted">Se entra por méritos: reputación con ellos, una senda a la altura y estar donde están. Unirte a una enfría a sus rivales.</p>
+      <ul className="faction-list">{list.map(f => {
+        const st = standing(game, f.id); const why = st.rank < 3 ? whyNotRank(game, f.id) : null;
+        return (
+          <li key={f.id} className={st.rank ? 'member' : ''}>
+            <div className="senda-head"><b>{f.name}</b>{st.rank > 0 && <span className="tag">{f.ranks[st.rank - 1].name}</span>}</div>
+            <span className={`bond ${st.rep >= 0 ? 'pos' : 'neg'}`} aria-label={`Reputación ${st.rep}`}><i style={{ transform: `scaleX(${Math.abs(st.rep) / 100})` }} /></span>
+            <div className="small muted">Reputación {st.rep}{st.rank < 3 ? ` · ${f.ranks[st.rank].name}: ${why ?? `puedes pedirlo en ${f.presence.map(x => locationById(x)?.name ?? x).join(', ')}`}` : ' · rango máximo'}</div>
+            {st.rank > 0 && <div className="small">{f.ranks[st.rank - 1].gain}</div>}
+          </li>);
+      })}</ul>
+    </section>
   );
 }
