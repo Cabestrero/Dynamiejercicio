@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La caída de los dioses</title>
+<meta name="claude:search" content="Taller del motor de un juego de rol de fantasía medieval en desarrollo. Muestra las comprobaciones automáticas del núcleo, una partida de prueba con semilla, tiradas de dados reproducibles, el paso del tiempo y un registro de eventos. Pantalla oscura de diagnóstico con paneles, previa a la interfaz final del RPG.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="estilos/base.css">
+<script>
+  // Red de seguridad: si el motor (módulos JavaScript) no arranca, se avisa en pantalla.
+  (function () {
+    function mostrar(texto) {
+      var caja = document.getElementById('avisos');
+      if (!caja) { document.addEventListener('DOMContentLoaded', function () { mostrar(texto); }); return; }
+      var p = document.createElement('p');
+      p.textContent = texto;
+      caja.appendChild(p);
+    }
+    window.__mostrarError = mostrar;
+    window.addEventListener('error', function (e) {
+      if (e.message) mostrar('Error: ' + e.message);
+      else if (e.target && e.target.tagName === 'SCRIPT') mostrar('No se pudo cargar el script ' + e.target.src);
+    }, true);
+    window.addEventListener('unhandledrejection', function (e) { mostrar('Error: ' + (e.reason && e.reason.message || e.reason)); });
+    setTimeout(function () {
+      if (!window.__motorListo) mostrar('El motor no ha arrancado tras 10 segundos. Los módulos de /codigo no se han podido cargar en este entorno.');
+    }, 10000);
+  })();
+</script>
+</head>
+<body>
+<header class="band cabecera">
+  <div class="titulo">
+    <p class="etapa" id="etapa">Etapa 0 · Cimientos</p>
+    <h1>La caída de los dioses</h1>
+    <p class="lema">Taller del motor. Cada pieza del juego se prueba aquí antes de construir encima de ella.</p>
+  </div>
+  <svg class="emblema" viewBox="0 0 120 120" aria-hidden="true">
+    <defs>
+      <radialGradient id="halo" cx="50%" cy="40%" r="60%">
+        <stop offset="0" stop-color="#f3e7c4"/><stop offset="1" stop-color="#6cc3ad" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <circle cx="60" cy="52" r="44" fill="url(#halo)" opacity=".35"/>
+    <path d="M24 52a36 36 0 0 1 58-28" fill="none" stroke="#e9dfc6" stroke-width="5" stroke-linecap="round"/>
+    <path d="M90 32a36 36 0 0 1 4 30" fill="none" stroke="#e9dfc6" stroke-width="5" stroke-linecap="round" transform="translate(4 6) rotate(8 92 46)"/>
+    <path d="M28 70a36 36 0 0 0 22 16" fill="none" stroke="#e9dfc6" stroke-width="5" stroke-linecap="round" opacity=".55" transform="translate(-3 10)"/>
+    <path d="M78 92l6 14 6-14-6 4z" fill="#6cc3ad"/>
+    <line x1="84" y1="58" x2="84" y2="88" stroke="#6cc3ad" stroke-width="2" stroke-dasharray="3 5"/>
+  </svg>
+</header>
+
+<div id="avisos" class="avisos" role="alert" aria-live="assertive"></div>
+
+<main id="app" class="band rejilla">
+  <section class="panel">
+    <h2>Comprobaciones del motor</h2>
+    <p class="resumen" id="resumen-comprobaciones">Arrancando el motor…</p>
+    <ul id="comprobaciones" class="checks"></ul>
+  </section>
+
+  <section class="panel">
+    <h2>Partida de prueba</h2>
+    <dl class="ficha">
+      <dt>Semilla</dt><dd id="dato-semilla">—</dd>
+      <dt>Momento</dt><dd id="dato-momento">—</dd>
+      <dt>Cambios</dt><dd id="dato-cambios">—</dd>
+      <dt>Formato</dt><dd id="dato-version">—</dd>
+    </dl>
+    <div class="botones">
+      <button type="button" data-horas="1">Pasar una hora</button>
+      <button type="button" data-horas="24">Pasar un día</button>
+    </div>
+    <form id="f-semilla" class="linea">
+      <label for="semilla-entrada">Semilla (número o palabra)</label>
+      <div class="campo">
+        <input id="semilla-entrada" autocomplete="off" spellcheck="false">
+        <button type="submit">Nueva partida</button>
+      </div>
+      <p class="error" id="error-semilla"></p>
+    </form>
+    <p class="huella-titulo">Huella de la semilla: primeras 8 tiradas de d20</p>
+    <p class="huella" id="huella">—</p>
+    <p class="nota">Si vuelves a escribir la misma semilla, la huella sale idéntica. Así se reproduce cualquier partida.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Dados</h2>
+    <div class="botones dados">
+      <button type="button" data-dado="d4">d4</button>
+      <button type="button" data-dado="d6">d6</button>
+      <button type="button" data-dado="d8">d8</button>
+      <button type="button" data-dado="d10">d10</button>
+      <button type="button" data-dado="d12">d12</button>
+      <button type="button" data-dado="d20">d20</button>
+      <button type="button" data-dado="d100">d100</button>
+    </div>
+    <form id="f-dados" class="linea">
+      <label for="expresion">Tirada libre</label>
+      <div class="campo">
+        <input id="expresion" value="2d6+3" autocomplete="off" spellcheck="false">
+        <button type="submit">Tirar</button>
+      </div>
+      <p class="error" id="error-dados"></p>
+    </form>
+    <ol id="tiradas" class="tiradas"></ol>
+  </section>
+
+  <section class="panel">
+    <h2>Registro de eventos</h2>
+    <p class="nota">Lo que los sistemas se anuncian entre sí, del más reciente al más antiguo.</p>
+    <ol id="registro" class="registro"></ol>
+  </section>
+
+  <section class="panel ancho">
+    <details>
+      <summary>Estado de la partida en bruto (lo que se guardará en la etapa 1)</summary>
+      <button type="button" id="copiar">Copiar</button>
+      <pre id="crudo"></pre>
+    </details>
+  </section>
+</main>
+
+<script type="module" src="codigo/main.js"></script>
+</body>
+</html>

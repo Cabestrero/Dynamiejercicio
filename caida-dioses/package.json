@@ -1,0 +1,12 @@
+{
+  "name": "caida-dioses",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "La caída de los dioses: RPG de fantasía medieval con director de juego IA, publicado como Claude Artifact",
+  "scripts": {
+    "test": "node --test \"pruebas/**/*.test.js\"",
+    "probar-navegador": "node herramientas/probar-navegador.mjs",
+    "servir": "node herramientas/servir.mjs"
+  }
+}

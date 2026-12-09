@@ -1,0 +1,85 @@
+// ─────────────────────────────────────────────────────────────
+// AUTOCOMPROBACIÓN
+// Pruebas rápidas que se ejecutan en el navegador al abrir el juego.
+// Si algo del núcleo falla en el Artifact real, se ve en pantalla.
+// (Las pruebas completas están en /pruebas y se ejecutan con Node.)
+// ─────────────────────────────────────────────────────────────
+
+import { crearAzar, nuevoEstadoAzar } from './azar.js';
+import { crearEstadoInicial, validarEstado, clonar } from './estado.js';
+import { crearEventos } from './eventos.js';
+import { crearJuego } from './juego.js';
+
+export function autocomprobar({ datos }) {
+  const resultados = [];
+  const probar = (nombre, fn) => {
+    try {
+      const detalle = fn();
+      resultados.push({ nombre, ok: true, detalle: detalle ?? '' });
+    } catch (error) {
+      resultados.push({ nombre, ok: false, detalle: error.message });
+    }
+  };
+
+  probar('Módulos del núcleo cargados', () => 'azar, eventos, estado, juego');
+
+  probar('Datos del juego leídos', () => {
+    if (!datos?.titulo) throw new Error('juego.json no tiene título');
+    return `juego.json · etapa ${datos.etapa}`;
+  });
+
+  probar('Misma semilla, mismas tiradas', () => {
+    const a = crearAzar(nuevoEstadoAzar(12345));
+    const b = crearAzar(nuevoEstadoAzar(12345));
+    const sa = Array.from({ length: 50 }, () => a.dado(20));
+    const sb = Array.from({ length: 50 }, () => b.dado(20));
+    if (sa.join() !== sb.join()) throw new Error('Las secuencias no coinciden');
+    return '50 tiradas idénticas';
+  });
+
+  probar('Los dados respetan sus límites', () => {
+    const az = crearAzar(nuevoEstadoAzar(7));
+    for (let i = 0; i < 2000; i++) {
+      const v = az.dado(6);
+      if (v < 1 || v > 6) throw new Error(`d6 dio ${v}`);
+    }
+    return '2000 tiradas de d6 entre 1 y 6';
+  });
+
+  probar('El estado inicial es válido y guardable', () => {
+    const e = crearEstadoInicial({ semilla: 1 });
+    const problemas = validarEstado(e);
+    if (problemas.length) throw new Error(problemas.join('; '));
+    const ida = JSON.parse(JSON.stringify(e));
+    if (JSON.stringify(ida) !== JSON.stringify(e)) throw new Error('No sobrevive a JSON');
+    return 'pasa por JSON sin perder nada';
+  });
+
+  probar('Un cambio fallido no altera la partida', () => {
+    const juego = crearJuego({ estado: crearEstadoInicial({ semilla: 99 }), eventos: crearEventos() });
+    const antes = JSON.stringify(juego.leer());
+    try {
+      juego.cambiar('prueba', (b, azar) => { azar.dado(20); b.tiempo.dia = 5; throw new Error('a propósito'); });
+    } catch { /* esperado */ }
+    if (JSON.stringify(juego.leer()) !== antes) throw new Error('El estado cambió');
+    return 'ni el día ni la suerte se alteran';
+  });
+
+  probar('Leer el estado no permite modificarlo', () => {
+    const juego = crearJuego({ estado: crearEstadoInicial({ semilla: 3 }), eventos: crearEventos() });
+    const copia = juego.leer();
+    copia.tiempo.dia = 999;
+    if (juego.leer().tiempo.dia === 999) throw new Error('Se modificó por fuera');
+    return 'la lectura es una copia';
+  });
+
+  probar('Copias independientes del estado', () => {
+    const e = crearEstadoInicial({ semilla: 5 });
+    const c = clonar(e);
+    c.cronica.push('x');
+    if (e.cronica.length) throw new Error('La copia comparte datos');
+    return 'structuredClone disponible';
+  });
+
+  return resultados;
+}

@@ -1,0 +1,17 @@
+{
+  "titulo": "La caída de los dioses",
+  "slug": "f31ecf5f-521e-479e-81b9-045fcf7c3a99",
+  "archivos": [
+    "index.html",
+    "estilos/base.css",
+    "datos/juego.json",
+    "codigo/main.js",
+    "codigo/nucleo/azar.js",
+    "codigo/nucleo/eventos.js",
+    "codigo/nucleo/estado.js",
+    "codigo/nucleo/juego.js",
+    "codigo/nucleo/autocomprobacion.js",
+    "codigo/sistemas/tiempo.js",
+    "codigo/interfaz/taller.js"
+  ]
+}

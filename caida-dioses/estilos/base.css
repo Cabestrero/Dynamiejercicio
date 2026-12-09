@@ -1,0 +1,131 @@
+/*
+VOICE: taller de un cronista, sobrio y preciso; herramienta antes que adorno.
+IDEA: la mesa de trabajo de un archivero del panteón caído, con fichas ordenadas.
+PICTURE: un halo roto que cae, emblema del juego, en la cabecera.
+COLOUR and TYPE: piedra violácea de noche, pergamino claro, pátina de bronce; Cinzel + Alegreya Sans.
+LAYOUT: cabecera con emblema, rejilla de paneles que se apila en móvil.
+*/
+:root {
+  color-scheme: dark;
+  --bg: #17151d;
+  --panel: #211e29;
+  --borde: #35303f;
+  --ink: #ece6d8;
+  --suave: #a9a1b5;
+  --patina: #6cc3ad;
+  --peligro: #ec7b66;
+  --campo: #14121a;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 'Alegreya Sans', system-ui, sans-serif;
+  overflow-x: clip;
+}
+.band { padding: clamp(20px, 3.5vw, 48px) max(5vw, 16px); }
+
+/* Cabecera */
+.cabecera {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  background: linear-gradient(180deg, #221d2c, var(--bg));
+  border-bottom: 1px solid var(--borde);
+}
+.titulo { max-width: 720px; }
+h1 {
+  font: 700 clamp(32px, 5vw, 52px)/1.05 'Cinzel', Georgia, serif;
+  margin: 4px 0 10px; text-wrap: balance;
+}
+.etapa { margin: 0; color: var(--patina); font-weight: 500; }
+.lema { margin: 0; color: var(--suave); max-width: 60ch; }
+.emblema { width: clamp(84px, 14vw, 150px); flex: none; }
+
+/* Avisos de error */
+.avisos:empty { display: none; }
+.avisos { margin: 16px max(5vw, 16px) 0; padding: 12px 16px; border: 1px solid var(--peligro); border-radius: 8px; background: #2c1a1c; }
+.avisos p { margin: 4px 0; }
+
+/* Rejilla de paneles */
+.rejilla {
+  display: grid; gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 1240px; margin: 0 auto;
+}
+.panel { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 20px; }
+.panel.ancho { grid-column: 1 / -1; }
+h2 { font: 600 20px/1.2 'Cinzel', Georgia, serif; margin: 0 0 12px; }
+.nota { color: var(--suave); font-size: 14px; margin: 8px 0 0; }
+
+/* Comprobaciones */
+.resumen { margin: 0 0 12px; font-weight: 700; }
+.resumen[data-estado=bien] { color: var(--patina); }
+.resumen[data-estado=mal] { color: var(--peligro); }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.checks li { display: grid; grid-template-columns: 22px 1fr; column-gap: 8px; }
+.checks li::before { content: '✓'; color: var(--patina); font-weight: 700; grid-row: span 2; }
+.checks li[data-estado=mal]::before { content: '✗'; color: var(--peligro); }
+.checks span { color: var(--suave); font-size: 14px; }
+.checks li[data-estado=mal] span { color: var(--peligro); }
+
+/* Ficha de datos */
+.ficha { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 14px; }
+.ficha dt { color: var(--suave); }
+.ficha dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* Controles */
+button {
+  font: inherit; font-weight: 500; color: var(--ink);
+  background: #2d2838; border: 1px solid #4a4357; border-radius: 8px;
+  min-height: 44px; padding: 0 16px; cursor: pointer;
+}
+button:hover { border-color: var(--patina); }
+button:active { transform: translateY(1px); }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--patina); outline-offset: 2px; }
+button[type=submit] { background: var(--patina); color: #10201c; border-color: var(--patina); }
+.botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.dados button { min-width: 56px; }
+.linea { margin-top: 16px; }
+.linea label { display: block; color: var(--suave); font-size: 14px; margin-bottom: 6px; }
+.campo { display: flex; gap: 8px; }
+input {
+  flex: 1; font: 16px var(--mono); color: var(--ink); background: var(--campo);
+  border: 1px solid #4a4357; border-radius: 8px; min-height: 44px; padding: 0 12px;
+}
+.error { color: var(--peligro); font-size: 14px; margin: 6px 0 0; min-height: 1em; }
+.error:empty { min-height: 0; margin: 0; }
+
+/* Huella de la semilla */
+.huella-titulo { margin: 18px 0 4px; color: var(--suave); font-size: 14px; }
+.huella { margin: 0; font: 600 20px/1.3 var(--mono); color: var(--patina); overflow-wrap: anywhere; }
+
+/* Tiradas */
+.tiradas, .registro { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
+.tiradas li { display: flex; align-items: baseline; gap: 14px; padding: 6px 0; border-bottom: 1px solid var(--borde); }
+.tiradas b { font: 700 22px/1 var(--mono); min-width: 3ch; text-align: right; color: var(--ink); }
+.tiradas span { font-family: var(--mono); font-size: 14px; color: var(--suave); white-space: pre-wrap; }
+.tiradas li:first-child b { color: var(--patina); }
+.vacio { color: var(--suave); }
+
+/* Registro */
+.registro { max-height: 320px; overflow-y: auto; }
+.registro li { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; padding: 4px 0; border-bottom: 1px solid var(--borde); }
+.registro code { font-family: var(--mono); color: var(--patina); }
+.registro span { color: var(--suave); }
+
+/* Estado en bruto */
+summary { cursor: pointer; font-weight: 500; min-height: 44px; display: flex; align-items: center; }
+details button { margin: 8px 0; }
+pre { overflow-x: auto; background: var(--campo); border: 1px solid var(--borde); border-radius: 8px; padding: 14px; font: 13px/1.5 var(--mono); max-height: 420px; margin: 0; }
+
+@media (max-width: 760px) {
+  .rejilla { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .cabecera { flex-direction: column-reverse; align-items: flex-start; }
+  .campo { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button:active { transform: none; }
+}

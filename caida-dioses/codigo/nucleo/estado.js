@@ -1,0 +1,89 @@
+// ─────────────────────────────────────────────────────────────
+// ESTADO DE LA PARTIDA
+// Toda la partida es UN objeto de datos simples (texto, números,
+// listas). Nada de funciones dentro: así se puede guardar, copiar y
+// revisar. Guardar la partida = guardar este objeto.
+//
+// VERSION_ESTADO sube cada vez que cambie la forma del estado; la
+// etapa de guardado convertirá las partidas antiguas a la nueva forma.
+// ─────────────────────────────────────────────────────────────
+
+import { nuevoEstadoAzar } from './azar.js';
+
+export const VERSION_ESTADO = 1;
+
+export function crearEstadoInicial({ semilla, ahora = Date.now() }) {
+  if (!Number.isInteger(semilla) || semilla < 0) {
+    throw new Error('crearEstadoInicial: la semilla debe ser un entero positivo');
+  }
+  return {
+    version: VERSION_ESTADO,
+    meta: {
+      creada: ahora,          // milisegundos; solo informativo
+      cambios: 0,             // cuántos cambios ha tenido la partida
+    },
+    semilla,                  // origen de todo el azar y del mundo
+    azar: nuevoEstadoAzar(semilla),
+    tiempo: { dia: 1, hora: 8 }, // calendario de juego (etapa 5)
+    jugador: null,            // personaje (etapa 2)
+    mundo: { cambios: {} },   // solo lo que difiere del mundo generado (etapa 5)
+    facciones: {},            // (etapa 9)
+    misiones: {},             // (etapa 8)
+    cronica: [],              // hechos importantes de la campaña (etapas 9-10)
+  };
+}
+
+/** Copia profunda e independiente del estado. */
+export function clonar(estado) {
+  return structuredClone(estado);
+}
+
+/**
+ * Revisa que el estado tenga la forma esperada.
+ * Devuelve una lista de problemas (vacía si todo está bien).
+ */
+export function validarEstado(estado) {
+  const problemas = [];
+  const exigir = (condicion, texto) => { if (!condicion) problemas.push(texto); };
+
+  if (!estado || typeof estado !== 'object') return ['El estado no es un objeto'];
+
+  exigir(estado.version === VERSION_ESTADO, `Versión ${estado.version}; se esperaba ${VERSION_ESTADO}`);
+  exigir(Number.isInteger(estado.semilla), 'Falta la semilla');
+  exigir(estado.azar && Number.isInteger(estado.azar.s), 'Falta el estado del azar');
+  exigir(estado.tiempo && Number.isInteger(estado.tiempo.dia) && estado.tiempo.dia >= 1, 'Día no válido');
+  exigir(Number.isInteger(estado.tiempo?.hora) && estado.tiempo.hora >= 0 && estado.tiempo.hora < 24, 'Hora no válida');
+  exigir(estado.mundo && typeof estado.mundo.cambios === 'object', 'Falta mundo.cambios');
+  exigir(Array.isArray(estado.cronica), 'La crónica debe ser una lista');
+  exigir(estado.facciones && typeof estado.facciones === 'object', 'Faltan las facciones');
+  exigir(estado.misiones && typeof estado.misiones === 'object', 'Faltan las misiones');
+
+  const motivo = motivoNoGuardable(estado);
+  if (motivo) problemas.push(`No se puede guardar: ${motivo}`);
+
+  return problemas;
+}
+
+/** Comprueba que solo haya datos simples (lo que JSON sabe guardar). */
+function motivoNoGuardable(valor, ruta = 'estado') {
+  if (valor === null) return null;
+  const tipo = typeof valor;
+  if (tipo === 'string' || tipo === 'boolean') return null;
+  if (tipo === 'number') return Number.isFinite(valor) ? null : `${ruta} no es un número finito`;
+  if (tipo !== 'object') return `${ruta} es de tipo ${tipo}`;
+  if (Array.isArray(valor)) {
+    for (let i = 0; i < valor.length; i++) {
+      const m = motivoNoGuardable(valor[i], `${ruta}[${i}]`);
+      if (m) return m;
+    }
+    return null;
+  }
+  const proto = Object.getPrototypeOf(valor);
+  if (proto !== Object.prototype && proto !== null) return `${ruta} no es un objeto simple`;
+  for (const [clave, v] of Object.entries(valor)) {
+    if (v === undefined) return `${ruta}.${clave} es undefined`;
+    const m = motivoNoGuardable(v, `${ruta}.${clave}`);
+    if (m) return m;
+  }
+  return null;
+}
