@@ -1,0 +1,22 @@
+{
+  "nota": "valores: cuánto aporta la propiedad según la rareza del objeto. Tipos con efecto ya: ataque, dano, defensa, iniciativa, pv_max, atributo. Tipos que se aplicarán en combate (etapa 4): dano_extra, resistencia.",
+  "lista": [
+    { "id": "brasas", "nombre": "de las Brasas", "aplicaA": ["arma"], "efecto": { "tipo": "dano_extra", "dano": "1d4", "elemento": "fuego" }, "descripcion": "Arde al golpear: +1d4 de fuego." },
+    { "id": "escarcha", "nombre": "de la Escarcha", "aplicaA": ["arma"], "efecto": { "tipo": "dano_extra", "dano": "1d4", "elemento": "frío" }, "descripcion": "Hiela al golpear: +1d4 de frío." },
+    { "id": "trueno", "nombre": "del Trueno", "aplicaA": ["arma"], "efecto": { "tipo": "dano_extra", "dano": "1d4", "elemento": "trueno" }, "descripcion": "Retumba al golpear: +1d4 de trueno." },
+    { "id": "ceniza", "nombre": "de la Ceniza", "aplicaA": ["arma"], "efecto": { "tipo": "dano_extra", "dano": "1d6", "elemento": "necrótico" }, "descripcion": "Polvo de dios muerto: +1d6 necrótico." },
+    { "id": "verdugo", "nombre": "del Verdugo", "aplicaA": ["arma"], "efecto": { "tipo": "dano", "valores": { "rara": 1, "epica": 2 } }, "descripcion": "Golpes más profundos: más daño." },
+    { "id": "halcon", "nombre": "del Halcón", "aplicaA": ["arma"], "efecto": { "tipo": "ataque", "valores": { "rara": 1, "epica": 2 } }, "descripcion": "Encuentra el hueco: más precisión." },
+    { "id": "celeridad", "nombre": "de la Celeridad", "aplicaA": ["arma", "armadura", "accesorio"], "efecto": { "tipo": "iniciativa", "valores": { "poco_comun": 1, "rara": 2, "epica": 3 } }, "descripcion": "Actúas antes en combate." },
+    { "id": "baluarte", "nombre": "del Baluarte", "aplicaA": ["armadura", "escudo", "accesorio"], "efecto": { "tipo": "defensa", "valores": { "poco_comun": 1, "rara": 1, "epica": 2 } }, "descripcion": "Más difícil de herir." },
+    { "id": "roble", "nombre": "del Roble", "aplicaA": ["armadura", "escudo", "accesorio"], "efecto": { "tipo": "pv_max", "valores": { "poco_comun": 3, "rara": 5, "epica": 8 } }, "descripcion": "Más puntos de vida máximos." },
+    { "id": "salamandra", "nombre": "de la Salamandra", "aplicaA": ["armadura", "escudo", "accesorio"], "efecto": { "tipo": "resistencia", "elemento": "fuego" }, "descripcion": "Resistencia al fuego." },
+    { "id": "invierno", "nombre": "del Invierno", "aplicaA": ["armadura", "escudo", "accesorio"], "efecto": { "tipo": "resistencia", "elemento": "frío" }, "descripcion": "Resistencia al frío." },
+    { "id": "oso", "nombre": "del Oso", "aplicaA": ["accesorio"], "efecto": { "tipo": "atributo", "atributo": "fue", "valores": { "poco_comun": 1, "rara": 2, "epica": 2 } }, "descripcion": "Aumenta la Fuerza." },
+    { "id": "gato", "nombre": "del Gato", "aplicaA": ["accesorio"], "efecto": { "tipo": "atributo", "atributo": "des", "valores": { "poco_comun": 1, "rara": 2, "epica": 2 } }, "descripcion": "Aumenta la Destreza." },
+    { "id": "toro", "nombre": "del Toro", "aplicaA": ["accesorio"], "efecto": { "tipo": "atributo", "atributo": "con", "valores": { "poco_comun": 1, "rara": 2, "epica": 2 } }, "descripcion": "Aumenta la Constitución." },
+    { "id": "zorro", "nombre": "del Zorro", "aplicaA": ["accesorio"], "efecto": { "tipo": "atributo", "atributo": "int", "valores": { "poco_comun": 1, "rara": 2, "epica": 2 } }, "descripcion": "Aumenta la Inteligencia." },
+    { "id": "buho", "nombre": "del Búho", "aplicaA": ["accesorio"], "efecto": { "tipo": "atributo", "atributo": "sab", "valores": { "poco_comun": 1, "rara": 2, "epica": 2 } }, "descripcion": "Aumenta la Sabiduría." },
+    { "id": "aguila", "nombre": "del Águila", "aplicaA": ["accesorio"], "efecto": { "tipo": "atributo", "atributo": "car", "valores": { "poco_comun": 1, "rara": 2, "epica": 2 } }, "descripcion": "Aumenta el Carisma." }
+  ]
+}

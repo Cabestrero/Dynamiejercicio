@@ -2,13 +2,14 @@
 
 RPG de fantasía medieval para un jugador, con director de juego por IA, que se publica como **Claude Artifact**.
 
-Etapa actual: **2 · Personaje**. Ya se puede empezar una partida y crear un personaje. El taller del motor sigue disponible en su pestaña para pruebas.
+Etapa actual: **3 · Inventario y equipo**. Ya se puede crear un personaje, que empieza con el equipo de su clase, y gestionar su inventario. El taller del motor sigue disponible en su pestaña para pruebas.
 
 | Etapa | Estado |
 |---|---|
 | 0 · Cimientos (azar, eventos, estado, gestor de cambios) | Hecha |
 | 1 · Guardado (nube, ranuras, autoguardado, exportar/importar, versiones) | Hecha |
 | 2 · Personaje (6 razas, 8 clases, atributos 3–18 por reparto de puntos, ficha) | Hecha |
+| 3 · Inventario y equipo (29 armas, 14 armaduras y escudos, 5 rarezas, 7 reliquias) | Hecha |
 
 ## Cómo está organizado
 
@@ -21,7 +22,14 @@ caida-dioses/
 │   ├── atributos.json      Los seis atributos, coste del reparto y límites
 │   ├── reglas.json         Defensa base y competencia por nivel
 │   ├── razas.json          Razas: trasfondo, bonos y rasgos
-│   └── clases.json         Clases: dado de golpe, magia, competencias y reparto sugerido
+│   ├── clases.json         Clases: dado de golpe, magia, competencias, reparto y equipo inicial
+│   └── objetos/
+│       ├── rarezas.json    Común → Legendaria: encantamiento, propiedades, valor y probabilidad
+│       ├── propiedades.json  Propiedades mágicas («de las Brasas», «del Oso»…)
+│       ├── armas.json      Armas: daño, tipo, rasgos (ligera, sutil, a dos manos…)
+│       ├── armaduras.json  Armaduras ligeras, medias, pesadas y escudos
+│       ├── otros.json      Accesorios, pociones y objetos varios
+│       └── legendarios.json  Reliquias únicas con historia propia
 ├── codigo/
 │   ├── main.js             Arranque: une las piezas (debe seguir siendo corto)
 │   ├── nucleo/             El corazón; casi nunca cambiará
@@ -44,13 +52,16 @@ caida-dioses/
 │   │   └── catalogo.js     Carga y revisa los archivos de /datos
 │   ├── sistemas/           Reglas del juego, una por archivo
 │   │   ├── tiempo.js       Reloj y calendario
-│   │   └── personaje.js    Creación y cálculo de la ficha
+│   │   ├── personaje.js    Creación y cálculo de la ficha (con el equipo puesto)
+│   │   ├── objetos.js      Nombres, valor, peso y generación de botín por rareza
+│   │   └── inventario.js   Recibir, equipar, quitar, usar y tirar
 │   └── interfaz/           Pantallas: muestran y piden, nunca deciden
 │       ├── dom.js          Construir pantalla de forma segura
-│       ├── vistas.js       Pestañas (#personaje, #taller)
+│       ├── vistas.js       Pestañas (#personaje, #inventario, #taller)
 │       ├── vista-personaje.js  Inicio, creación o ficha según la partida
 │       ├── creacion.js     Creación en cuatro pasos
 │       ├── ficha.js        Ficha con cada valor desglosado
+│       ├── vista-inventario.js  Equipo puesto, mochila, detalle y comparación
 │       ├── taller.js       Pantalla de pruebas del motor
 │       └── panel-guardado.js  Ranuras, exportar e importar
 ├── pruebas/                Pruebas automáticas (Node)
@@ -63,14 +74,34 @@ Carpetas que se añadirán en etapas futuras: `codigo/ia/` (etapa 6) y más arch
 
 - **Atributos:** Fuerza, Destreza, Constitución, Inteligencia, Sabiduría y Carisma, de 3 a 18. Modificador = (puntuación − 10) / 2, redondeado hacia abajo.
 - **Creación:** 27 puntos para repartir. Cada atributo empieza en 8 y llega como máximo a 15 antes de sumar la raza. Los valores altos cuestan más (14 cuesta 7 puntos y 15 cuesta 9). Cada clase trae un reparto sugerido.
-- **Lo que se guarda y lo que se calcula:** la partida guarda solo nombre, raza, clase, reparto, nivel, experiencia y vida actual. Todo lo demás (atributos finales, vida máxima, defensa, iniciativa, ataques y poder) se calcula desde /datos. Si se corrige un bono en `razas.json`, los personajes existentes se actualizan solos.
+- **Lo que se guarda y lo que se calcula:** la partida guarda solo nombre, raza, clase, reparto, nivel, experiencia, vida actual, oro, inventario y qué lleva puesto. Todo lo demás (atributos finales, vida máxima, defensa, iniciativa, ataques y poder) se calcula desde /datos. Si se corrige un bono en `razas.json`, los personajes existentes se actualizan solos.
 - **Fórmulas** (cada valor muestra su desglose en la ficha):
   - Vida máxima: dado de golpe completo + Constitución + Robustez (enanos); cada nivel más suma la mitad del dado + 1.
-  - Defensa: 10 + Destreza + rasgos (Escurridizo, Presencia tenue). La armadura se añadirá en la etapa 3.
-  - Iniciativa: Destreza + Sentidos agudos (elfos).
-  - Ataques: competencia (+2 a nivel 1) + Fuerza (cuerpo a cuerpo) o Destreza (a distancia).
+  - Defensa: armadura + Destreza (ligera: toda; media: máx. +2; pesada: nada), o 10 + Destreza sin armadura; + escudo + encantamientos + propiedades + rasgos (Escurridizo, Presencia tenue).
+  - Iniciativa: Destreza + Sentidos agudos (elfos) + propiedades; −2 por armadura o escudo que pida más Fuerza de la que tienes; −2 si vas sobrecargado.
+  - Ataque con el arma puesta: competencia (solo si la clase sabe usarla) + Fuerza (cuerpo a cuerpo), Destreza (a distancia) o la mejor de las dos (armas sutiles) + encantamiento + propiedades. Los medianos tienen −2 con armas pesadas.
+  - Daño: dado del arma (el dado mayor si es versátil y la otra mano está libre) + el mismo atributo + encantamiento; algunas propiedades añaden dados de fuego, frío, rayo o necrótico.
+  - Carga: Fuerza × 5 kg.
   - Poder mágico: competencia + el atributo de magia de la clase.
 - **Ampliar contenido:** añadir una raza o una clase consiste en añadir una entrada en su archivo JSON. Al arrancar, el juego revisa los datos y señala cualquier error en las comprobaciones.
+
+## Objetos y rarezas
+
+| Rareza | Color | Encantamiento | Propiedades mágicas | Valor | Probabilidad |
+|---|---|---|---|---|---|
+| Común | gris | — | — | ×1 | 60 % |
+| Poco común | verde | +1 | — (accesorios: 1) | ×4 | 25 % |
+| Rara | azul | +1 | 1 | ×12 | 10 % |
+| Épica | morado | +2 | 2 | ×40 | 4 % |
+| Legendaria | naranja | +3 | reliquia única con historia | ×150 | 1 % |
+
+- El encantamiento suma al ataque y al daño (armas) o a la defensa (armaduras y escudos).
+- Los anillos y amuletos solo existen desde Poco común; dan atributos, vida, defensa, iniciativa o resistencias.
+- Reglas de manos: un arma a dos manos ocupa las dos; un escudo va en la mano secundaria; dos armas solo si las dos son ligeras.
+- Armaduras y escudos exigen que la clase los sepa llevar. Las armas no, pero sin competencia no se suma el +2.
+- El botín se genera con el azar de la partida: la misma semilla da los mismos objetos.
+- Efectos marcados «etapa 4» (inmovilizar, venenos, etc.) se describen ya pero se aplicarán con el combate.
+- Las partidas de la etapa 2 se convierten solas (versión 1 → 2): el personaje aparece con el inventario vacío y un botón «Recibir equipo inicial».
 
 ## Cómo se guardan las partidas
 
@@ -102,7 +133,7 @@ npm test
 npm run probar-navegador
 ```
 
-El primer comando ejecuta las pruebas del núcleo. El segundo abre la página en Chromium y la usa como lo haría un jugador. La prueba en navegador ejecuta el guardado dos veces: con el almacenamiento del navegador y con una imitación de la base de datos de claude.ai. Además, la propia página ejecuta 12 comprobaciones cada vez que se abre y las muestra arriba a la izquierda.
+El primer comando ejecuta las pruebas del núcleo. El segundo abre la página en Chromium y la usa como lo haría un jugador. La prueba en navegador ejecuta el guardado dos veces: con el almacenamiento del navegador y con una imitación de la base de datos de claude.ai. Además, la propia página ejecuta 13 comprobaciones cada vez que se abre y las muestra arriba a la izquierda.
 
 ## Publicación
 

@@ -1,0 +1,20 @@
+{
+  "nota": "tipo accesorio: solo existe a partir de Poco común (su gracia son las propiedades). consumible: se gasta al usarse; 'cura' es la tirada de vida recuperada. Los consumibles y varios se apilan.",
+  "lista": [
+    { "id": "amuleto", "nombre": "Amuleto", "tipo": "accesorio", "ranura": "amuleto", "peso": 0.1, "valor": 20 },
+    { "id": "anillo", "nombre": "Anillo", "tipo": "accesorio", "ranura": "anillo", "peso": 0, "valor": 20 },
+    { "id": "pocion_menor", "nombre": "Poción de curación menor", "tipo": "consumible", "rareza": "comun", "cura": "2d4+2", "peso": 0.25, "valor": 50 },
+    { "id": "pocion", "nombre": "Poción de curación", "tipo": "consumible", "rareza": "poco_comun", "cura": "4d4+4", "peso": 0.25, "valor": 150 },
+    { "id": "pocion_mayor", "nombre": "Poción de curación mayor", "tipo": "consumible", "rareza": "rara", "cura": "8d4+8", "peso": 0.25, "valor": 450 },
+    { "id": "pocion_superior", "nombre": "Poción de curación superior", "tipo": "consumible", "rareza": "epica", "cura": "10d4+20", "peso": 0.25, "valor": 1350 },
+    { "id": "lagrima_divina", "nombre": "Lágrima de un dios", "tipo": "consumible", "rareza": "legendaria", "cura": "20d4+40", "peso": 0.1, "valor": 5000,
+      "descripcion": "Una gota cristalizada del llanto de un dios al caer. Cierra cualquier herida." },
+    { "id": "antidoto", "nombre": "Antídoto", "tipo": "consumible", "rareza": "comun", "peso": 0.25, "valor": 50, "descripcion": "Cura venenos (se usará en el combate, etapa 4)." },
+    { "id": "raciones", "nombre": "Raciones de viaje", "tipo": "varios", "peso": 1, "valor": 1, "descripcion": "Comida para un día (los viajes la usarán en la etapa 5)." },
+    { "id": "antorcha", "nombre": "Antorcha", "tipo": "varios", "peso": 0.5, "valor": 1, "descripcion": "Luz para mazmorras y noches cerradas." },
+    { "id": "cuerda", "nombre": "Cuerda de cáñamo (15 m)", "tipo": "varios", "peso": 5, "valor": 1 },
+    { "id": "herramientas_ladron", "nombre": "Herramientas de ladrón", "tipo": "varios", "peso": 0.5, "valor": 25, "descripcion": "Ganzúas y limas para cerraduras." },
+    { "id": "simbolo_sagrado", "nombre": "Símbolo sagrado", "tipo": "varios", "peso": 0.5, "valor": 5, "descripcion": "Del dios caído al que reza su portador." },
+    { "id": "libro_conjuros", "nombre": "Libro de conjuros", "tipo": "varios", "peso": 1.5, "valor": 50, "descripcion": "Fórmulas para atrapar el poder derramado de los dioses." }
+  ]
+}

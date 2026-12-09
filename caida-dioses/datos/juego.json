@@ -1,7 +1,7 @@
 {
   "titulo": "La caída de los dioses",
-  "versionMotor": "0.3.0",
-  "etapa": 2,
-  "nombreEtapa": "Personaje",
+  "versionMotor": "0.4.0",
+  "etapa": 3,
+  "nombreEtapa": "Inventario y equipo",
   "semillaPorDefecto": "La caída de los dioses"
 }

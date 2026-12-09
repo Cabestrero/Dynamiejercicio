@@ -92,7 +92,7 @@ try {
   comprobar(/Día 1, 08:00/.test(await pagina.textContent('#dato-momento')), 'La nueva partida empieza en el día 1');
 
   const crudo = JSON.parse(await pagina.textContent('#crudo'));
-  comprobar(crudo.version === 1 && crudo.semilla > 0, 'El estado en bruto es JSON válido');
+  comprobar(crudo.version === 2 && crudo.semilla > 0, 'El estado en bruto es JSON válido');
   comprobar(await pagina.locator('.registro li').count() >= 5, 'El registro de eventos recoge la actividad');
   comprobar((await pagina.textContent('#avisos')).trim() === '', 'Sin avisos de error en pantalla');
   comprobar(erroresConsola.length === 0, `Sin errores en consola${erroresConsola.length ? ': ' + erroresConsola.join(' | ') : ''}`);
@@ -230,6 +230,54 @@ try {
     await p.waitForSelector('.ficha-cabecera h3');
     comprobar(/Elfo · Mago/.test(await p.textContent('.ficha-cabecera p')), '[personaje] continuar recupera el personaje');
 
+    // ── Inventario (etapa 3) ──
+    comprobar(/Bastón/.test(await p.textContent('[data-cifra=arma]')), '[inventario] el mago empieza con el bastón en la mano');
+    comprobar(/1d8/.test(await p.textContent('[data-cifra=arma] .cifra-valor')), '[inventario] bastón versátil a dos manos: 1d8');
+    await p.click('[data-ir=inventario]');
+    await p.waitForSelector('.inventario');
+    comprobar(await p.textContent('[data-dato=oro] dd') === '15', '[inventario] oro inicial del mago: 15');
+    comprobar(/Bastón/.test(await p.textContent('[data-ranura=armaPrincipal]')), '[inventario] bastón en la mano principal');
+    comprobar(await p.locator('#recibir-equipo').count() === 0, '[inventario] un personaje nuevo ya trae su equipo');
+    await p.click('.herramientas summary');
+    await p.selectOption('#prueba-rareza', 'legendaria');
+    await p.selectOption('#prueba-tipo', 'arma');
+    await p.click('#generar-objeto');
+    await p.waitForFunction(() => /Recibes/.test(document.getElementById('mensaje-inventario').textContent));
+    comprobar(await p.locator('.detalle h3 .rareza-legendaria').count() === 1, '[inventario] el objeto legendario se muestra en su color');
+    comprobar((await p.textContent('.detalle .historia')).length > 40, '[inventario] la reliquia trae su historia');
+    comprobar(await p.locator('.detalle .comparacion').count() === 1, '[inventario] se compara la ficha antes y después');
+    await p.click('#accion-equipar');
+    await p.waitForFunction(() => /equipado/.test(document.getElementById('mensaje-inventario').textContent));
+    comprobar(await p.locator('[data-ranura=armaPrincipal] .rareza-legendaria').count() === 1, '[inventario] la reliquia queda en la mano principal');
+    await p.selectOption('#prueba-rareza', 'comun');
+    await p.selectOption('#prueba-tipo', 'armadura');
+    await p.click('#generar-objeto');
+    await p.waitForSelector('.detalle .nota.aviso');
+    comprobar(await p.isDisabled('#accion-equipar'), '[inventario] un mago no puede ponerse armadura');
+    comprobar(/no sabe llevar/.test(await p.textContent('.detalle .nota.aviso')), '[inventario] y se explica por qué');
+    await p.click('#recibir-dano');
+    await p.waitForFunction(() => /2 \/ 7/.test(document.querySelector('[data-dato=pv] dd').textContent));
+    await p.selectOption('#prueba-rareza', 'rara');
+    await p.selectOption('#prueba-tipo', 'consumible');
+    await p.click('#generar-objeto');
+    await p.click('#accion-usar');
+    await p.waitForFunction(() => /recuperas/.test(document.getElementById('mensaje-inventario').textContent));
+    comprobar(await p.textContent('[data-dato=pv] dd') === '7 / 7', '[inventario] la poción mayor cura hasta el máximo');
+    comprobar(await p.locator('button.objeto').count() === 7, '[inventario] la poción usada desaparece: quedan 7 objetos');
+    await p.click('[data-filtro=armas]');
+    comprobar(await p.locator('button.objeto').count() === 3, '[inventario] el filtro Armas muestra 3 armas');
+    await p.click('[data-filtro=todo]');
+    await p.click('[data-quitar=armaPrincipal]');
+    await p.waitForFunction(() => /vacía/.test(document.querySelector('[data-ranura=armaPrincipal]').textContent));
+    comprobar(true, '[inventario] quitar deja la ranura vacía');
+    comprobar(/\+1 · 1$/.test((await p.textContent('[data-dato=ataque] dd')).trim()), `[inventario] sin arma: puñetazo de 1 (${await p.textContent('[data-dato=ataque] dd')})`);
+    comprobar(!/null|undefined|NaN/.test(await p.textContent('#inventario')), '[inventario] no aparece «null» ni «undefined» en pantalla');
+    if (capturas) await p.screenshot({ path: `${capturas}/inventario.png`, fullPage: true });
+    comprobar((await p.textContent('#avisos')).trim() === '', '[inventario] sin avisos de error en pantalla');
+    await p.click('[data-ir=personaje]');
+    await p.waitForSelector('.acciones-ficha button');
+    comprobar(!/null|undefined|NaN/.test(await p.textContent('#personaje')), '[personaje] la ficha sin arma no muestra «null»');
+
     const borrar = p.locator('.acciones-ficha button');
     await borrar.click();
     await borrar.click();
@@ -258,6 +306,12 @@ try {
       const ancho2 = await movil.evaluate(() => document.documentElement.scrollWidth);
       comprobar(ancho2 <= 375, `[personaje] ficha en móvil sin desbordar (${ancho2}px)`);
       await movil.screenshot({ path: `${capturas}/movil-ficha.png`, fullPage: true });
+      await movil.click('[data-ir=inventario]');
+      await movil.waitForSelector('.inventario');
+      await movil.click('[data-ranura=armaPrincipal] button.enlace');
+      const ancho3 = await movil.evaluate(() => document.documentElement.scrollWidth);
+      comprobar(ancho3 <= 375, `[inventario] en móvil sin desbordar (${ancho3}px)`);
+      await movil.screenshot({ path: `${capturas}/movil-inventario.png`, fullPage: true });
     }
     await ctx.close();
   }

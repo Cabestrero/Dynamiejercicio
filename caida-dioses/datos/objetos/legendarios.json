@@ -1,0 +1,26 @@
+{
+  "nota": "Reliquias únicas. base: el objeto en que se basan. propiedades: lista de {propiedad} o efectos propios {nombre, efecto, descripcion}. Su encantamiento es el de la rareza Legendaria (+3) salvo en accesorios.",
+  "lista": [
+    { "id": "astilla_primer_golpe", "nombre": "Astilla del Primer Golpe", "base": "lanza",
+      "historia": "Una astilla de la lanza del dios de la guerra, partida al caer. Aún busca el corazón de su enemigo.",
+      "propiedades": [{ "propiedad": "halcon", "valor": 2 }, { "nombre": "Ira del dios guerrero", "efecto": { "tipo": "dano_extra", "dano": "1d8", "elemento": "radiante" }, "descripcion": "+1d8 radiante al golpear." }] },
+    { "id": "cadena_caida", "nombre": "Cadena de la Caída", "base": "mangual",
+      "historia": "Forjado por los enanos con los eslabones que sobraron de las cadenas que derribaron a los dioses.",
+      "propiedades": [{ "propiedad": "verdugo", "valor": 2 }, { "nombre": "Atadura", "efecto": { "tipo": "especial" }, "descripcion": "Puede inmovilizar al enemigo golpeado (etapa 4)." }] },
+    { "id": "arco_ocaso", "nombre": "Arco del Ocaso", "base": "arco_largo",
+      "historia": "Tensado con el último rayo de luz que cayó del cielo cuando murió la diosa del sol.",
+      "propiedades": [{ "propiedad": "celeridad", "valor": 2 }, { "nombre": "Último rayo", "efecto": { "tipo": "dano_extra", "dano": "1d6", "elemento": "radiante" }, "descripcion": "+1d6 radiante al acertar." }] },
+    { "id": "manto_ultimo_rezo", "nombre": "Manto del Último Rezo", "base": "cuero_tachonado",
+      "historia": "Tejido en un templo vacío con hilos de plegaria. Quien lo viste oye, a veces, voces que piden ayuda.",
+      "propiedades": [{ "propiedad": "roble", "valor": 10 }, { "propiedad": "celeridad", "valor": 1 }] },
+    { "id": "egida_quebrada", "nombre": "Égida Quebrada", "base": "escudo",
+      "historia": "El escudo de la diosa protectora, partido en dos. Esta mitad todavía se niega a ceder.",
+      "propiedades": [{ "propiedad": "baluarte", "valor": 1 }, { "propiedad": "salamandra" }] },
+    { "id": "ojo_dios_ciego", "nombre": "Ojo del Dios Ciego", "base": "amuleto",
+      "historia": "La pupila petrificada del dios que todo lo veía. Desde que cayó, ve por quien la lleva.",
+      "propiedades": [{ "propiedad": "buho", "valor": 3 }, { "propiedad": "celeridad", "valor": 3 }] },
+    { "id": "sello_pacto", "nombre": "Sello del Primer Pacto", "base": "anillo",
+      "historia": "El anillo con el que se firmó el primer pacto con lo que vino tras los dioses. Aprieta un poco más cada noche.",
+      "propiedades": [{ "propiedad": "aguila", "valor": 3 }, { "propiedad": "roble", "valor": 8 }] }
+  ]
+}

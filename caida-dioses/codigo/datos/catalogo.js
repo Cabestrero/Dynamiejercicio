@@ -7,7 +7,12 @@
 // fallar más tarde de forma misteriosa.
 // ─────────────────────────────────────────────────────────────
 
-export const ARCHIVOS = ['juego', 'atributos', 'reglas', 'razas', 'clases'];
+export const ARCHIVOS = [
+  'juego', 'atributos', 'reglas', 'razas', 'clases',
+  'objetos/rarezas', 'objetos/propiedades', 'objetos/armas', 'objetos/armaduras', 'objetos/otros', 'objetos/legendarios',
+];
+
+const CATEGORIA_A_TIPO = { ligera: 'armadura', media: 'armadura', pesada: 'armadura', escudo: 'escudo' };
 
 /** `leer(nombre)` devuelve el JSON de datos/<nombre>.json. */
 export async function cargarCatalogo(leer) {
@@ -21,6 +26,16 @@ export async function cargarCatalogo(leer) {
     clases: porId(crudo.clases.lista),
     ordenRazas: crudo.razas.lista.map((r) => r.id),
     ordenClases: crudo.clases.lista.map((c) => c.id),
+    rarezas: porId(crudo['objetos/rarezas'].lista),
+    ordenRarezas: crudo['objetos/rarezas'].lista.map((r) => r.id),
+    propiedades: porId(crudo['objetos/propiedades'].lista),
+    legendarios: porId(crudo['objetos/legendarios'].lista),
+    // Todos los objetos base en un solo índice, cada uno con su tipo.
+    objetos: porId([
+      ...crudo['objetos/armas'].lista.map((o) => ({ ...o, tipo: 'arma' })),
+      ...crudo['objetos/armaduras'].lista.map((o) => ({ ...o, tipo: CATEGORIA_A_TIPO[o.categoria] ?? 'desconocido' })),
+      ...crudo['objetos/otros'].lista,
+    ]),
   };
   return catalogo;
 }
@@ -85,6 +100,65 @@ export function validarCatalogo(c) {
   }
   if (!Object.keys(c.clases ?? {}).length) p.push('clases.json no tiene clases');
 
+  p.push(...problemasObjetos(c));
+  return p;
+}
+
+const DADOS = /^\d+d\d+([+-]\d+)?$/;
+const RASGOS_ARMA = ['ligera', 'sutil', 'dos_manos', 'pesada', 'arrojadiza', 'alcance'];
+const EFECTOS_OBJETO = ['ataque', 'dano', 'defensa', 'iniciativa', 'pv_max', 'atributo', 'dano_extra', 'resistencia', 'especial'];
+
+function problemasObjetos(c) {
+  const p = [];
+  const rarezas = c.rarezas ?? {};
+  const objetos = c.objetos ?? {};
+  if (!Object.keys(rarezas).length) return ['objetos/rarezas.json no tiene rarezas'];
+  for (const [id, r] of Object.entries(rarezas)) {
+    if (!r.nombre || !/^#[0-9a-f]{6}$/i.test(r.color ?? '')) p.push(`rareza «${id}»: falta nombre o color`);
+    for (const k of ['encantamiento', 'propiedades', 'propiedadesAccesorio', 'multiplicadorValor', 'probabilidad']) {
+      if (!Number.isInteger(r[k]) || r[k] < 0) p.push(`rareza «${id}»: ${k} no válido`);
+    }
+  }
+  for (const [id, o] of Object.entries(objetos)) {
+    const donde = `objeto «${id}»`;
+    if (!o.nombre) p.push(`${donde}: sin nombre`);
+    if (!(o.peso >= 0) || !(o.valor >= 0)) p.push(`${donde}: peso o valor no válidos`);
+    if (o.tipo === 'arma') {
+      if (!['sencilla', 'marcial'].includes(o.categoria)) p.push(`${donde}: categoría de arma no válida`);
+      if (!['cuerpo', 'distancia'].includes(o.modo)) p.push(`${donde}: modo no válido`);
+      if (!DADOS.test(o.dano ?? '') || (o.versatil && !DADOS.test(o.versatil))) p.push(`${donde}: daño no válido`);
+      for (const r of o.rasgos ?? []) if (!RASGOS_ARMA.includes(r)) p.push(`${donde}: rasgo desconocido «${r}»`);
+    } else if (o.tipo === 'armadura' || o.tipo === 'escudo') {
+      if (!Number.isInteger(o.defensa)) p.push(`${donde}: defensa no válida`);
+    } else if (o.tipo === 'consumible') {
+      if (!rarezas[o.rareza]) p.push(`${donde}: rareza no válida`);
+      if (o.cura && !DADOS.test(o.cura)) p.push(`${donde}: curación no válida`);
+    } else if (o.tipo === 'accesorio') {
+      if (!['amuleto', 'anillo'].includes(o.ranura)) p.push(`${donde}: ranura no válida`);
+    } else if (o.tipo !== 'varios') {
+      p.push(`${donde}: tipo desconocido «${o.tipo}»`);
+    }
+  }
+  for (const [id, pr] of Object.entries(c.propiedades ?? {})) {
+    const donde = `propiedad «${id}»`;
+    if (!pr.nombre || !pr.descripcion) p.push(`${donde}: falta nombre o descripción`);
+    if (!EFECTOS_OBJETO.includes(pr.efecto?.tipo)) p.push(`${donde}: efecto desconocido`);
+    for (const r of Object.keys(pr.efecto?.valores ?? {})) if (!rarezas[r]) p.push(`${donde}: rareza desconocida «${r}»`);
+    if (pr.efecto?.tipo === 'atributo' && !c.atributos.lista.some((a) => a.id === pr.efecto.atributo)) p.push(`${donde}: atributo no válido`);
+  }
+  for (const [id, l] of Object.entries(c.legendarios ?? {})) {
+    const donde = `legendario «${id}»`;
+    if (!objetos[l.base]) p.push(`${donde}: objeto base desconocido «${l.base}»`);
+    if (!l.nombre || !l.historia) p.push(`${donde}: falta nombre o historia`);
+    for (const pr of l.propiedades ?? []) {
+      if (pr.propiedad && !c.propiedades[pr.propiedad]) p.push(`${donde}: propiedad desconocida «${pr.propiedad}»`);
+      if (!pr.propiedad && (!pr.nombre || !EFECTOS_OBJETO.includes(pr.efecto?.tipo))) p.push(`${donde}: propiedad propia incompleta`);
+    }
+  }
+  for (const [id, k] of Object.entries(c.clases ?? {})) {
+    for (const e of k.equipoInicial ?? []) if (!objetos[e.objeto]) p.push(`clase «${id}»: equipo inicial desconocido «${e.objeto}»`);
+    if (!Number.isInteger(k.oroInicial)) p.push(`clase «${id}»: falta oroInicial`);
+  }
   return p;
 }
 

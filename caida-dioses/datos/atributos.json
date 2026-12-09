@@ -1,17 +1,60 @@
 {
   "lista": [
-    { "id": "fue", "nombre": "Fuerza", "abreviatura": "FUE", "descripcion": "Potencia física: golpear cuerpo a cuerpo, cargar peso, forzar puertas." },
-    { "id": "des", "nombre": "Destreza", "abreviatura": "DES", "descripcion": "Agilidad y puntería: esquivar, disparar, moverse sin ser oído." },
-    { "id": "con", "nombre": "Constitución", "abreviatura": "CON", "descripcion": "Aguante y salud: puntos de vida, resistir venenos y fatiga." },
-    { "id": "int", "nombre": "Inteligencia", "abreviatura": "INT", "descripcion": "Razonamiento y saber: magia arcana, recordar, investigar." },
-    { "id": "sab", "nombre": "Sabiduría", "abreviatura": "SAB", "descripcion": "Percepción e intuición: notar peligros, leer intenciones, la fe." },
-    { "id": "car", "nombre": "Carisma", "abreviatura": "CAR", "descripcion": "Presencia y voluntad: convencer, intimidar, pactos y canciones." }
+    {
+      "id": "fue",
+      "nombre": "Fuerza",
+      "abreviatura": "FUE",
+      "descripcion": "Potencia física: golpear cuerpo a cuerpo, cargar peso, forzar puertas."
+    },
+    {
+      "id": "des",
+      "nombre": "Destreza",
+      "abreviatura": "DES",
+      "descripcion": "Agilidad y puntería: esquivar, disparar, moverse sin ser oído."
+    },
+    {
+      "id": "con",
+      "nombre": "Constitución",
+      "abreviatura": "CON",
+      "descripcion": "Aguante y salud: puntos de vida, resistir venenos y fatiga."
+    },
+    {
+      "id": "int",
+      "nombre": "Inteligencia",
+      "abreviatura": "INT",
+      "descripcion": "Razonamiento y saber: magia arcana, recordar, investigar."
+    },
+    {
+      "id": "sab",
+      "nombre": "Sabiduría",
+      "abreviatura": "SAB",
+      "descripcion": "Percepción e intuición: notar peligros, leer intenciones, la fe."
+    },
+    {
+      "id": "car",
+      "nombre": "Carisma",
+      "abreviatura": "CAR",
+      "descripcion": "Presencia y voluntad: convencer, intimidar, pactos y canciones."
+    }
   ],
   "reparto": {
     "presupuesto": 27,
     "minimo": 8,
     "maximo": 15,
-    "costes": { "8": 0, "9": 1, "10": 2, "11": 3, "12": 4, "13": 5, "14": 7, "15": 9 }
+    "costes": {
+      "8": 0,
+      "9": 1,
+      "10": 2,
+      "11": 3,
+      "12": 4,
+      "13": 5,
+      "14": 7,
+      "15": 9
+    }
   },
-  "limites": { "minimo": 3, "maximo": 18 }
+  "limites": {
+    "minimo": 3,
+    "maximo": 20
+  },
+  "nota": "Los atributos se crean entre 3 y 18 (con el reparto y la raza no pasan de 17); los objetos mágicos pueden subirlos hasta 20."
 }

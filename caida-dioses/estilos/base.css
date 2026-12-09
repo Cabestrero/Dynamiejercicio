@@ -268,3 +268,83 @@ button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
   .reparto tbody th small { display: none; }
   .ajuste button { min-width: 40px; }
 }
+
+/* ── Etapa 3: inventario y rarezas ───────────────────────────── */
+.rareza-comun { color: #c9c2b4; }
+.rareza-poco_comun { color: #6fcf7f; }
+.rareza-rara { color: #5fa8f0; }
+.rareza-epica { color: #b98cf2; }
+.rareza-legendaria { color: #f0a347; text-shadow: 0 0 10px rgba(240, 163, 71, .35); }
+.aviso { color: var(--peligro); }
+.cifra-valor small { font: 500 15px var(--mono); color: var(--suave); }
+.cifra-arma .cifra-etiqueta { overflow-wrap: anywhere; }
+
+button.pequeno { padding: 4px 10px; font-size: 14px; min-height: 32px; }
+button.enlace { background: none; border: 0; padding: 0; text-align: left; font: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; min-height: 0; }
+button.enlace:hover { text-decoration-style: solid; }
+
+.inv-cabecera { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 8px; }
+.inv-cabecera h2 { margin: 0; }
+.inv-resumen { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.inv-resumen > div { background: var(--campo); border: 1px solid var(--borde); border-radius: 8px; padding: 6px 12px; }
+.inv-resumen dt { font-size: 12px; color: var(--suave); }
+.inv-resumen dd { margin: 0; font: 700 17px var(--mono); }
+.inv-resumen .aviso dd { color: var(--peligro); }
+.equipo-inicial { background: var(--panel); border: 1px solid var(--patina); border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+.equipo-inicial p { margin: 0 0 10px; }
+
+.inventario { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.inv-columna { display: grid; gap: 16px; }
+.inv-bloque { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 16px; min-width: 0; }
+.inv-bloque h3 { font: 600 18px 'Cinzel', Georgia, serif; margin: 0 0 12px; overflow-wrap: anywhere; }
+.inv-bloque h4 { font: 600 15px 'Cinzel', Georgia, serif; margin: 14px 0 6px; }
+
+.ranuras-equipo { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ranuras-equipo li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--borde); }
+.ranuras-equipo li:last-child { border-bottom: 0; }
+.ranura-nombre { color: var(--suave); font-size: 14px; }
+.ranuras-equipo .vacia { color: var(--suave); font-style: italic; opacity: .7; }
+
+.filtros { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.filtros button[aria-pressed=true] { border-color: var(--patina); color: var(--patina); }
+.lista-objetos { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 520px; overflow: auto; }
+button.objeto { width: 100%; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 8px; align-items: center; background: var(--campo); padding: 8px 10px; }
+button.objeto[aria-current=true] { border-color: var(--patina); box-shadow: inset 3px 0 0 var(--patina); }
+.objeto-nombre { font-weight: 600; overflow-wrap: anywhere; }
+.objeto-linea { grid-column: 1 / -1; font-size: 13px; color: var(--suave); }
+.cantidad { font: 600 14px var(--mono); color: var(--suave); }
+.insignia { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; border: 1px solid var(--patina); color: var(--patina); border-radius: 999px; padding: 1px 8px; }
+
+.detalle { position: sticky; top: 12px; }
+.detalle.marco-poco_comun { border-color: #6fcf7f55; }
+.detalle.marco-rara { border-color: #5fa8f077; }
+.detalle.marco-epica { border-color: #b98cf288; }
+.detalle.marco-legendaria { border-color: #f0a347aa; box-shadow: 0 0 24px rgba(240, 163, 71, .12); }
+.detalle-sub { margin: -6px 0 10px; color: var(--suave); font-size: 14px; }
+.etiqueta-rareza { font-weight: 700; }
+.historia { font-style: italic; border-left: 3px solid #f0a347; padding-left: 10px; margin: 0 0 12px; }
+.propiedades ul { margin: 0; padding-left: 18px; }
+.propiedades li { margin-bottom: 4px; }
+.etapa { color: var(--suave); font-size: 13px; }
+.comparacion { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.comparacion th, .comparacion td { padding: 4px 8px; border-bottom: 1px solid var(--borde); text-align: left; }
+.comparacion thead th { color: var(--suave); font-weight: 500; font-size: 13px; }
+.comparacion td.sube { color: var(--patina); font-weight: 700; }
+.comparacion td.baja { color: var(--peligro); font-weight: 700; }
+.detalle .acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+.detalle .acciones .nota { flex-basis: 100%; margin: 0; }
+
+.herramientas { margin-top: 20px; background: var(--panel); border: 1px dashed var(--borde); border-radius: 10px; padding: 12px 16px; }
+.herramientas summary { cursor: pointer; color: var(--suave); }
+.herramientas .fila { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.herramientas select { background: var(--campo); color: var(--ink); border: 1px solid var(--borde); border-radius: 8px; padding: 8px; font: inherit; }
+
+@media (max-width: 900px) {
+  .inventario { grid-template-columns: minmax(0, 1fr); }
+  .detalle { position: static; }
+}
+@media (max-width: 600px) {
+  .ranuras-equipo li { grid-template-columns: minmax(0, 1fr) auto; }
+  .ranura-nombre { grid-column: 1 / -1; }
+}
+.vista-juego a { color: var(--patina); }

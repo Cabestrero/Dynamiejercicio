@@ -7,6 +7,7 @@
 
 import { h } from './dom.js';
 import { calcularFicha, textoModificador } from '../sistemas/personaje.js';
+import { NOMBRE_RANURA, RANURAS } from '../sistemas/objetos.js';
 
 export function textoDesglose(partes) {
   return partes
@@ -24,6 +25,25 @@ function cifra(etiqueta, dato, { signo = false, id } = {}) {
     h('span', { class: 'cifra-etiqueta' }, etiqueta),
     h('span', { class: 'cifra-valor' }, signo ? conSigno(dato.valor) : String(dato.valor)),
     h('span', { class: 'desglose' }, textoDesglose(dato.partes)),
+  );
+}
+
+/** «1d8 +3», o solo el número si no hay dado (puñetazos). */
+export function textoDano(arma) {
+  if (!arma.dano.dados) return String(arma.dano.valor);
+  return `${arma.dano.dados}${arma.dano.valor ? ` ${conSigno(arma.dano.valor)}` : ''}`;
+}
+
+/** Ataque y daño de un arma en una sola cifra. */
+function cifraArma(a, id, etiqueta = 'Arma') {
+  const dano = textoDano(a);
+  return h('div', { class: 'cifra cifra-arma', dataset: { cifra: id } },
+    h('span', { class: 'cifra-etiqueta' }, `${etiqueta}: ${a.nombre}`),
+    h('span', { class: 'cifra-valor' }, conSigno(a.ataque.valor), h('small', {}, ` · ${dano}`)),
+    h('span', { class: 'desglose' }, `Ataque: ${textoDesglose(a.ataque.partes)}`),
+    a.dano.partes.length ? h('span', { class: 'desglose' }, a.dano.dados ? `Daño ${a.tipoDano}: ${a.dano.dados} ${a.dano.partes.map((x) => `${x.valor >= 0 ? '+' : '−'} ${Math.abs(x.valor)} ${x.texto}`).join(' ')}` : `Daño ${a.tipoDano}: ${textoDesglose(a.dano.partes)} (mínimo 1)`) : null,
+    a.extras.length ? h('span', { class: 'desglose' }, `Además: ${a.extras.join(', ')}`) : null,
+    a.competente ? null : h('span', { class: 'desglose aviso' }, 'Sin competencia con esta arma'),
   );
 }
 
@@ -57,8 +77,8 @@ export function dibujarFicha(personaje, catalogo, { compacta = false } = {}) {
   const cifras = h('div', { class: 'cifras' },
     cifra('Defensa', f.defensa, { id: 'defensa' }),
     cifra('Iniciativa', f.iniciativa, { signo: true, id: 'iniciativa' }),
-    cifra('Ataque cuerpo a cuerpo', f.ataqueCuerpo, { signo: true, id: 'ataque-cuerpo' }),
-    cifra('Ataque a distancia', f.ataqueDistancia, { signo: true, id: 'ataque-distancia' }),
+    cifraArma(f.arma, 'arma'),
+    f.armaSecundaria ? cifraArma(f.armaSecundaria, 'arma-secundaria', 'Segunda arma') : null,
     f.poder ? cifra('Poder mágico', f.poder, { signo: true, id: 'poder' }) : null,
     h('div', { class: 'cifra', dataset: { cifra: 'competencia' } },
       h('span', { class: 'cifra-etiqueta' }, 'Competencia'),
@@ -88,11 +108,25 @@ export function dibujarFicha(personaje, catalogo, { compacta = false } = {}) {
     ),
   );
 
+  const equipo = h('section', { class: 'ficha-bloque' },
+    h('h4', {}, 'Equipo'),
+    h('dl', { class: 'ficha-datos' },
+      RANURAS.flatMap((r) => {
+        const e = f.equipo.find((x) => x.ranura === r);
+        return [h('dt', {}, NOMBRE_RANURA[r]), h('dd', {}, e ? h('span', { class: `rareza-${e.inst.rareza}` }, e.nombre) : '—')];
+      }),
+      h('dt', {}, 'Oro'), h('dd', {}, String(personaje.oro ?? 0)),
+      h('dt', {}, 'Carga'), h('dd', { class: f.carga.sobrecargado ? 'aviso' : '' }, `${f.carga.peso} / ${f.carga.capacidad} kg${f.carga.sobrecargado ? ' (sobrecargado)' : ''}`),
+      f.resistencias.length ? [h('dt', {}, 'Resistencias'), h('dd', {}, f.resistencias.join(', '))] : null,
+    ),
+    h('p', {}, h('a', { href: '#inventario' }, 'Abrir inventario →')),
+  );
+
   const historia = h('section', { class: 'ficha-bloque ancho' },
     h('h4', {}, 'Origen'),
     h('p', {}, h('strong', {}, `${f.raza.plural}. `), f.raza.trasfondo),
     h('p', {}, h('strong', {}, `${f.clase.nombre}. `), f.clase.trasfondo),
   );
 
-  return h('div', { class: 'ficha' }, cabecera, vida, atributos, cifras, h('div', { class: 'ficha-bloques' }, rasgos, competencias, historia));
+  return h('div', { class: 'ficha' }, cabecera, vida, atributos, cifras, h('div', { class: 'ficha-bloques' }, equipo, rasgos, competencias, historia));
 }

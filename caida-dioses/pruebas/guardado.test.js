@@ -77,25 +77,64 @@ test('un trozo del tamaño máximo cabe en un documento de 256 KB en el peor cas
 
 // ── Migraciones ────────────────────────────────────────────────
 test('migrar encadena conversiones de versión', () => {
+  const actual = crearEstadoInicial({ semilla: 1 });
+  const v = actual.version;
   const migraciones = {
-    1: (e) => { e.oro = 0; e.version = 2; return e; },
-    2: (e) => { e.riqueza = { oro: e.oro }; delete e.oro; e.version = 3; return e; },
+    [v]: (e) => { e.oroBanco = 0; e.version = v + 1; return e; },
+    [v + 1]: (e) => { e.banco = { oro: e.oroBanco }; delete e.oroBanco; e.version = v + 2; return e; },
   };
-  const v1 = crearEstadoInicial({ semilla: 1 });
-  const { estado, pasos } = migrar(v1, { hasta: 3, migraciones });
-  assert.equal(estado.version, 3);
-  assert.deepEqual(estado.riqueza, { oro: 0 });
-  assert.deepEqual(pasos, ['v1 → v2', 'v2 → v3']);
-  assert.equal(v1.version, 1, 'el original no se modifica');
+  const { estado, pasos } = migrar(actual, { hasta: v + 2, migraciones });
+  assert.equal(estado.version, v + 2);
+  assert.deepEqual(estado.banco, { oro: 0 });
+  assert.deepEqual(pasos, [`v${v} → v${v + 1}`, `v${v + 1} → v${v + 2}`]);
+  assert.equal(actual.version, v, 'el original no se modifica');
 });
 
 test('migrar rechaza versiones futuras, huecos y conversiones mal hechas', () => {
   const e = crearEstadoInicial({ semilla: 1 });
+  const v = e.version;
   assert.throws(() => migrar({ ...e, version: VERSION_ESTADO + 1 }), /más nueva/);
-  assert.throws(() => migrar(e, { hasta: 2, migraciones: {} }), /No hay conversión/);
-  assert.throws(() => migrar(e, { hasta: 2, migraciones: { 1: (x) => x } }), /no dejó/);
+  assert.throws(() => migrar(e, { hasta: v + 1, migraciones: {} }), /No hay conversión/);
+  assert.throws(() => migrar(e, { hasta: v + 1, migraciones: { [v]: (x) => x } }), /no dejó/);
   assert.throws(() => migrar({}), /versión/);
 });
+
+/** Una partida tal como se guardaba en la versión 1 (etapas 0-2). */
+function partidaV1(conJugador) {
+  const e = crearEstadoInicial({ semilla: 9, nombre: 'Antigua' });
+  e.version = 1;
+  e.jugador = conJugador
+    ? { nombre: 'Brokk', raza: 'enano', clase: 'guerrero', reparto: { fue: 15, des: 13, con: 14, int: 8, sab: 12, car: 10 }, nivel: 1, experiencia: 0, pv: 14 }
+    : null;
+  return e;
+}
+
+test('conversión real v1 → v2: el personaje recibe inventario, equipo y oro vacíos', () => {
+  const { estado, pasos } = migrar(partidaV1(true));
+  assert.deepEqual(pasos, ['v1 → v2']);
+  assert.equal(estado.version, 2);
+  assert.deepEqual(estado.jugador.inventario, []);
+  assert.equal(estado.jugador.oro, 0);
+  assert.equal(estado.jugador.equipoInicialRecibido, false);
+  assert.equal(estado.jugador.equipo.armadura, null);
+  assert.equal(estado.jugador.pv, 14);
+  const sinJugador = migrar(partidaV1(false)).estado;
+  assert.equal(sinJugador.jugador, null);
+});
+
+test('una partida v1 guardada se carga convertida', () => {
+  const vieja = partidaV1(true);
+  const archivo = crearArchivoSinValidar(vieja);
+  const { estado, pasos } = leerArchivo(archivo);
+  assert.deepEqual(pasos, ['v1 → v2']);
+  assert.equal(estado.jugador.nombre, 'Brokk');
+});
+
+/** Simula un archivo exportado por una versión anterior del juego. */
+function crearArchivoSinValidar(estado) {
+  const texto = JSON.stringify(estado);
+  return JSON.stringify({ formato: 'caida-dioses/partida', exportada: 0, resumen: {}, huella: huella(texto), estado: texto });
+}
 
 test('la versión actual no necesita conversión', () => {
   const { pasos } = migrar(crearEstadoInicial({ semilla: 1 }));

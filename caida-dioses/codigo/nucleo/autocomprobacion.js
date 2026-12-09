@@ -12,6 +12,8 @@ import { crearJuego } from './juego.js';
 import { crearArchivo, leerArchivo, trocear } from '../guardado/paquete.js';
 import { validarCatalogo } from '../datos/catalogo.js';
 import { crearPersonaje, calcularFicha } from '../sistemas/personaje.js';
+import { darEquipoInicial, recibirObjeto } from '../sistemas/inventario.js';
+import { generarObjeto, nombreObjeto } from '../sistemas/objetos.js';
 
 export function autocomprobar({ datos, catalogo }) {
   const resultados = [];
@@ -118,6 +120,28 @@ export function autocomprobar({ datos, catalogo }) {
         }
       }
       return `${n} combinaciones`;
+    });
+
+    probar('Equipo inicial y botín generan personajes válidos', () => {
+      const az = crearAzar(nuevoEstadoAzar(99));
+      let objetos = 0;
+      for (const clase of catalogo.ordenClases) {
+        const p = crearPersonaje({ nombre: 'Prueba', raza: 'humano', clase, reparto: catalogo.clases[clase].repartoSugerido }, catalogo);
+        darEquipoInicial(p, catalogo);
+        if (!p.equipo.armaPrincipal) throw new Error(`${clase}: sin arma inicial`);
+        for (let i = 0; i < 25; i++) {
+          const o = generarObjeto(az, catalogo);
+          if (!nombreObjeto(o, catalogo)) throw new Error('Objeto sin nombre');
+          recibirObjeto(p, o, catalogo);
+          objetos++;
+        }
+        const e = crearEstadoInicial({ semilla: 1 });
+        e.jugador = p;
+        const problemas = validarEstado(e);
+        if (problemas.length) throw new Error(`${clase}: ${problemas[0]}`);
+        calcularFicha(p, catalogo);
+      }
+      return `${objetos} objetos generados`;
     });
   }
 

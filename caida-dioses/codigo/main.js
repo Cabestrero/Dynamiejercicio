@@ -19,6 +19,7 @@ import { usarCapacidad } from './plataforma/capacidades.js';
 import { cargarCatalogo } from './datos/catalogo.js';
 import { activarVistas } from './interfaz/vistas.js';
 import { montarVistaPersonaje } from './interfaz/vista-personaje.js';
+import { montarVistaInventario } from './interfaz/vista-inventario.js';
 
 async function cargarDatos(ruta) {
   const respuesta = await fetch(ruta);
@@ -56,6 +57,7 @@ async function arrancar() {
   const gestor = crearGestorGuardado({ almacen, eventos });
   const autoguardado = activarAutoguardado({ juego, eventos, gestor });
   montarVistaPersonaje({ contenedor: document.getElementById('personaje'), catalogo, juego, eventos, gestor, autoguardado });
+  montarVistaInventario({ contenedor: document.getElementById('inventario'), catalogo, juego, eventos, autoguardado });
   await montarPanelGuardado({ juego, eventos, gestor, tipo });
   eventos.emitir('guardado:listo', { descripcion: `almacén: ${tipo}` });
 }

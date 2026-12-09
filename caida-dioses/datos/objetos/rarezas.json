@@ -1,0 +1,14 @@
+{
+  "lista": [
+    { "id": "comun", "nombre": "Común", "color": "#c9c2b4", "encantamiento": 0, "propiedades": 0, "propiedadesAccesorio": 0, "multiplicadorValor": 1, "probabilidad": 60,
+      "descripcion": "Objetos corrientes, hechos por artesanos." },
+    { "id": "poco_comun", "nombre": "Poco común", "color": "#6fcf7f", "encantamiento": 1, "propiedades": 0, "propiedadesAccesorio": 1, "multiplicadorValor": 4, "probabilidad": 25,
+      "descripcion": "Tocados por un resto de poder divino: +1." },
+    { "id": "rara", "nombre": "Rara", "color": "#5fa8f0", "encantamiento": 1, "propiedades": 1, "propiedadesAccesorio": 1, "multiplicadorValor": 12, "probabilidad": 10,
+      "descripcion": "+1 y una propiedad mágica." },
+    { "id": "epica", "nombre": "Épica", "color": "#b98cf2", "encantamiento": 2, "propiedades": 2, "propiedadesAccesorio": 2, "multiplicadorValor": 40, "probabilidad": 4,
+      "descripcion": "+2 y dos propiedades mágicas." },
+    { "id": "legendaria", "nombre": "Legendaria", "color": "#f0a347", "encantamiento": 3, "propiedades": 0, "propiedadesAccesorio": 0, "multiplicadorValor": 150, "probabilidad": 1,
+      "descripcion": "Reliquias únicas de los dioses caídos, con historia propia." }
+  ]
+}

@@ -13,6 +13,7 @@ import { crearEstadoInicial } from '../nucleo/estado.js';
 import { interpretarSemilla } from '../nucleo/azar.js';
 import { crearPersonaje, problemasPersonaje } from '../sistemas/personaje.js';
 import { describirMomento } from '../sistemas/tiempo.js';
+import { darEquipoInicial } from '../sistemas/inventario.js';
 
 function semillaAleatoria() {
   const v = new Uint32Array(1);
@@ -92,6 +93,7 @@ export function montarVistaPersonaje({ contenedor, catalogo, juego, eventos, ges
       alCrear: (eleccion) => {
         juego.cambiar('Crear personaje', (b) => {
           b.jugador = crearPersonaje(eleccion, catalogo);
+          darEquipoInicial(b.jugador, catalogo);
           b.meta.nombre = b.jugador.nombre;
           return b.jugador.nombre;
         });

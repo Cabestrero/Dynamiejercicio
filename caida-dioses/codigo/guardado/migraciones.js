@@ -14,10 +14,24 @@ import { VERSION_ESTADO } from '../nucleo/estado.js';
 /**
  * Clave = versión de origen. Cada función recibe una copia del estado
  * en esa versión y devuelve el estado en la versión siguiente.
- * Ejemplo para el futuro:
- *   1: (e) => { e.jugador ??= null; e.version = 2; return e; },
+ * Las conversiones solo tocan datos: no usan el catálogo, para que
+ * sigan funcionando aunque /datos cambie en el futuro.
  */
-export const MIGRACIONES = {};
+export const MIGRACIONES = {
+  // v1 → v2 (etapa 3): el personaje gana oro, inventario y equipo vacíos.
+  // El equipo inicial de su clase se puede recibir desde el inventario.
+  1: (e) => {
+    if (e.jugador) {
+      e.jugador.oro = 0;
+      e.jugador.inventario = [];
+      e.jugador.equipo = { armaPrincipal: null, manoSecundaria: null, armadura: null, amuleto: null, anillo: null };
+      e.jugador.contadorObjetos = 0;
+      e.jugador.equipoInicialRecibido = false;
+    }
+    e.version = 2;
+    return e;
+  },
+};
 
 export function migrar(estado, { hasta = VERSION_ESTADO, migraciones = MIGRACIONES } = {}) {
   if (!estado || !Number.isInteger(estado.version)) {

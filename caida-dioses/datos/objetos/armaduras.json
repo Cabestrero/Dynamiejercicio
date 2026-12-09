@@ -1,0 +1,19 @@
+{
+  "nota": "categoria: ligera (suma toda la Destreza), media (suma como mucho +2 de Destreza), pesada (no suma Destreza; si no llegas a la Fuerza pedida, −2 a la iniciativa), escudo (se suma a la defensa). ruidosa: penaliza el sigilo (etapa 7).",
+  "lista": [
+    { "id": "acolchada", "nombre": "Armadura acolchada", "categoria": "ligera", "defensa": 11, "ruidosa": true, "peso": 4, "valor": 5 },
+    { "id": "cuero", "nombre": "Armadura de cuero", "categoria": "ligera", "defensa": 11, "peso": 5, "valor": 10 },
+    { "id": "cuero_tachonado", "nombre": "Cuero tachonado", "categoria": "ligera", "defensa": 12, "peso": 6.5, "valor": 45 },
+    { "id": "pieles", "nombre": "Armadura de pieles", "categoria": "media", "defensa": 12, "peso": 6, "valor": 10 },
+    { "id": "camisote_mallas", "nombre": "Camisote de mallas", "categoria": "media", "defensa": 13, "peso": 10, "valor": 50 },
+    { "id": "escamas", "nombre": "Cota de escamas", "categoria": "media", "defensa": 14, "ruidosa": true, "peso": 22, "valor": 50 },
+    { "id": "coraza", "nombre": "Coraza", "categoria": "media", "defensa": 14, "peso": 10, "valor": 400 },
+    { "id": "media_armadura", "nombre": "Media armadura", "categoria": "media", "defensa": 15, "ruidosa": true, "peso": 20, "valor": 750 },
+    { "id": "anillas", "nombre": "Cota de anillas", "categoria": "pesada", "defensa": 14, "ruidosa": true, "peso": 20, "valor": 30 },
+    { "id": "cota_mallas", "nombre": "Cota de mallas", "categoria": "pesada", "defensa": 16, "fuerzaMinima": 13, "ruidosa": true, "peso": 27, "valor": 75 },
+    { "id": "bandas", "nombre": "Armadura de bandas", "categoria": "pesada", "defensa": 17, "fuerzaMinima": 15, "ruidosa": true, "peso": 30, "valor": 200 },
+    { "id": "placas", "nombre": "Armadura de placas", "categoria": "pesada", "defensa": 18, "fuerzaMinima": 15, "ruidosa": true, "peso": 32, "valor": 1500 },
+    { "id": "escudo", "nombre": "Escudo", "categoria": "escudo", "defensa": 2, "peso": 3, "valor": 10 },
+    { "id": "escudo_torre", "nombre": "Escudo de torre", "categoria": "escudo", "defensa": 3, "fuerzaMinima": 15, "peso": 8, "valor": 60 }
+  ]
+}

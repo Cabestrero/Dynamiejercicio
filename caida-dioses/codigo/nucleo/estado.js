@@ -10,7 +10,8 @@
 
 import { nuevoEstadoAzar } from './azar.js';
 
-export const VERSION_ESTADO = 1;
+export const VERSION_ESTADO = 2;
+// Historial: v1 (etapas 0-2) → v2 (etapa 3): el jugador gana oro, inventario y equipo.
 
 export function crearEstadoInicial({ semilla, nombre = 'Partida sin nombre', id = nuevoId(), ahora = Date.now() }) {
   if (!Number.isInteger(semilla) || semilla < 0) {
@@ -73,6 +74,25 @@ export function validarEstado(estado) {
     exigir(enteroDesde(j?.nivel, 1), 'Nivel del jugador no válido');
     exigir(enteroDesde(j?.experiencia, 0), 'Experiencia del jugador no válida');
     exigir(enteroDesde(j?.pv, 0), 'Vida del jugador no válida');
+    exigir(enteroDesde(j?.oro, 0), 'Oro del jugador no válido');
+    exigir(enteroDesde(j?.contadorObjetos, 0), 'Contador de objetos no válido');
+    exigir(typeof j?.equipoInicialRecibido === 'boolean', 'Falta equipoInicialRecibido');
+    const inventario = Array.isArray(j?.inventario) ? j.inventario : null;
+    exigir(inventario, 'El inventario debe ser una lista');
+    const uids = new Set();
+    for (const o of inventario ?? []) {
+      const bien = o && typeof o.uid === 'string' && typeof o.base === 'string' && typeof o.rareza === 'string'
+        && Array.isArray(o.propiedades) && (o.cantidad === undefined || enteroDesde(o.cantidad, 1)) && !uids.has(o.uid);
+      exigir(bien, `Objeto del inventario no válido (${o?.uid ?? '?'})`);
+      uids.add(o?.uid);
+    }
+    const equipo = j?.equipo;
+    exigir(equipo && typeof equipo === 'object', 'Falta el equipo');
+    const usados = new Set();
+    for (const [ranura, uid] of Object.entries(equipo ?? {})) {
+      exigir(uid === null || (uids.has(uid) && !usados.has(uid)), `Equipo no válido en ${ranura}`);
+      if (uid) usados.add(uid);
+    }
   }
   exigir(estado.mundo && typeof estado.mundo.cambios === 'object', 'Falta mundo.cambios');
   exigir(Array.isArray(estado.cronica), 'La crónica debe ser una lista');
