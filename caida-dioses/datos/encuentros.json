@@ -556,6 +556,86 @@
         "mazmorra"
       ],
       "descripcion": "«Nadie toca a mi señor.» Su voz hace crujir el hielo."
+    },
+    {
+      "id": "guardias_pueblo",
+      "nombre": "La guardia del lugar",
+      "nivel": [
+        1,
+        4
+      ],
+      "enemigos": [
+        {
+          "id": "guardia",
+          "cantidad": 2
+        }
+      ],
+      "distancia": "cuerpo",
+      "descripcion": "«¡Alto ahí! ¡En nombre de la ley!»",
+      "terrenos": [],
+      "lugares": []
+    },
+    {
+      "id": "guardias_sargento",
+      "nombre": "El sargento y su patrulla",
+      "nivel": [
+        5,
+        8
+      ],
+      "enemigos": [
+        {
+          "id": "sargento",
+          "cantidad": 1
+        },
+        {
+          "id": "guardia",
+          "cantidad": 2
+        }
+      ],
+      "distancia": "cuerpo",
+      "descripcion": "Un silbato, pasos que corren y un sargento que se arremanga.",
+      "terrenos": [],
+      "lugares": []
+    },
+    {
+      "id": "guardias_elite",
+      "nombre": "La guardia de élite",
+      "nivel": [
+        9,
+        13
+      ],
+      "enemigos": [
+        {
+          "id": "guardia_elite",
+          "cantidad": 2
+        }
+      ],
+      "distancia": "cuerpo",
+      "descripcion": "Dos sombras con armadura completa te cierran el paso. No avisan dos veces.",
+      "terrenos": [],
+      "lugares": []
+    },
+    {
+      "id": "guardias_orden",
+      "nombre": "Un caballero de la guardia",
+      "nivel": [
+        14,
+        20
+      ],
+      "enemigos": [
+        {
+          "id": "caballero_guardia",
+          "cantidad": 1
+        },
+        {
+          "id": "guardia_elite",
+          "cantidad": 1
+        }
+      ],
+      "distancia": "cuerpo",
+      "descripcion": "La gente se aparta. Un caballero desenvaina despacio, como quien ya ha hecho esto muchas veces.",
+      "terrenos": [],
+      "lugares": []
     }
   ]
 }

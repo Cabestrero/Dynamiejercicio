@@ -19,6 +19,9 @@ import { textoEscena } from '../ia/plantillas.js';
 import { construirPrompt } from '../ia/contexto.js';
 import { limpiarNarracion } from '../ia/validar.js';
 import { TIPOS_HECHO } from '../sistemas/relato.js';
+import { gentePresente, empezarConversacion, hablar, CLAVES_RESPUESTA } from '../sistemas/gente.js';
+import { textoLinea } from '../ia/plantillas.js';
+import { promptPersonaje } from '../ia/charla.js';
 import { generarContinente, entrarEnMundo, mapaActual, mover, vecinos, motivoCasilla } from '../sistemas/mundo.js';
 
 export function autocomprobar({ datos, catalogo }) {
@@ -231,6 +234,36 @@ export function autocomprobar({ datos, catalogo }) {
       if (mayor > 12000) throw new Error(`encargo demasiado largo (${mayor} caracteres)`);
       if (limpiarNarracion('**Hola**, viajero. El camino sigue al norte entre la niebla.', 1500) !== 'Hola, viajero. El camino sigue al norte entre la niebla.') throw new Error('la limpieza de respuestas falla');
       return `${e.relato.length} escenas; encargo máximo ${mayor} caracteres`;
+    });
+
+    probar('Se puede hablar con la gente sin IA y sin romper la partida', () => {
+      const faltan = CLAVES_RESPUESTA.filter((k) => !catalogo.conversacion.plantillas[k]?.length);
+      if (faltan.length) throw new Error(`sin respuestas: ${faltan.join(', ')}`);
+      const e = crearEstadoInicial({ semilla: 17 });
+      e.jugador = crearPersonaje({ nombre: 'Prueba', raza: 'humano', clase: 'bardo', reparto: catalogo.clases.bardo.repartoSugerido }, catalogo);
+      darEquipoInicial(e.jugador, catalogo);
+      entrarEnMundo(e, catalogo);
+      const az = crearAzar(e.azar);
+      const gente = gentePresente(e, catalogo);
+      if (!gente.length) throw new Error('no hay nadie en el lugar de inicio');
+      let lineas = 0;
+      for (const p of gente) {
+        empezarConversacion(e, p.id, catalogo);
+        for (const intencion of ['charlar', 'rumor', 'regatear', 'favor', 'otro', 'despedirse']) {
+          hablar(e, { intencion }, az, catalogo);
+          if (e.combate) throw new Error('una charla educada acabó en pelea');
+        }
+        for (const l of e.conversacion.lineas) {
+          const t = l.quien === 'pnj' ? textoLinea(l, catalogo, e.conversacion.pnj) : l.texto;
+          if (!t || /[{}[\]]|undefined|NaN/.test(t)) throw new Error(`línea mal escrita: «${t}»`);
+          lineas += 1;
+        }
+        const ultima = e.conversacion.lineas.findLast((l) => l.quien === 'pnj');
+        if (/undefined|NaN/.test(promptPersonaje(e, ultima.id, catalogo))) throw new Error('el encargo para Claude tiene huecos');
+        const problemas = validarEstado(e);
+        if (problemas.length) throw new Error(problemas[0]);
+      }
+      return `${gente.length} personas, ${lineas} líneas`;
     });
   }
 

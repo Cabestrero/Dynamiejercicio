@@ -8,6 +8,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { TIPOS_HECHO } from '../sistemas/relato.js';
+import { INTENCIONES, CLAVES_RESPUESTA } from '../sistemas/gente.js';
 
 export const ARCHIVOS = [
   'juego', 'atributos', 'reglas', 'razas', 'clases',
@@ -15,6 +16,7 @@ export const ARCHIVOS = [
   'habilidades', 'enemigos', 'encuentros',
   'mundo/terrenos', 'mundo/continentes', 'mundo/lugares',
   'ia/director', 'ia/plantillas',
+  'gente', 'ia/conversacion',
 ];
 
 const CATEGORIA_A_TIPO = { ligera: 'armadura', media: 'armadura', pesada: 'armadura', escudo: 'escudo' };
@@ -52,6 +54,8 @@ export async function cargarCatalogo(leer) {
     tiposLugar: porId(crudo['mundo/lugares'].lista),
     director: crudo['ia/director'],
     plantillas: crudo['ia/plantillas'],
+    gente: crudo.gente,
+    conversacion: crudo['ia/conversacion'],
   };
   return catalogo;
 }
@@ -124,6 +128,54 @@ export function validarCatalogo(c) {
   p.push(...problemasCombate(c));
   p.push(...problemasMundo(c));
   p.push(...problemasNarrador(c));
+  p.push(...problemasGente(c));
+  return p;
+}
+
+const SERVICIOS_TRATO = ['posada', 'mercado', 'barco'];
+
+function problemasGente(c) {
+  const p = [];
+  const g = c.gente ?? {};
+  const niveles = g.actitud?.niveles ?? [];
+  if (!niveles.length || niveles[0].desde !== -100) p.push('gente.json: los niveles de actitud deben empezar en -100');
+  for (let i = 1; i < niveles.length; i++) if (!(niveles[i].desde > niveles[i - 1].desde)) p.push('gente.json: niveles de actitud desordenados');
+  for (const n of niveles) if (!n.id || !n.nombre || !(n.precio > 0) || typeof n.habla !== 'boolean') p.push(`gente.json: nivel de actitud «${n.id}» incompleto`);
+  if (!(g.actitud?.recuperacionDiaria >= 0)) p.push('gente.json: falta recuperacionDiaria');
+  for (const t of ['rumor', 'regatear', 'favor', 'amenazar']) if (!Number.isInteger(g.tiradas?.cd?.[t])) p.push(`gente.json: falta la dificultad de «${t}»`);
+  for (const cl of g.tiradas?.competentes ?? []) if (!c.clases[cl]) p.push(`gente.json: clase desconocida «${cl}»`);
+  if (!g.efectos || !Number.isInteger(g.efectos.llamarGuardias) || !Number.isInteger(g.efectos.proscritoDias)) p.push('gente.json: faltan los efectos');
+  if (!g.guardias?.length) p.push('gente.json: faltan los encuentros de guardias');
+  for (const id of g.guardias ?? []) if (!c.encuentros[id]) p.push(`gente.json: encuentro de guardias desconocido «${id}»`);
+  const intenciones = (g.intenciones ?? []).map((i) => i.id);
+  for (const i of INTENCIONES) if (!intenciones.includes(i)) p.push(`gente.json: falta la intención «${i}»`);
+  for (const i of g.intenciones ?? []) if (!i.boton || !i.jugador || !i.descripcion) p.push(`gente.json: intención «${i.id}» incompleta`);
+  const ids = new Set();
+  for (const o of g.oficios ?? []) {
+    const donde = `gente.json: oficio «${o.id}»`;
+    if (ids.has(o.id) || o.id.includes(':')) p.push(`${donde}: id repetido o con «:»`);
+    ids.add(o.id);
+    if (!o.nombre?.m || !o.nombre?.f || !o.sabe) p.push(`${donde}: falta nombre o «sabe»`);
+    for (const l of o.lugares ?? []) if (!c.tiposLugar?.[l]) p.push(`${donde}: lugar desconocido «${l}»`);
+    for (const l of o.rumorTipos ?? []) if (!c.tiposLugar?.[l]) p.push(`${donde}: tipo de rumor desconocido «${l}»`);
+    if (o.servicio !== null && !SERVICIOS_TRATO.includes(o.servicio)) p.push(`${donde}: servicio no válido`);
+    if (!Number.isInteger(o.rumores) || o.rumores < 0) p.push(`${donde}: rumores no válido`);
+    if (o.favor && !(o.favor.tipo === 'curar' || (o.favor.tipo === 'objeto' && c.objetos[o.favor.objeto]))) p.push(`${donde}: favor no válido`);
+  }
+  for (const s of SERVICIOS_TRATO) if ((g.oficios ?? []).filter((o) => o.servicio === s).length > 1) p.push(`gente.json: dos oficios atienden «${s}»`);
+  for (const [k, lista] of Object.entries(g.razasPorContinente ?? {})) {
+    if (!c.continentes[k]) p.push(`gente.json: continente desconocido «${k}»`);
+    for (const r of lista) if (!c.razas[r]) p.push(`gente.json: raza desconocida «${r}»`);
+  }
+  for (const k of Object.keys(c.continentes ?? {})) if (!g.razasPorContinente?.[k]?.length) p.push(`gente.json: faltan razas para «${k}»`);
+  if (!(g.nombres?.m?.length >= 5 && g.nombres?.f?.length >= 5) || !(g.rasgos?.length >= 3)) p.push('gente.json: faltan nombres o rasgos');
+  const k = c.conversacion ?? {};
+  if (!['quick', 'default', 'complex'].includes(k.modelo)) p.push('conversacion.json: modelo no válido');
+  if (!(k.maxMensaje >= 50) || !(k.lineasPrevias >= 1) || !k.interprete?.length || !k.personaje?.length) p.push('conversacion.json: faltan reglas o límites');
+  for (const clave of CLAVES_RESPUESTA) {
+    const v = k.plantillas?.[clave];
+    if (!Array.isArray(v) || !v.length || v.some((x) => typeof x !== 'string' || !x.trim())) p.push(`conversacion.json: faltan plantillas para «${clave}»`);
+  }
   return p;
 }
 

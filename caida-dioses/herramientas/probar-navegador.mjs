@@ -42,11 +42,15 @@ const SIMULADOR_NUBE = `(() => {
     },
   };
   const user = { id: async () => 'usuario-prueba', isOwner: async () => true };
-  // Claude simulado: escribe la narración en dos trozos y apunta lo que se le pidió.
+  // Claude simulado: interpreta, responde como personaje o narra (en dos trozos) y apunta lo que se le pidió.
   const sample = async (input, op = {}) => {
-    (window.__prompts ||= []).push(String(input));
-    const t = 'Narración de prueba: la niebla se abre ante ti y el camino sigue hacia el norte.';
+    const s = String(input);
+    (window.__prompts ||= []).push(s);
     await new Promise((ok) => setTimeout(ok, 40));
+    if (/INTÉRPRETE/.test(s)) return { text: JSON.stringify({ intencion: 'rumor', tono: 'amable' }), truncated: false };
+    const t = /PERSONAJE QUE HABLA/.test(s)
+      ? 'Respuesta de prueba: dicen que el camino del norte no es seguro.'
+      : 'Narración de prueba: la niebla se abre ante ti y el camino sigue hacia el norte.';
     op.onText?.({ text: t.slice(0, 25), delta: t.slice(0, 25) });
     await new Promise((ok) => setTimeout(ok, 40));
     op.onText?.({ text: t, delta: t.slice(25) });
@@ -102,7 +106,7 @@ try {
   comprobar(/Día 1, 08:00/.test(await pagina.textContent('#dato-momento')), 'La nueva partida empieza en el día 1');
 
   const crudo = JSON.parse(await pagina.textContent('#crudo'));
-  comprobar(crudo.version === 5 && crudo.semilla > 0, 'El estado en bruto es JSON válido');
+  comprobar(crudo.version === 6 && crudo.semilla > 0, 'El estado en bruto es JSON válido');
   comprobar(await pagina.locator('.registro li').count() >= 5, 'El registro de eventos recoge la actividad');
   comprobar((await pagina.textContent('#avisos')).trim() === '', 'Sin avisos de error en pantalla');
   comprobar(erroresConsola.length === 0, `Sin errores en consola${erroresConsola.length ? ': ' + erroresConsola.join(' | ') : ''}`);
@@ -360,9 +364,44 @@ try {
     await p.waitForFunction(() => document.getElementById('escena-actual')?.dataset.autor === 'Claude');
     comprobar(true, '[relato] «Narrar con Claude» narra la escena a petición');
     if (capturas) await p.screenshot({ path: `${capturas}/relato.png` });
+
+    // ── Gente y conversaciones (etapa 7) ──
+    comprobar(await p.isVisible('#conversacion'), '[gente] en el pueblo hay gente con quien hablar');
+    comprobar(await p.locator('#lista-gente li').count() === 3, '[gente] en un pueblo: posada, mercado y guardia');
+    await p.click('[data-hablar=posadero]');
+    await p.waitForSelector('#conversacion-activa');
+    await p.waitForFunction(() => document.querySelector('#charla .charla-pnj')?.dataset.autor === 'Claude', null, { timeout: 5000 });
+    comprobar(/Respuesta de prueba/.test(await p.textContent('#charla')), '[gente] Claude da voz al saludo');
+    const antesCharla = await p.evaluate(() => window.__prompts.length);
+    await p.fill('#mensaje-charla', '¿Sabes de algún lugar interesante por aquí?');
+    await p.press('#mensaje-charla', 'Enter');
+    await p.waitForFunction(() => document.querySelectorAll('#charla .charla-pnj[data-autor=Claude]').length >= 2, null, { timeout: 5000 });
+    comprobar(/lugar interesante/.test(await p.textContent('#charla')), '[gente] lo que escribes aparece en la conversación');
+    const encargos = (await p.evaluate(() => window.__prompts)).slice(antesCharla);
+    comprobar(encargos.length === 2 && /INTÉRPRETE/.test(encargos[0]) && /RESULTADO/.test(encargos[1]) && /lugar interesante/.test(encargos[0]),
+      `[gente] un mensaje = interpretar + responder (${encargos.length} consultas)`);
+    comprobar(await p.locator('#charla .charla-sistema').count() >= 1, '[gente] el juego muestra la tirada o el resultado');
+    comprobar(await p.inputValue('#mensaje-charla') === '', '[gente] el cuadro de texto se vacía al enviar');
+    await p.selectOption('#modo-narrador', 'no');
+    await p.waitForFunction(() => document.getElementById('mensaje-charla')?.disabled);
+    const antesBotones = await p.evaluate(() => window.__prompts.length);
+    const pnjAntes = await p.locator('#charla .charla-pnj').count();
+    await p.click('[data-intencion=charlar]');
+    await p.waitForFunction((n) => document.querySelectorAll('#charla .charla-pnj').length > n, pnjAntes);
+    comprobar(await p.evaluate(() => [...document.querySelectorAll('#charla .charla-pnj')].at(-1).dataset.autor) === 'plantillas'
+      && antesBotones === (await p.evaluate(() => window.__prompts.length)), '[gente] sin IA, los botones funcionan y responde la plantilla');
+    await p.selectOption('#modo-narrador', 'auto');
+    comprobar(!/\bnull\b|undefined|NaN/.test(await p.textContent('#conversacion')), '[gente] sin textos «null» ni «undefined»');
+    if (capturas) await p.screenshot({ path: `${capturas}/gente.png` });
+    await p.click('[data-intencion=despedirse]');
+    await p.waitForSelector('#cerrar-charla');
+    await p.click('#cerrar-charla');
+    await p.waitForFunction(() => !document.getElementById('conversacion-activa'));
+    comprobar(true, '[gente] despedirse y cerrar la conversación');
     await p.click('[data-ir=inventario]');
     await p.waitForSelector('.inventario');
     comprobar(!(await p.isVisible('#relato')), '[relato] en el inventario no se muestra');
+    comprobar(!(await p.isVisible('#conversacion')), '[gente] en el inventario no se muestra');
     await p.click('[data-ir=mapa]');
     comprobar((await p.textContent('#avisos')).trim() === '', '[mapa] sin avisos de error en pantalla');
 
@@ -372,7 +411,7 @@ try {
     await p.click('[data-ir=combate]');
     await p.click('#practica summary');
     await p.waitForSelector('.encuentros');
-    comprobar(await p.locator('.encuentro').count() === 24, '[combate] hay 24 encuentros de entrenamiento');
+    comprobar(await p.locator('.encuentro').count() === 28, '[combate] hay 28 encuentros de entrenamiento');
     comprobar(await p.locator('.habilidades li').count() === 3, '[combate] el mago tiene 3 habilidades');
     comprobar(/descansado/.test(await p.textContent('#nota-descanso')), '[combate] con todo lleno, estás descansado');
     await p.click('[data-luchar=ratas]');

@@ -55,3 +55,11 @@ export function textoEscena(escena, c) {
 export function textoVisible(escena, c) {
   return escena.narracion ?? textoEscena(escena, c);
 }
+
+/** Lo que dice una línea de conversación: lo que escribió la IA o su plantilla. */
+export function textoLinea(linea, c, semilla = '') {
+  if (typeof linea.texto === 'string') return linea.texto;
+  const variantes = c.conversacion?.plantillas?.[linea.clave];
+  if (!variantes?.length) return '…';
+  return rellenar(variantes[hashTexto(`${semilla}:${linea.id}:${linea.clave}`) % variantes.length], linea.datos ?? {});
+}

@@ -10,11 +10,12 @@
 
 import { nuevoEstadoAzar } from './azar.js';
 
-export const VERSION_ESTADO = 5;
+export const VERSION_ESTADO = 6;
 // Historial: v1 (etapas 0-2) → v2 (etapa 3): el jugador gana oro, inventario y equipo.
 //            v2 → v3 (etapa 4): usos gastados de habilidades y combate en curso.
 //            v3 → v4 (etapa 5): posición en el mapa, casillas descubiertas y lugares.
 //            v4 → v5 (etapa 6): relato (escenas narradas) y ajustes del narrador.
+//            v5 → v6 (etapa 7): trato con los personajes y conversación en curso.
 
 export function crearEstadoInicial({ semilla, nombre = 'Partida sin nombre', id = nuevoId(), ahora = Date.now() }) {
   if (!Number.isInteger(semilla) || semilla < 0) {
@@ -39,6 +40,8 @@ export function crearEstadoInicial({ semilla, nombre = 'Partida sin nombre', id 
     cronica: [],              // hechos importantes de la campaña (etapas 9-10)
     relato: [],               // escenas recientes: hechos y su narración (etapa 6)
     ajustes: { narrador: 'auto' }, // preferencias de la partida
+    gente: {},                // cómo te llevas con cada personaje (etapa 7)
+    conversacion: null,       // conversación en curso (etapa 7)
   };
 }
 
@@ -144,6 +147,22 @@ export function validarEstado(estado) {
     exigir(bien, `Escena del relato no válida (${e?.id ?? '?'})`);
   }
   exigir(['auto', 'pedir', 'no'].includes(estado.ajustes?.narrador), 'Ajuste del narrador no válido');
+
+  const g = estado.gente;
+  exigir(g && typeof g === 'object' && !Array.isArray(g), 'Falta el trato con la gente');
+  for (const [id, r] of Object.entries(g && typeof g === 'object' ? g : {})) {
+    const bien = r && Number.isInteger(r.actitud) && r.actitud >= -100 && r.actitud <= 100 && Number.isInteger(r.dia)
+      && ['charla', 'regateo', 'favor', 'rumores'].every((k) => Number.isInteger(r[k]) && r[k] >= 0)
+      && (r.descuento === null || (r.descuento && r.descuento.valor >= 0 && r.descuento.valor < 1 && Number.isInteger(r.descuento.hasta)));
+    exigir(bien, `Trato con «${id}» no válido`);
+  }
+  const k = estado.conversacion;
+  if (k !== null) {
+    const bien = k && typeof k.pnj === 'string' && typeof k.lugar === 'string' && Array.isArray(k.lineas) && Number.isInteger(k.siguiente)
+      && (k.pendiente === null || k.pendiente === 'atacar') && typeof k.cerrada === 'boolean'
+      && k.lineas.every((l) => l && Number.isInteger(l.id) && ['jugador', 'pnj', 'sistema'].includes(l.quien) && (l.texto === null || typeof l.texto === 'string'));
+    exigir(bien, 'Conversación no válida');
+  }
 
   const motivo = motivoNoGuardable(estado);
   if (motivo) problemas.push(`No se puede guardar: ${motivo}`);

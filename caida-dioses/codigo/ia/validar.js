@@ -8,7 +8,7 @@
 import { MAX_NARRACION } from '../sistemas/relato.js';
 
 /** Devuelve la narración limpia, o null si no sirve. */
-export function limpiarNarracion(texto, maximo = MAX_NARRACION) {
+export function limpiarNarracion(texto, maximo = MAX_NARRACION, minimo = 20) {
   if (typeof texto !== 'string') return null;
   let t = texto.replace(/\r/g, '');
   t = t.replace(/```[\s\S]*?```/g, ' ');                   // bloques de código
@@ -23,5 +23,5 @@ export function limpiarNarracion(texto, maximo = MAX_NARRACION) {
     const fin = Math.max(corte.lastIndexOf('. '), corte.lastIndexOf('.\n'), corte.lastIndexOf('! '), corte.lastIndexOf('? '));
     t = fin > maximo * 0.5 ? corte.slice(0, fin + 1) : `${corte.trimEnd()}…`;
   }
-  return t.length >= 20 ? t : null;
+  return t.length >= minimo ? t : null;
 }

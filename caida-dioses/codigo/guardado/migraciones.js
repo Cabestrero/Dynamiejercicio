@@ -52,6 +52,13 @@ export const MIGRACIONES = {
     e.version = 5;
     return e;
   },
+  // v5 → v6 (etapa 7): trato con los personajes y conversación en curso.
+  5: (e) => {
+    e.gente = {};
+    e.conversacion = null;
+    e.version = 6;
+    return e;
+  },
 };
 
 export function migrar(estado, { hasta = VERSION_ESTADO, migraciones = MIGRACIONES } = {}) {

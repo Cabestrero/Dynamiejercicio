@@ -14,7 +14,7 @@ export const MAX_ESCENAS = 40;
 export const MAX_NARRACION = 1500;
 export const MODOS_NARRADOR = ['auto', 'pedir', 'no'];
 /** Tipos de hecho que anotan los sistemas (cada uno necesita plantillas). */
-export const TIPOS_HECHO = ['inicio', 'viaje', 'descubrimiento', 'emboscada', 'explorar', 'victoria', 'derrota', 'huida', 'nivel', 'descanso', 'travesia', 'hambre'];
+export const TIPOS_HECHO = ['inicio', 'viaje', 'descubrimiento', 'emboscada', 'explorar', 'victoria', 'derrota', 'huida', 'nivel', 'descanso', 'travesia', 'hambre', 'altercado'];
 
 /**
  * Anota un hecho en la escena de la acción en curso (la crea si hace falta).

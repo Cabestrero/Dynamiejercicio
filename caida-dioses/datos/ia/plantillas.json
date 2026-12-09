@@ -48,6 +48,10 @@
     "hambre": [
       "No te queda comida. El hambre te muerde por dentro y te quita fuerzas.",
       "Llevas el estómago vacío. Cada paso pesa más."
+    ],
+    "altercado": [
+      "En {lugar}, tu discusión con {persona} se va de las manos[si motivo: ({motivo})]. Alguien grita y aparece {encuentro}: {enemigos}.",
+      "{Persona} pide ayuda a gritos. En pocos instantes llega {encuentro} y te cierra el paso en mitad de {lugar}: {enemigos}. Ya no hay vuelta atrás."
     ]
   }
 }

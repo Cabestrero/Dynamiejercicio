@@ -259,7 +259,7 @@ export function montarVistaCombate({ contenedor, catalogo: c, juego, eventos, au
           aviso = { texto: '', clase: '' };
           const origen = juego.leer().combate?.origen;
           hacer('Cerrar combate', (b) => { cerrarCombate(b); });
-          if (origen === 'mapa' || origen === 'lugar') location.hash = '#mapa';
+          if (['mapa', 'lugar', 'guardia'].includes(origen)) location.hash = '#mapa';
         },
       }, 'Continuar'));
   }

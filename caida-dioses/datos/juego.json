@@ -1,7 +1,7 @@
 {
   "titulo": "La caída de los dioses",
-  "versionMotor": "0.7.0",
-  "etapa": 6,
-  "nombreEtapa": "Director de juego",
+  "versionMotor": "0.8.0",
+  "etapa": 7,
+  "nombreEtapa": "Gente y conversaciones",
   "semillaPorDefecto": "La caída de los dioses"
 }

@@ -871,6 +871,128 @@
         "rareza": "legendaria"
       },
       "descripcion": "El último servidor del padre de los dioses. Guarda su cadáver y su secreto."
+    },
+    {
+      "id": "guardia",
+      "nombre": "Guardia",
+      "tipo": "humanoide",
+      "nivel": 2,
+      "pv": "2d8+4",
+      "defensa": 14,
+      "iniciativa": 0,
+      "salvacion": 1,
+      "ataques": [
+        {
+          "nombre": "Lanza",
+          "alcance": "cuerpo",
+          "ataque": 4,
+          "dano": "1d6+2",
+          "tipoDano": "perforante"
+        },
+        {
+          "nombre": "Ballesta",
+          "alcance": "distancia",
+          "ataque": 3,
+          "dano": "1d8",
+          "tipoDano": "perforante"
+        }
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 50,
+      "botin": {
+        "oro": "2d6",
+        "objeto": 0.1
+      },
+      "descripcion": "Cota de malla, escudo con el blasón del pueblo y pocas ganas de líos."
+    },
+    {
+      "id": "sargento",
+      "nombre": "Sargento de la guardia",
+      "tipo": "humanoide",
+      "nivel": 5,
+      "pv": "4d8+8",
+      "defensa": 15,
+      "iniciativa": 1,
+      "salvacion": 2,
+      "ataques": [
+        {
+          "nombre": "Espada larga",
+          "alcance": "cuerpo",
+          "ataque": 5,
+          "dano": "1d10+3",
+          "tipoDano": "cortante"
+        }
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 450,
+      "botin": {
+        "oro": "3d10",
+        "objeto": 0.3
+      },
+      "descripcion": "Veterano de mil peleas de taberna. Sabe dónde duele."
+    },
+    {
+      "id": "guardia_elite",
+      "nombre": "Guardia de élite",
+      "tipo": "humanoide",
+      "nivel": 9,
+      "pv": "7d8+14",
+      "defensa": 16,
+      "iniciativa": 1,
+      "salvacion": 4,
+      "ataquesPorTurno": 2,
+      "ataques": [
+        {
+          "nombre": "Alabarda",
+          "alcance": "cuerpo",
+          "ataque": 6,
+          "dano": "1d10+3",
+          "tipoDano": "cortante"
+        },
+        {
+          "nombre": "Ballesta pesada",
+          "alcance": "distancia",
+          "ataque": 6,
+          "dano": "1d10+2",
+          "tipoDano": "perforante"
+        }
+      ],
+      "comportamiento": "cuerpo",
+      "xp": 1400,
+      "botin": {
+        "oro": "5d10",
+        "objeto": 0.4
+      },
+      "descripcion": "Armadura completa y entrenamiento de verdad. Las ciudades grandes los pagan bien."
+    },
+    {
+      "id": "caballero_guardia",
+      "nombre": "Caballero de la guardia",
+      "tipo": "humanoide",
+      "nivel": 14,
+      "pv": "10d10+20",
+      "defensa": 18,
+      "iniciativa": 1,
+      "salvacion": 6,
+      "ataquesPorTurno": 2,
+      "ataques": [
+        {
+          "nombre": "Mandoble",
+          "alcance": "cuerpo",
+          "ataque": 9,
+          "dano": "2d6+4",
+          "tipoDano": "cortante"
+        }
+      ],
+      "comportamiento": "cuerpo",
+      "jefe": true,
+      "xp": 3500,
+      "botin": {
+        "oro": "8d10",
+        "objeto": 0.6,
+        "rareza": "rara"
+      },
+      "descripcion": "Juró defender la ciudad cuando todavía había dioses que lo escucharan. Lo sigue haciendo."
     }
   ]
 }

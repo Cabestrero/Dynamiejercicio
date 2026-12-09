@@ -19,6 +19,7 @@ import { recibirObjeto, tirarObjeto, ranuraDe, buscarObjeto } from './inventario
 import { objetoBasico, valorObjeto, nombreObjeto } from './objetos.js';
 import { iniciarCombate } from './combate.js';
 import { anotarHecho } from './relato.js';
+import { factorTrato, proscritoHasta } from './trato.js';
 
 // ── Geometría de hexágonos ────────────────────────────────────
 
@@ -317,7 +318,11 @@ export function radioVista(mapa, x, y, c) {
 
 function revelar(estado, mapa, c) {
   const { x, y } = estado.mundo.posicion;
-  const radio = radioVista(mapa, x, y, c);
+  revelarZona(estado, mapa, x, y, radioVista(mapa, x, y, c));
+}
+
+/** Marca como descubiertas las casillas a `radio` o menos de (x, y) (p. ej. por un rumor). */
+export function revelarZona(estado, mapa, x, y, radio) {
   const d = descubiertas(estado, mapa);
   for (let j = Math.max(0, y - radio); j <= Math.min(mapa.alto - 1, y + radio); j++) {
     for (let i = Math.max(0, x - radio - 1); i <= Math.min(mapa.ancho - 1, x + radio + 1); i++) {
@@ -550,14 +555,16 @@ function exigirServicio(estado, servicio, c) {
   exigirEnMapa(estado);
   const l = lugarActual(estado, c);
   if (!l || !(c.tiposLugar[l.tipo].servicios ?? []).includes(servicio)) throw new Error('Aquí no hay ese servicio');
+  const hasta = proscritoHasta(estado, l.id);
+  if (hasta) throw new Error(`La guardia de ${l.nombre} te busca: nadie te atenderá aquí hasta el día ${hasta}`);
   return l;
 }
 
-const precioLocal = (estado, base, c) => Math.max(1, Math.ceil(base * c.continentes[estado.mundo.continente].precios));
+const precioLocal = (estado, base, c, factor = 1) => Math.max(1, Math.ceil(base * c.continentes[estado.mundo.continente].precios * factor));
 
 export function precioPosada(estado, c) {
   const l = lugarActual(estado, c);
-  return l ? precioLocal(estado, c.tiposLugar[l.tipo].posada ?? 0, c) : null;
+  return l ? precioLocal(estado, c.tiposLugar[l.tipo].posada ?? 0, c, factorTrato(estado, l.id, 'posada', c)) : null;
 }
 
 export function descansarEnPosada(estado, c) {
@@ -602,9 +609,10 @@ export function tienda(estado, c) {
   if (t.equipo) {
     for (const o of Object.values(c.objetos)) if (['arma', 'armadura', 'escudo'].includes(o.tipo)) ids.push(o.id);
   }
+  const factor = factorTrato(estado, l.id, 'mercado', c);
   return ids.map((id) => {
     const o = objetoBasico(id, c);
-    return { id, nombre: c.objetos[id].nombre, tipo: c.objetos[id].tipo, precio: precioLocal(estado, valorObjeto(o, c), c) };
+    return { id, nombre: c.objetos[id].nombre, tipo: c.objetos[id].tipo, precio: precioLocal(estado, valorObjeto(o, c), c, factor) };
   });
 }
 
@@ -641,12 +649,14 @@ export function viajesEnBarco(estado, c) {
   const l = lugarActual(estado, c);
   if (!l || !(c.tiposLugar[l.tipo].servicios ?? []).includes('barco')) return [];
   const aqui = c.ordenContinentes.indexOf(estado.mundo.continente);
+  const factor = factorTrato(estado, l.id, 'barco', c);
   return c.ordenContinentes.filter((id) => id !== estado.mundo.continente).map((id) => {
     const def = c.continentes[id];
     const dias = c.reglas.mundo.barcoDias + Math.abs(c.ordenContinentes.indexOf(id) - aqui);
+    const precio = Math.max(1, Math.ceil(def.pasaje * factor));
     return {
-      id, nombre: def.nombre, apodo: def.apodo, nivel: def.nivel, dias, precio: def.pasaje,
-      motivo: estado.jugador.oro < def.pasaje ? `Necesitas ${def.pasaje} de oro` : null,
+      id, nombre: def.nombre, apodo: def.apodo, nivel: def.nivel, dias, precio,
+      motivo: estado.jugador.oro < precio ? `Necesitas ${precio} de oro` : null,
       peligroso: estado.jugador.nivel < def.nivel[0],
     };
   });
@@ -699,6 +709,7 @@ export function describirLugar(estado, l, c) {
   return {
     ...l, tipoNombre: tipo.nombre, simbolo: tipo.simbolo, servicios: tipo.servicios ?? [], explorable: Boolean(tipo.explorable),
     seguro: Boolean(tipo.seguro), descripcion: tipo.descripcion, visitado: info.visitado, despejado: info.despejado,
+    proscrito: proscritoHasta(estado, l.id),
   };
 }
 

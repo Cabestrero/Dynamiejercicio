@@ -15,18 +15,7 @@
 import { construirPrompt } from './contexto.js';
 import { limpiarNarracion } from './validar.js';
 import { fijarNarracion } from '../sistemas/relato.js';
-
-const SIN_PERMISO = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'];
-
-function explicarError(e) {
-  const code = e?.code ?? 'upstream_error';
-  if (SIN_PERMISO.includes(code)) return { apagar: true, texto: 'Claude no tiene permiso para narrar en esta partida: se narra con plantillas.' };
-  if (code === 'rate_limited') return { texto: 'Claude está ocupado o has llegado a tu límite de uso. Prueba más tarde con «Narrar».' };
-  if (code === 'session_expired') return { texto: 'Tu sesión de Claude ha caducado: vuelve a entrar y pulsa «Narrar».' };
-  if (code === 'refused' || code === 'empty_completion') return { texto: 'Claude no ha narrado esta escena: se muestra la versión de plantillas.' };
-  if (code === 'cancelled') return { texto: '' };
-  return { texto: 'Falló la conexión con Claude. Puedes reintentarlo con «Narrar».' };
-}
+import { explicarError } from './errores.js';
 
 /**
  * obtenerSample(): promesa con la función `sample` de la plataforma o null.

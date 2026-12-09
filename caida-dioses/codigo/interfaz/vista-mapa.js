@@ -138,6 +138,10 @@ export function montarVistaMapa({ contenedor, catalogo: c, juego, eventos, autog
       d ? h('p', {}, d.descripcion) : h('p', {}, t.descripcion ?? ''),
     ];
     if (d?.tipo === 'santuario') partes.push(h('p', { class: 'lore' }, def.santuario));
+    if (d?.proscrito) {
+      partes.push(h('p', { class: 'mensaje mal' }, `La guardia te busca: hasta el día ${d.proscrito} nadie te atenderá aquí. Márchate y vuelve cuando se calmen las cosas.`));
+      return h('section', { class: 'inv-bloque aqui', id: 'aqui' }, partes);
+    }
     const acciones = [];
     if (d?.servicios.includes('posada')) {
       const precio = precioPosada(estado, c);

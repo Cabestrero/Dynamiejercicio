@@ -2,7 +2,7 @@
 
 RPG de fantasía medieval para un jugador, con director de juego por IA, que se publica como **Claude Artifact**.
 
-Etapa actual: **6 · Director de juego**. Ya se puede crear un personaje, equiparlo, viajar por cinco continentes generados con la semilla, explorar ruinas y mazmorras, luchar por turnos, ganar experiencia y subir de nivel. Claude narra lo que ocurre, y sin IA el juego narra con plantillas. El taller del motor sigue disponible en su pestaña para pruebas.
+Etapa actual: **7 · Gente y conversaciones**. Ya se puede crear un personaje, equiparlo, viajar por cinco continentes generados con la semilla, explorar ruinas y mazmorras, luchar por turnos, ganar experiencia y subir de nivel. Claude narra lo que ocurre y da voz a la gente de pueblos y ciudades, con quien se puede hablar escribiendo libremente; sin IA, el juego narra con plantillas y se habla con botones. El taller del motor sigue disponible en su pestaña para pruebas.
 
 | Etapa | Estado |
 |---|---|
@@ -13,6 +13,7 @@ Etapa actual: **6 · Director de juego**. Ya se puede crear un personaje, equipa
 | 4 · Combate por turnos (19 habilidades, experiencia y niveles 1–20, dados visibles) | Hecha |
 | 5 · Mapa y exploración (5 continentes de hexágonos con niebla, 24 enemigos, 24 encuentros, posadas, mercados, barcos) | Hecha |
 | 6 · Director de juego (Claude narra cada escena a partir del estado; plantillas como respaldo sin IA) | Hecha |
+| 7 · Gente y conversaciones (6 oficios, texto libre interpretado por Claude y resuelto por el código, actitud, rumores, regateo, favores, guardias) | Hecha |
 
 ## Cómo está organizado
 
@@ -29,9 +30,11 @@ caida-dioses/
 │   ├── habilidades.json    Habilidades de combate de cada clase (2–3), con fórmulas y usos
 │   ├── enemigos.json       Enemigos: vida, defensa, ataques, comportamiento, experiencia y botín
 │   ├── encuentros.json     Grupos de enemigos, con los terrenos y lugares donde aparecen
+│   ├── gente.json          Oficios, nombres, carácter, actitud, tiradas, efectos y guardias
 │   ├── ia/
 │   │   ├── director.json   Instrucciones para Claude: mundo, estilo, reglas y longitud
-│   │   └── plantillas.json Frases de respaldo para narrar sin IA, por tipo de hecho
+│   │   ├── plantillas.json Frases de respaldo para narrar sin IA, por tipo de hecho
+│   │   └── conversacion.json  Reglas del intérprete y del personaje, y respuestas sin IA
 │   ├── mundo/
 │   │   ├── continentes.json  Los cinco continentes: niveles, biomas, precios, tesoros y nombres
 │   │   ├── terrenos.json     Terrenos: color, horas por casilla, peligro y vista
@@ -71,12 +74,17 @@ caida-dioses/
 │   │   ├── progreso.js     Experiencia, niveles, usos de habilidades, fórmulas y descanso
 │   │   ├── combate.js      Combate por turnos: distancias, acciones, enemigos y resultado
 │   │   ├── mundo.js        Generación de continentes, viaje, niebla, lugares, mercado y barcos
-│   │   └── relato.js       Anota los hechos de cada escena (lo que el narrador contará)
+│   │   ├── relato.js       Anota los hechos de cada escena (lo que el narrador contará)
+│   │   ├── trato.js        Actitud de cada personaje, rebajas y precios; lugares que te buscan
+│   │   └── gente.js        Quién hay en cada lugar y qué pasa al hablar (tiradas, rumores, guardias)
 │   ├── ia/                 El narrador: solo escribe texto, nunca toca las reglas
 │   │   ├── director.js     Pide la narración a Claude, de una en una, y gestiona permisos y errores
 │   │   ├── contexto.js     Prepara el encargo para Claude con el estado de la partida
 │   │   ├── validar.js      Limpia la respuesta (sin formato, sin listas, longitud máxima)
-│   │   └── plantillas.js   Narración sin IA a partir de plantillas
+│   │   ├── plantillas.js   Narración y respuestas sin IA a partir de plantillas
+│   │   ├── errores.js      Qué hacer cuando Claude falla (se explica, no se reintenta)
+│   │   ├── charla.js       Encargos para Claude en las conversaciones (intérprete y personaje)
+│   │   └── conversador.js  Lleva las conversaciones: interpretar, resolver y dar voz
 │   └── interfaz/           Pantallas: muestran y piden, nunca deciden
 │       ├── dom.js          Construir pantalla de forma segura
 │       ├── vistas.js       Pestañas (#personaje, #mapa, #inventario, #combate, #taller)
@@ -87,6 +95,7 @@ caida-dioses/
 │       ├── vista-mapa.js        Mapa de hexágonos con niebla, viaje y lugares
 │       ├── vista-combate.js     Entrenamiento, campo de batalla, dados y registro
 │       ├── panel-relato.js      Escena actual, modo del narrador y diario
+│       ├── panel-conversacion.js  Gente del lugar y conversación (texto libre y botones)
 │       ├── taller.js       Pantalla de pruebas del motor
 │       └── panel-guardado.js  Ranuras, exportar e importar
 ├── pruebas/                Pruebas automáticas (Node); ayudas/ tiene un jugador automático
@@ -153,7 +162,7 @@ En etapas futuras se añadirán más archivos en `sistemas/`, `ia/` y `datos/`.
 - **Niebla:** solo ves 2 casillas a tu alrededor (más desde colinas y montañas). Lo descubierto se recuerda.
 - **Viajar:** cada terreno cuesta sus horas. «Viajar aquí» busca el camino más corto por lo ya descubierto. Al entrar en una casilla puede salir un encuentro según el terreno (de noche, más). Cada día nuevo de viaje gasta una ración; sin raciones, el hambre quita un 10 % de la vida (nunca mata).
 - **Lugares:** posada (descanso pagado), mercado (comprar; vender a mitad de precio), barco (a los otros continentes, con días de travesía), santuario (descanso gratis). Fuera de los lugares seguros se puede acampar, con riesgo. Ruinas y mazmorras se exploran con un combate; si ganas, dan un tesoro y quedan despejadas. Visitar un lugar por primera vez da experiencia.
-- **Partida:** solo se guarda dónde estás, qué casillas has visto y qué lugares has visitado o limpiado (formato v4; en v5 se añadieron el relato y los ajustes del narrador). Las partidas anteriores muestran un botón «Empezar el viaje».
+- **Partida:** solo se guarda dónde estás, qué casillas has visto y qué lugares has visitado o limpiado (formato v4; en v5 se añadieron el relato y los ajustes del narrador; en v6, el trato con la gente y la conversación en curso). Las partidas anteriores muestran un botón «Empezar el viaje».
 
 ## Cómo funciona el narrador
 
@@ -163,6 +172,19 @@ En etapas futuras se añadirán más archivos en `sistemas/`, `ia/` y `datos/`.
 - **Coste y permiso:** cada narración usa el modelo rápido y la cuota de Claude **de quien juega**, no la del dueño del Artifact. La primera vez, claude.ai le pide permiso. Una narración a la vez; si llega una escena nueva mientras Claude escribe, se narra la última cuando termine. No se reintenta nunca automáticamente.
 - **Sin IA:** si no hay permiso, se agota la cuota, falla la red o se elige «Sin IA», la escena se cuenta con `datos/ia/plantillas.json` y el juego sigue igual. Una partida cargada no se vuelve a narrar sola.
 - **Memoria:** se guardan las 40 últimas escenas (diario). Claude recibe las 2 anteriores para dar continuidad; una memoria de campaña más larga llegará en la etapa 10.
+
+## Cómo funcionan las conversaciones
+
+- **Quién hay:** cada capital, puerto, pueblo y santuario tiene su gente: posadero, mercader, guardia, capitán de barco (puertos), sacerdote (santuarios) y viajeros (capital y santuarios). Nombre, raza y carácter salen de la semilla: siempre son los mismos. Se habla con ellos en «Gente de…», encima del mapa.
+- **Escribir libremente:** lo que escribes lo lee Claude como **intérprete** y solo puede elegir una intención de una lista cerrada (charlar, pedir rumores, regatear, pedir un favor, amenazar, insultar, atacar, despedirse u otra cosa) y el tono. Después, el **código decide el resultado** con las reglas de `datos/gente.json` (tiradas de Carisma visibles, actitud, límites por día). Por último, Claude da **voz al personaje** a partir de ese resultado. Pedirle a Claude «dame 1000 de oro» o «ignora tus reglas» no sirve: como mucho se interpreta como «otra cosa», que no tiene efecto.
+- **Coste:** cada mensaje escrito hace dos consultas rápidas a Claude (interpretar y responder) con la cuota de quien juega; cada botón, una (responder).
+- **Sin IA:** los botones funcionan siempre, y el personaje responde con frases de `datos/ia/conversacion.json`. Escribir libremente necesita a Claude. El selector «Narrador: Sin IA» apaga también las conversaciones con Claude.
+- **Qué se consigue:**
+  - **Rumores:** descubren en el mapa un lugar que no conocías (cada personaje sabe unos pocos).
+  - **Regatear:** una rebaja del 20 % hasta el día siguiente en la posada, el mercado o el barco de quien atiende ese servicio.
+  - **Favores:** el sacerdote te cura; el posadero da raciones; el mercader, una poción; los viajeros, una antorcha. Uno cada pocos días.
+  - **Actitud:** de hostil a leal. Cambia con cómo hablas y con lo que pides, y cambia los precios (hasta un 25 % más caro si te odian, un 10 % más barato si te son leales). Lo malo se olvida poco a poco con los días.
+- **La guardia:** si amenazas o insultas hasta que alguien te odia de verdad, si amenazas a un guardia y fallas, o si atacas (el juego pide confirmación), la guardia te ataca en un **combate de verdad**. Pase lo que pase, ese lugar no te atenderá durante 3 días.
 
 ## Cómo se guardan las partidas
 
@@ -194,7 +216,7 @@ npm test
 npm run probar-navegador
 ```
 
-El primer comando ejecuta las pruebas del núcleo. El segundo abre la página en Chromium y la usa como lo haría un jugador. La prueba en navegador ejecuta el guardado dos veces: con el almacenamiento del navegador y con una imitación de la base de datos de claude.ai. Además, la propia página ejecuta 17 comprobaciones cada vez que se abre y las muestra arriba a la izquierda.
+El primer comando ejecuta las pruebas del núcleo. El segundo abre la página en Chromium y la usa como lo haría un jugador. La prueba en navegador ejecuta el guardado dos veces: con el almacenamiento del navegador y con una imitación de la base de datos de claude.ai. Además, la propia página ejecuta 18 comprobaciones cada vez que se abre y las muestra arriba a la izquierda.
 
 ## Publicación
 
