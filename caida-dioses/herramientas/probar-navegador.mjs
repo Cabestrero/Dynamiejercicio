@@ -308,6 +308,8 @@ try {
     comprobar(/Victoria|Derrota/.test(resultado), `[combate] el combate termina: ${resultado}`);
     if (/Victoria/.test(resultado)) comprobar(/Experiencia: \+30/.test(await p.textContent('#resultado-combate')), '[combate] tres ratas dan 30 de experiencia');
     comprobar(/vulnerable|resiste|Impactas|Fallas/.test(await p.textContent('#registro-combate')), '[combate] el registro detalla cada tirada');
+    comprobar(await p.locator('#registro-combate .dado.d20').count() > 0, '[combate] el registro dibuja los d20 tirados');
+    comprobar(await p.locator('#ultima-tirada .dado').count() > 0, '[combate] se ve la última tirada en grande');
     if (capturas) await p.screenshot({ path: `${capturas}/combate.png`, fullPage: true });
     await p.click('#cerrar-combate');
     await p.waitForSelector('.encuentros');

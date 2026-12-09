@@ -56,8 +56,46 @@ const estadoDe = (l, id) => l.estados.find((e) => e.id === id) ?? null;
 const bonoDefensa = (l) => l.estados.filter((e) => e.valor && ESTADOS[e.id]?.defensa).reduce((s, e) => s + e.valor, 0);
 const conSigno = (v) => (v >= 0 ? `+ ${v}` : `− ${Math.abs(v)}`);
 
+// ── Dados visibles ────────────────────────────────────────────
+// Mientras se resuelve una acción, cada dado tirado se apunta en la
+// «bandeja»; la siguiente línea del registro se lleva esos dados, así
+// la pantalla puede dibujarlos junto a lo que pasó.
+let bandeja = null;
+const MAX_DADOS_LINEA = 40;
+
+/** Envuelve el azar de la partida para apuntar cada dado que sale. */
+function conBandeja(azar) {
+  return {
+    ...azar,
+    dado(caras) {
+      const v = azar.dado(caras);
+      bandeja?.push({ c: caras, v });
+      return v;
+    },
+    tirar(expresion) {
+      const t = azar.tirar(expresion);
+      const caras = Number(/d(\d+)/.exec(t.expresion)?.[1]);
+      if (bandeja) for (const v of t.tiradas) bandeja.push({ c: caras, v });
+      return t;
+    },
+  };
+}
+
+/** Ejecuta `fn` apuntando los dados (y deja la bandeja vacía al salir). */
+function conDados(azar, fn) {
+  const anterior = bandeja;
+  bandeja = [];
+  try {
+    return fn(conBandeja(azar));
+  } finally {
+    bandeja = anterior;
+  }
+}
+
 function anotar(k, texto, clase = '') {
-  k.registro.push({ ronda: k.ronda, texto, clase });
+  const linea = { ronda: k.ronda, texto, clase };
+  if (bandeja?.length) linea.dados = bandeja.splice(0).slice(0, MAX_DADOS_LINEA);
+  k.registro.push(linea);
   if (k.registro.length > MAX_REGISTRO) k.registro.splice(0, k.registro.length - MAX_REGISTRO);
 }
 
@@ -80,13 +118,12 @@ function descontar(l, momento) {
 
 /** d20 con ventaja / desventaja (si hay ambas, se anulan). */
 function tirarD20(azar, ventaja, desventaja) {
-  if (ventaja && !desventaja) {
+  if (ventaja !== desventaja) {
     const a = azar.dado(20); const b = azar.dado(20);
-    return { valor: Math.max(a, b), texto: `d20 con ventaja (${a}, ${b})` };
-  }
-  if (desventaja && !ventaja) {
-    const a = azar.dado(20); const b = azar.dado(20);
-    return { valor: Math.min(a, b), texto: `d20 con desventaja (${a}, ${b})` };
+    const valor = ventaja ? Math.max(a, b) : Math.min(a, b);
+    // Marca como descartado el dado que no cuenta.
+    if (bandeja?.length >= 2) bandeja[bandeja.length - (a === valor ? 1 : 2)].x = true;
+    return { valor, texto: `d20 con ${ventaja ? 'ventaja' : 'desventaja'} (${a}, ${b})` };
   }
   const v = azar.dado(20);
   return { valor: v, texto: `d20 (${v})` };
@@ -158,7 +195,16 @@ function anotarCaida(k, objetivo, r) {
 
 // ── Inicio ────────────────────────────────────────────────────
 
-export function iniciarCombate(estado, encuentroId, azar, c) {
+export function iniciarCombate(estado, encuentroId, azar, c, opciones = {}) {
+  return conDados(azar, (az) => iniciar(estado, encuentroId, az, c, opciones));
+}
+
+/**
+ * opciones.origen: de dónde viene la pelea ('mapa', 'lugar'…), para volver allí.
+ * opciones.alGanar: { lugar, tesoro } → al ganar se marca el lugar como
+ * despejado y se entrega un tesoro de esa rareza mínima.
+ */
+function iniciar(estado, encuentroId, azar, c, { origen = null, alGanar = null } = {}) {
   const j = estado.jugador;
   if (!j) throw new Error('No hay personaje');
   if (estado.combate) throw new Error('Ya hay un combate en curso');
@@ -196,9 +242,10 @@ export function iniciarCombate(estado, encuentroId, azar, c) {
 
   estado.combate = {
     encuentro: encuentroId, nombre: enc.nombre, ronda: 1, turno: 0, orden, luchadores,
-    recursos: null, registro: [], resultado: null,
+    recursos: null, registro: [], resultado: null, origen, alGanar,
   };
   const k = estado.combate;
+  bandeja.length = 0; // la vida de los enemigos y la iniciativa no se muestran como dados
   anotar(k, enc.descripcion, 'info');
   if ((enc.distancia ?? 'lejos') === 'cuerpo') anotar(k, '¡Te sorprenden encima de ti!', 'mal');
   anotar(k, `Iniciativa: ${textos.join(', ')}.`, 'info');
@@ -539,6 +586,10 @@ export function opcionesJugador(estado, c) {
 
 /** Ejecuta una acción del jugador; si no le queda nada útil, pasa el turno. */
 export function actuar(estado, a, azar, c) {
+  return conDados(azar, (az) => actuarConDados(estado, a, az, c));
+}
+
+function actuarConDados(estado, a, azar, c) {
   const motivo = comprobarAccion(estado, a, c);
   if (motivo) throw new Error(motivo);
   const k = estado.combate;

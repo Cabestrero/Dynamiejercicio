@@ -14,11 +14,22 @@ import {
 } from '../sistemas/combate.js';
 import { habilidadesDe, usosMaximos, usosRestantes, progresoNivel, descansar } from '../sistemas/progreso.js';
 
+/** Un dado dibujado: forma según sus caras, dorado si es 20 natural, rojo si es 1. */
+export function dibujarDado(d, { grande = false } = {}) {
+  const clases = ['dado', `d${d.c}`];
+  if (grande) clases.push('grande');
+  if (d.c === 20 && d.v === 20) clases.push('critico');
+  if (d.c === 20 && d.v === 1) clases.push('pifia');
+  if (d.x) clases.push('descartado');
+  return h('span', { class: clases.join(' '), title: `d${d.c}: ${d.v}${d.x ? ' (no cuenta)' : ''}` }, h('b', {}, String(d.v)));
+}
+
 const NOMBRE_RESULTADO = { victoria: '¡Victoria!', derrota: 'Derrota', huida: 'Has escapado' };
 
 export function montarVistaCombate({ contenedor, catalogo: c, juego, eventos, autoguardado }) {
   let seleccion = null;
   let aviso = { texto: '', clase: '' };
+  let lineasVistas = 0; // para saber qué tiradas son nuevas y animarlas
 
   function hacer(descripcion, fn) {
     try {
@@ -186,7 +197,20 @@ export function montarVistaCombate({ contenedor, catalogo: c, juego, eventos, au
     const registro = h('section', { class: 'inv-bloque registro-combate' },
       h('h3', {}, 'Lo que ha pasado'),
       h('ol', { reversed: true, id: 'registro-combate' },
-        k.registro.slice(-80).reverse().map((x) => h('li', { class: x.clase }, x.texto))));
+        k.registro.slice(-80).reverse().map((x) => h('li', { class: x.clase },
+          x.dados ? h('span', { class: 'dados-linea' }, x.dados.map((d) => dibujarDado(d))) : null,
+          x.texto))));
+
+    // Tirada destacada: la última con dados (si es nueva, se anima).
+    if (k.registro.length < lineasVistas) lineasVistas = 0; // combate nuevo
+    const nuevas = k.registro.slice(lineasVistas).filter((x) => x.dados);
+    const destacada = nuevas.find((x) => x.clase === 'jugador') ?? nuevas.at(-1) ?? [...k.registro].reverse().find((x) => x.dados);
+    const esNueva = nuevas.includes(destacada);
+    lineasVistas = k.registro.length;
+    const tirada = destacada ? h('section', { class: `inv-bloque tirada${esNueva ? ' nueva' : ''}`, id: 'ultima-tirada', 'aria-live': 'polite' },
+      h('h3', {}, 'Última tirada'),
+      h('div', { class: 'dados-grandes' }, destacada.dados.map((d) => dibujarDado(d, { grande: d.c === 20 }))),
+      h('p', { class: destacada.clase }, destacada.texto)) : null;
 
     contenedor.replaceChildren(...[
       h('header', { class: 'inv-cabecera' },
@@ -195,7 +219,7 @@ export function montarVistaCombate({ contenedor, catalogo: c, juego, eventos, au
       orden,
       aviso.texto ? h('p', { class: `mensaje ${aviso.clase}`, role: 'status', id: 'mensaje-combate' }, aviso.texto) : null,
       campo,
-      h('div', { class: 'combate-inferior' }, panel, registro),
+      h('div', { class: 'combate-inferior' }, h('div', { class: 'columna-acciones' }, tirada, panel), registro),
     ].filter(Boolean));
   }
 
@@ -235,7 +259,12 @@ export function montarVistaCombate({ contenedor, catalogo: c, juego, eventos, au
     else dibujarPreparacion(estado);
   }
 
-  eventos.escuchar('estado:reemplazado', () => { seleccion = null; aviso = { texto: '', clase: '' }; dibujar(); });
+  eventos.escuchar('estado:reemplazado', () => {
+    seleccion = null;
+    aviso = { texto: '', clase: '' };
+    lineasVistas = juego.leer().combate?.registro.length ?? 0; // al cargar, no animar lo ya pasado
+    dibujar();
+  });
   eventos.escuchar('estado:cambiado', dibujar);
   dibujar();
 }

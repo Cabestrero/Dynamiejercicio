@@ -284,3 +284,22 @@ test('dificultad razonable: en su nivel máximo recomendado se gana a menudo', (
     assert.ok(t >= 0.6, `${enc}: solo se gana el ${Math.round(t * 100)} %`);
   }
 });
+
+test('cada tirada queda en el registro con sus dados', () => {
+  const { e, azar } = partida('picaro', { semilla: 9 });
+  iniciarCombate(e, 'bandidos', azar, c);
+  jugarHastaElFinal(e, azar);
+  const conDados = e.combate.registro.filter((r) => r.dados);
+  assert.ok(conDados.length > 3, 'hay líneas con dados');
+  for (const r of conDados) {
+    assert.ok(r.dados.length >= 1 && r.dados.length <= 40);
+    for (const d of r.dados) assert.ok(Number.isInteger(d.v) && d.v >= 1 && d.v <= d.c, `dado válido ${JSON.stringify(d)}`);
+  }
+  assert.ok(conDados.some((r) => r.dados.some((d) => d.c === 20)), 'se ven tiradas de d20');
+  const iniciativa = e.combate.registro.find((r) => /Iniciativa/.test(r.texto));
+  assert.ok(iniciativa, 'línea de iniciativa');
+  // Con ventaja, uno de los dos d20 aparece descartado (el ataque furtivo da ventaja).
+  const dobles = conDados.filter((r) => r.dados.filter((d) => d.c === 20).length === 2 && /Impactas|Fallas|crítico/i.test(r.texto));
+  for (const r of dobles) assert.equal(r.dados.filter((d) => d.x).length, 1);
+  assert.deepEqual(validarEstado(e), []);
+});
