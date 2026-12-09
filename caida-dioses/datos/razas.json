@@ -1,0 +1,81 @@
+{
+  "lista": [
+    {
+      "id": "humano",
+      "nombre": "Humano",
+      "plural": "Humanos",
+      "resumen": "Los que siguieron adelante cuando el cielo enmudeció.",
+      "trasfondo": "Cuando los dioses cayeron, los humanos fueron los primeros en dejar de esperar respuestas. Levantaron reinos sobre templos vacíos y aprendieron a vivir sin milagros. Son tercos, adaptables y numerosos.",
+      "tamano": "mediano",
+      "bonos": { "fue": 1, "con": 1, "car": 1 },
+      "rasgos": [
+        { "nombre": "Terquedad de superviviente", "descripcion": "Sin dones especiales, pero mejoras repartidas en tres atributos." }
+      ]
+    },
+    {
+      "id": "elfo",
+      "nombre": "Elfo",
+      "plural": "Elfos",
+      "resumen": "Recuerdan cuando los dioses caminaban entre ellos.",
+      "trasfondo": "Los elfos más viejos vieron a los dioses en persona y no han perdonado su caída. Viven en el duelo de una edad perdida, guardando secretos que los jóvenes reinos humanos ni sospechan.",
+      "tamano": "mediano",
+      "bonos": { "des": 2, "int": 1, "con": -1 },
+      "rasgos": [
+        { "nombre": "Sentidos agudos", "descripcion": "+1 a la iniciativa.", "efectos": [{ "tipo": "iniciativa", "valor": 1 }] },
+        { "nombre": "Memoria antigua", "descripcion": "Recuerdos de la edad de los dioses que a veces afloran (servirá en conversaciones y misiones)." }
+      ]
+    },
+    {
+      "id": "enano",
+      "nombre": "Enano",
+      "plural": "Enanos",
+      "resumen": "Forjaron las cadenas que derribaron a los dioses.",
+      "trasfondo": "Dicen las sagas enanas que fueron sus herreros quienes forjaron las cadenas de la caída. Unos lo cuentan con orgullo y otros con vergüenza. Todos cargan con ello.",
+      "tamano": "mediano",
+      "bonos": { "con": 2, "fue": 1, "car": -1 },
+      "rasgos": [
+        { "nombre": "Robustez", "descripcion": "+1 punto de vida por nivel.", "efectos": [{ "tipo": "pv_por_nivel", "valor": 1 }] },
+        { "nombre": "Culpa de la forja", "descripcion": "Los fieles de los dioses caídos desconfían de los enanos (afectará a las relaciones con facciones)." }
+      ]
+    },
+    {
+      "id": "mediano",
+      "nombre": "Mediano",
+      "plural": "Medianos",
+      "resumen": "Nadie les prestó atención, ni siquiera los dioses.",
+      "trasfondo": "Los medianos nunca tuvieron templos grandes ni dioses propios, y la caída apenas cambió sus vidas. Precisamente por eso se mueven por el mundo nuevo con una calma que otros envidian.",
+      "tamano": "pequeño",
+      "bonos": { "des": 2, "car": 1, "fue": -1 },
+      "rasgos": [
+        { "nombre": "Escurridizo", "descripcion": "+1 a la defensa.", "efectos": [{ "tipo": "defensa", "valor": 1 }] },
+        { "nombre": "Pequeño", "descripcion": "Tamaño pequeño: más difícil de ver, pero las armas pesadas le resultan torpes (etapa 3)." }
+      ]
+    },
+    {
+      "id": "cenizo",
+      "nombre": "Hijo de la Ceniza",
+      "plural": "Hijos de la Ceniza",
+      "resumen": "Nacidos donde cayó un dios. La gente los llama «cenizos».",
+      "trasfondo": "Allí donde un dios se estrelló contra el mundo, los niños nacen con la piel gris como la ceniza y brasas en los ojos. Llevan un resto del poder divino. El pueblo los considera de mal agüero, y el mote de «cenizo» no es cariñoso.",
+      "tamano": "mediano",
+      "bonos": { "car": 2, "fue": 1, "sab": -1 },
+      "rasgos": [
+        { "nombre": "Brasa divina", "descripcion": "Resistencia al fuego (se aplicará en el combate, etapa 4)." },
+        { "nombre": "Mal agüero", "descripcion": "Muchos desconfían de ellos al verlos (afectará a las conversaciones)." }
+      ]
+    },
+    {
+      "id": "eco",
+      "nombre": "Eco",
+      "plural": "Ecos",
+      "resumen": "Formados con la última plegaria que oyeron los dioses.",
+      "trasfondo": "Los ecos no nacen: aparecen, pálidos y algo translúcidos, en los templos abandonados. Son la última plegaria que los dioses oyeron antes de caer, hecha carne. No recuerdan quién rezó por ellos, y buscan saberlo.",
+      "tamano": "mediano",
+      "bonos": { "sab": 2, "int": 1, "fue": -1 },
+      "rasgos": [
+        { "nombre": "Voz de los muertos", "descripcion": "Puede oír a los espíritus de los lugares sagrados (conversaciones y misiones)." },
+        { "nombre": "Presencia tenue", "descripcion": "+1 a la defensa: cuesta fijar la vista en ellos.", "efectos": [{ "tipo": "defensa", "valor": 1 }] }
+      ]
+    }
+  ]
+}

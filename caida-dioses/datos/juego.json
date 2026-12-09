@@ -1,7 +1,7 @@
 {
   "titulo": "La caída de los dioses",
-  "versionMotor": "0.2.0",
-  "etapa": 1,
-  "nombreEtapa": "Guardado",
+  "versionMotor": "0.3.0",
+  "etapa": 2,
+  "nombreEtapa": "Personaje",
   "semillaPorDefecto": "La caída de los dioses"
 }

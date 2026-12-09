@@ -58,7 +58,7 @@ try {
   pagina.on('pageerror', (e) => erroresConsola.push(e.message));
   await pagina.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' })); // sin red externa en pruebas
 
-  await pagina.goto(url);
+  await pagina.goto(url + '#taller');
   await pagina.waitForSelector('#app[data-listo=si]', { timeout: 10000 });
   const resumen = await pagina.textContent('#resumen-comprobaciones');
   comprobar(/han pasado/.test(resumen), `Comprobaciones: ${resumen}`);
@@ -104,7 +104,7 @@ try {
     const p = await ctx.newPage();
     p.on('pageerror', (e) => erroresConsola.push(`[${modo}] ${e.message}`));
     await p.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
-    await p.goto(url);
+    await p.goto(url + '#taller');
     await p.waitForSelector('#p-guardado[data-almacen]', { timeout: 15000 });
     comprobar(await p.getAttribute('#p-guardado', 'data-almacen') === modo, `[${modo}] almacén elegido: ${modo}`);
     await p.waitForSelector('#ranuras li');
@@ -172,12 +172,102 @@ try {
     await ctx.close();
   }
 
+  // ── Personaje (etapa 2) ─────────────────────────────────────
+  {
+    const ctx = await navegador.newContext({ viewport: { width: 1280, height: 900 } });
+    await ctx.addInitScript(SIMULADOR_NUBE);
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => erroresConsola.push(`[personaje] ${e.message}`));
+    await p.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+    await p.goto(url);
+    await p.waitForSelector('#nueva-partida', { timeout: 15000 });
+    comprobar(await p.isVisible('#personaje') && !(await p.isVisible('#app')), '[personaje] la vista por defecto es Personaje');
+    comprobar(await p.locator('#continuar').count() === 0, '[personaje] sin partidas guardadas no se ofrece Continuar');
+
+    await p.click('#nueva-partida');
+    await p.waitForSelector('.tarjeta[data-id=elfo]');
+    comprobar(await p.isDisabled('#paso-siguiente'), '[personaje] no se avanza sin elegir raza');
+    await p.click('.tarjeta[data-id=elfo]');
+    comprobar(/Memoria antigua/.test(await p.textContent('.explicacion')), '[personaje] elegir raza muestra su trasfondo y rasgos');
+    await p.click('#paso-siguiente');
+    await p.click('.tarjeta[data-id=mago]');
+    comprobar(/Elfo · Mago · nivel 1/.test(await p.textContent('.vista-previa')), '[personaje] la vista previa se construye en vivo');
+    await p.click('#paso-siguiente');
+
+    comprobar(await p.textContent('#puntos-restantes') === '27', '[personaje] empiezan 27 puntos por repartir');
+    for (let i = 0; i < 3; i++) await p.click('tr[data-atributo=int] .mas');
+    comprobar(await p.textContent('#puntos-restantes') === '24', '[personaje] subir Inteligencia a 11 cuesta 3 puntos');
+    comprobar(await p.textContent('tr[data-atributo=int] .final') === '12', '[personaje] 11 + 1 de elfo = 12');
+    comprobar(await p.isDisabled('tr[data-atributo=fue] .menos'), '[personaje] no se puede bajar de 8');
+    await p.click('#reparto-sugerido');
+    comprobar(await p.textContent('#puntos-restantes') === '0', '[personaje] el reparto sugerido gasta los 27 puntos');
+    comprobar(await p.textContent('tr[data-atributo=int] .final') === '16', '[personaje] Inteligencia final 15 + 1 = 16');
+    comprobar(await p.isDisabled('tr[data-atributo=int] .mas'), '[personaje] sin puntos no se puede subir más');
+    await p.click('#paso-siguiente');
+
+    await p.click('#crear-personaje');
+    comprobar(/nombre/.test(await p.textContent('#error-creacion')), '[personaje] sin nombre no se crea y se explica por qué');
+    await p.fill('#nombre-personaje', 'Ithil <b>Valar</b>');
+    await p.click('#crear-personaje');
+    comprobar(/letras/.test(await p.textContent('#error-creacion')), '[personaje] un nombre con símbolos se rechaza');
+    await p.fill('#nombre-personaje', "Ithil d'Aren");
+    await p.click('#crear-personaje');
+    await p.waitForSelector('.ficha-cabecera h3');
+    comprobar(await p.textContent('.ficha-cabecera h3') === "Ithil d'Aren", '[personaje] ficha creada con su nombre');
+    // Elfo mago: CON 14−1=13 (+1) → 6+1 = 7 PV; DES 13+2=15 (+2) → defensa 12; iniciativa +2 +1 Sentidos agudos
+    comprobar(/7 \/ 7/.test(await p.textContent('.vida-texto')), '[personaje] vida 7/7 (d6 + 1 de Constitución)');
+    comprobar(/^Defensa12/.test(await p.textContent('[data-cifra=defensa]')), '[personaje] defensa 12 (10 + 2 de Destreza)');
+    comprobar(/\+3/.test(await p.textContent('[data-cifra=iniciativa] .cifra-valor')), '[personaje] iniciativa +3 (Destreza + Sentidos agudos)');
+    comprobar(/\+5/.test(await p.textContent('[data-cifra=poder] .cifra-valor')), '[personaje] poder mágico +5 (competencia + Inteligencia)');
+    comprobar(/Sentidos agudos/.test(await p.textContent('[data-cifra=iniciativa] .desglose')), '[personaje] cada valor muestra su desglose');
+
+    await p.waitForFunction(() => /al día/.test(document.getElementById('auto-situacion').textContent), null, { timeout: 10000 });
+    if (capturas) await p.screenshot({ path: `${capturas}/ficha.png`, fullPage: true });
+    await p.reload();
+    await p.waitForSelector('#continuar', { timeout: 15000 });
+    comprobar(/Ithil d'Aren/.test(await p.textContent('#continuar')), '[personaje] tras recargar se ofrece «Continuar: Ithil d\'Aren»');
+    await p.click('#continuar');
+    await p.waitForSelector('.ficha-cabecera h3');
+    comprobar(/Elfo · Mago/.test(await p.textContent('.ficha-cabecera p')), '[personaje] continuar recupera el personaje');
+
+    const borrar = p.locator('.acciones-ficha button');
+    await borrar.click();
+    await borrar.click();
+    await p.waitForSelector('.tarjeta[data-id=elfo]');
+    comprobar(true, '[personaje] borrar el personaje vuelve a la creación');
+
+    if (capturas) {
+      const movil = await ctx.newPage();
+      await movil.setViewportSize({ width: 375, height: 800 });
+      await movil.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+      await movil.goto(url);
+      await movil.waitForSelector('#nueva-partida', { timeout: 15000 }); // pestaña nueva: almacenamiento simulado vacío
+      await movil.click('#nueva-partida');
+      await movil.click('.tarjeta[data-id=enano]');
+      await movil.click('#paso-siguiente');
+      await movil.click('.tarjeta[data-id=guerrero]');
+      await movil.click('#paso-siguiente');
+      await movil.click('#reparto-sugerido');
+      const ancho = await movil.evaluate(() => document.documentElement.scrollWidth);
+      comprobar(ancho <= 375, `[personaje] reparto en móvil sin desbordar (${ancho}px)`);
+      await movil.screenshot({ path: `${capturas}/movil-reparto.png`, fullPage: true });
+      await movil.click('#paso-siguiente');
+      await movil.fill('#nombre-personaje', 'Brokk');
+      await movil.click('#crear-personaje');
+      await movil.waitForSelector('.ficha-cabecera h3');
+      const ancho2 = await movil.evaluate(() => document.documentElement.scrollWidth);
+      comprobar(ancho2 <= 375, `[personaje] ficha en móvil sin desbordar (${ancho2}px)`);
+      await movil.screenshot({ path: `${capturas}/movil-ficha.png`, fullPage: true });
+    }
+    await ctx.close();
+  }
+
   if (capturas) {
     await pagina.click('[data-dado=d20]');
     await pagina.screenshot({ path: `${capturas}/escritorio.png`, fullPage: true });
     const movil = await navegador.newPage({ viewport: { width: 375, height: 800 } });
     await movil.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
-    await movil.goto(url);
+    await movil.goto(url + '#taller');
     await movil.waitForSelector('#app[data-listo=si]');
     const ancho = await movil.evaluate(() => document.documentElement.scrollWidth);
     comprobar(ancho <= 375, `En móvil no hay desbordamiento horizontal (${ancho}px)`);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La caída de los dioses</title>
-<meta name="claude:search" content="Taller del motor de un juego de rol de fantasía medieval en desarrollo. Muestra las comprobaciones automáticas del núcleo, una partida de prueba con semilla, tiradas de dados reproducibles, el paso del tiempo, ranuras de guardado con autoguardado, exportación e importación de partidas y un registro de eventos. Pantalla oscura de diagnóstico con paneles, previa a la interfaz final del RPG.">
+<meta name="claude:search" content="Juego de rol de fantasía medieval en desarrollo, para un jugador, ambientado en un mundo donde los dioses han caído. Se crea un personaje en cuatro pasos (raza, clase, reparto de puntos de atributo y nombre) y se consulta su ficha con cada valor desglosado. Incluye guardado de partidas en ranuras con autoguardado, exportar e importar, y un taller del motor con dados y comprobaciones. Pantalla oscura con pestañas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
@@ -36,7 +36,7 @@
   <div class="titulo">
     <p class="etapa" id="etapa">Etapa 0 · Cimientos</p>
     <h1>La caída de los dioses</h1>
-    <p class="lema">Taller del motor. Cada pieza del juego se prueba aquí antes de construir encima de ella.</p>
+    <p class="lema">RPG de fantasía en construcción. Cada pieza del juego se prueba antes de construir encima de ella.</p>
   </div>
   <svg class="emblema" viewBox="0 0 120 120" aria-hidden="true">
     <defs>
@@ -53,9 +53,18 @@
   </svg>
 </header>
 
+<nav class="pestanas" aria-label="Secciones">
+  <a href="#personaje" data-ir="personaje">Personaje</a>
+  <a href="#taller" data-ir="taller">Taller del motor</a>
+</nav>
+
 <div id="avisos" class="avisos" role="alert" aria-live="assertive"></div>
 
-<main id="app" class="band rejilla">
+<section class="band vista-juego" data-vista="personaje" aria-label="Personaje">
+  <div id="personaje"><p class="nota">Preparando el juego…</p></div>
+</section>
+
+<main id="app" class="band rejilla" data-vista="taller" hidden>
   <section class="panel">
     <h2>Comprobaciones del motor</h2>
     <p class="resumen" id="resumen-comprobaciones">Arrancando el motor…</p>
@@ -64,7 +73,7 @@
 
   <section class="panel">
     <h2>Partida de prueba</h2>
-    <dl class="ficha">
+    <dl class="datos-partida">
       <dt>Nombre</dt><dd id="dato-nombre">—</dd>
       <dt>Semilla</dt><dd id="dato-semilla">—</dd>
       <dt>Momento</dt><dd id="dato-momento">—</dd>

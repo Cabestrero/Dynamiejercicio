@@ -63,6 +63,17 @@ export function validarEstado(estado) {
   exigir(estado.azar && Number.isInteger(estado.azar.s), 'Falta el estado del azar');
   exigir(estado.tiempo && Number.isInteger(estado.tiempo.dia) && estado.tiempo.dia >= 1, 'Día no válido');
   exigir(Number.isInteger(estado.tiempo?.hora) && estado.tiempo.hora >= 0 && estado.tiempo.hora < 24, 'Hora no válida');
+  if (estado.jugador !== null) {
+    const j = estado.jugador;
+    const enteroDesde = (v, min) => Number.isInteger(v) && v >= min;
+    exigir(j && typeof j === 'object', 'El jugador no es válido');
+    exigir(typeof j?.nombre === 'string' && j.nombre.length > 0, 'El jugador no tiene nombre');
+    exigir(typeof j?.raza === 'string' && typeof j?.clase === 'string', 'El jugador no tiene raza o clase');
+    exigir(j?.reparto && Object.values(j.reparto).every(Number.isInteger), 'El reparto de atributos no es válido');
+    exigir(enteroDesde(j?.nivel, 1), 'Nivel del jugador no válido');
+    exigir(enteroDesde(j?.experiencia, 0), 'Experiencia del jugador no válida');
+    exigir(enteroDesde(j?.pv, 0), 'Vida del jugador no válida');
+  }
   exigir(estado.mundo && typeof estado.mundo.cambios === 'object', 'Falta mundo.cambios');
   exigir(Array.isArray(estado.cronica), 'La crónica debe ser una lista');
   exigir(estado.facciones && typeof estado.facciones === 'object', 'Faltan las facciones');

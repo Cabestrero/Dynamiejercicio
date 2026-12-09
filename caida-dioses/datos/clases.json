@@ -1,0 +1,76 @@
+{
+  "lista": [
+    {
+      "id": "guerrero", "nombre": "Guerrero",
+      "resumen": "Maestro de las armas, sin necesidad de dioses.",
+      "trasfondo": "Cuando los milagros desaparecieron, lo que quedó fue el acero. Los guerreros son la columna de todos los ejércitos del mundo caído.",
+      "dadoGolpe": 10, "atributosClave": ["fue", "con"], "magia": null,
+      "repartoSugerido": { "fue": 15, "con": 14, "des": 13, "sab": 12, "car": 10, "int": 8 },
+      "armaduras": ["ligeras", "medias", "pesadas", "escudos"], "armas": ["sencillas", "marciales"],
+      "rasgos": [{ "nombre": "Segundo aliento", "descripcion": "Una vez por combate, recupera vida al límite de sus fuerzas (etapa 4)." }]
+    },
+    {
+      "id": "picaro", "nombre": "Pícaro",
+      "resumen": "Sigilo, astucia y un cuchillo en el momento justo.",
+      "trasfondo": "Los templos caídos guardan tesoros que nadie vigila ya. Los pícaros fueron los primeros en entrar a buscarlos.",
+      "dadoGolpe": 8, "atributosClave": ["des", "int"], "magia": null,
+      "repartoSugerido": { "des": 15, "con": 14, "int": 13, "sab": 12, "car": 10, "fue": 8 },
+      "armaduras": ["ligeras"], "armas": ["sencillas", "ligeras"],
+      "rasgos": [{ "nombre": "Ataque furtivo", "descripcion": "Daño extra al atacar a un enemigo desprevenido (etapa 4)." }]
+    },
+    {
+      "id": "mago", "nombre": "Mago",
+      "resumen": "Estudia la magia que quedó suelta tras la caída.",
+      "trasfondo": "Al morir los dioses, su poder se derramó por el mundo. Los magos aprendieron a recogerlo con fórmulas y libros, sin rezar a nadie.",
+      "dadoGolpe": 6, "atributosClave": ["int", "con"], "magia": "int",
+      "repartoSugerido": { "int": 15, "con": 14, "des": 13, "sab": 12, "car": 10, "fue": 8 },
+      "armaduras": [], "armas": ["sencillas"],
+      "rasgos": [{ "nombre": "Libro de conjuros", "descripcion": "Aprende conjuros arcanos y los anota en su libro (etapa 4)." }]
+    },
+    {
+      "id": "sacerdote", "nombre": "Sacerdote",
+      "resumen": "Reza a un dios caído que todavía, a veces, responde.",
+      "trasfondo": "Su dios ha caído, pero no del todo. Cada plegaria es una apuesta: el poder llega, aunque cada vez más débil y más extraño.",
+      "dadoGolpe": 8, "atributosClave": ["sab", "con"], "magia": "sab",
+      "repartoSugerido": { "sab": 15, "con": 14, "fue": 13, "car": 12, "des": 10, "int": 8 },
+      "armaduras": ["ligeras", "medias", "escudos"], "armas": ["sencillas"],
+      "rasgos": [{ "nombre": "Plegaria al dios caído", "descripcion": "Conjuros divinos; el dios elegido marcará la historia (etapas 4 y 9)." }]
+    },
+    {
+      "id": "explorador", "nombre": "Explorador",
+      "resumen": "Guía de los caminos que cambiaron tras la caída.",
+      "trasfondo": "Donde cayeron los dioses, la tierra se retorció: bosques que se mueven, desiertos que antes eran mar. Los exploradores son los únicos que se atreven a cruzarlos.",
+      "dadoGolpe": 10, "atributosClave": ["des", "sab"], "magia": null,
+      "repartoSugerido": { "des": 15, "sab": 14, "con": 13, "fue": 12, "int": 10, "car": 8 },
+      "armaduras": ["ligeras", "medias", "escudos"], "armas": ["sencillas", "marciales"],
+      "rasgos": [{ "nombre": "Rastreador", "descripcion": "Viaja más rápido y encuentra rastros en el mapa (etapa 5)." }]
+    },
+    {
+      "id": "paladin", "nombre": "Paladín",
+      "resumen": "Su poder no viene de un dios, sino de un juramento.",
+      "trasfondo": "Los dioses cayeron, pero los juramentos sobrevivieron. Un paladín jura por un ideal, y es la fuerza de esa promesa lo que obra milagros.",
+      "dadoGolpe": 10, "atributosClave": ["fue", "car"], "magia": "car",
+      "repartoSugerido": { "fue": 15, "car": 14, "con": 13, "sab": 12, "des": 10, "int": 8 },
+      "armaduras": ["ligeras", "medias", "pesadas", "escudos"], "armas": ["sencillas", "marciales"],
+      "rasgos": [{ "nombre": "Juramento", "descripcion": "Elige un ideal; romperlo tiene consecuencias (etapas 7 y 8)." }]
+    },
+    {
+      "id": "bardo", "nombre": "Bardo",
+      "resumen": "Guardián de la memoria de los dioses.",
+      "trasfondo": "Mientras quede alguien que cante sus nombres, los dioses no habrán muerto del todo. Los bardos recorren el mundo para que nadie los olvide, y sus canciones aún guardan algo de su poder.",
+      "dadoGolpe": 8, "atributosClave": ["car", "des"], "magia": "car",
+      "repartoSugerido": { "car": 15, "des": 14, "con": 13, "sab": 12, "int": 10, "fue": 8 },
+      "armaduras": ["ligeras"], "armas": ["sencillas", "ligeras"],
+      "rasgos": [{ "nombre": "Inspiración", "descripcion": "Sus palabras dan ánimo a aliados y abren puertas en las conversaciones (etapas 4 y 7)." }]
+    },
+    {
+      "id": "brujo", "nombre": "Brujo",
+      "resumen": "Pactó con lo que se alimenta de los restos de los dioses.",
+      "trasfondo": "Algo ocupa ahora el lugar de los dioses. Nadie sabe bien qué es, pero ofrece poder a quien firme. Los brujos firmaron.",
+      "dadoGolpe": 8, "atributosClave": ["car", "con"], "magia": "car",
+      "repartoSugerido": { "car": 15, "con": 14, "des": 13, "sab": 12, "int": 10, "fue": 8 },
+      "armaduras": ["ligeras"], "armas": ["sencillas"],
+      "rasgos": [{ "nombre": "Pacto", "descripcion": "Su patrón le da poder... y le pedirá favores (etapas 4 y 8)." }]
+    }
+  ]
+}

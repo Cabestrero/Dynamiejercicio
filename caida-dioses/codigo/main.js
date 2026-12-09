@@ -16,6 +16,9 @@ import { conectarAlmacen } from './guardado/conectar.js';
 import { crearGestorGuardado } from './guardado/ranuras.js';
 import { activarAutoguardado } from './guardado/autoguardado.js';
 import { usarCapacidad } from './plataforma/capacidades.js';
+import { cargarCatalogo } from './datos/catalogo.js';
+import { activarVistas } from './interfaz/vistas.js';
+import { montarVistaPersonaje } from './interfaz/vista-personaje.js';
 
 async function cargarDatos(ruta) {
   const respuesta = await fetch(ruta);
@@ -24,7 +27,8 @@ async function cargarDatos(ruta) {
 }
 
 async function arrancar() {
-  const datos = await cargarDatos('datos/juego.json');
+  const catalogo = await cargarCatalogo((nombre) => cargarDatos(`datos/${nombre}.json`));
+  const datos = catalogo.juego;
 
   const eventos = crearEventos({
     alFallar: (error, nombre) => {
@@ -38,7 +42,8 @@ async function arrancar() {
     eventos,
   });
 
-  const comprobaciones = autocomprobar({ datos });
+  const comprobaciones = autocomprobar({ datos, catalogo });
+  activarVistas({ porDefecto: 'personaje' });
 
   montarTaller({ raiz: document.getElementById('app'), datos, juego, eventos, comprobaciones });
 
@@ -49,7 +54,8 @@ async function arrancar() {
   usarCapacidad('downloads'); // se pide ya para que exportar responda al instante
   const { almacen, tipo } = await conectarAlmacen();
   const gestor = crearGestorGuardado({ almacen, eventos });
-  activarAutoguardado({ juego, eventos, gestor });
+  const autoguardado = activarAutoguardado({ juego, eventos, gestor });
+  montarVistaPersonaje({ contenedor: document.getElementById('personaje'), catalogo, juego, eventos, gestor, autoguardado });
   await montarPanelGuardado({ juego, eventos, gestor, tipo });
   eventos.emitir('guardado:listo', { descripcion: `almacén: ${tipo}` });
 }

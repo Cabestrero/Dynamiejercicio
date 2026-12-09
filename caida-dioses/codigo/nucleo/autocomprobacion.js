@@ -10,8 +10,10 @@ import { crearEstadoInicial, validarEstado, clonar } from './estado.js';
 import { crearEventos } from './eventos.js';
 import { crearJuego } from './juego.js';
 import { crearArchivo, leerArchivo, trocear } from '../guardado/paquete.js';
+import { validarCatalogo } from '../datos/catalogo.js';
+import { crearPersonaje, calcularFicha } from '../sistemas/personaje.js';
 
-export function autocomprobar({ datos }) {
+export function autocomprobar({ datos, catalogo }) {
   const resultados = [];
   const probar = (nombre, fn) => {
     try {
@@ -22,7 +24,7 @@ export function autocomprobar({ datos }) {
     }
   };
 
-  probar('Módulos del núcleo cargados', () => 'azar, eventos, estado, juego, guardado');
+  probar('Módulos del núcleo cargados', () => 'azar, eventos, estado, juego, guardado, personaje');
 
   probar('Datos del juego leídos', () => {
     if (!datos?.titulo) throw new Error('juego.json no tiene título');
@@ -95,6 +97,29 @@ export function autocomprobar({ datos }) {
     if (trocear(texto, 97).join('') !== texto) throw new Error('El texto reconstruido difiere');
     return 'reconstrucción exacta';
   });
+
+  if (catalogo) {
+    probar('Datos de razas, clases y atributos correctos', () => {
+      const problemas = validarCatalogo(catalogo);
+      if (problemas.length) throw new Error(problemas.join(' · '));
+      return `${catalogo.ordenRazas.length} razas, ${catalogo.ordenClases.length} clases`;
+    });
+
+    probar('Todas las combinaciones de raza y clase dan una ficha válida', () => {
+      let n = 0;
+      for (const raza of catalogo.ordenRazas) {
+        for (const clase of catalogo.ordenClases) {
+          const reparto = catalogo.clases[clase].repartoSugerido;
+          const p = crearPersonaje({ nombre: 'Prueba', raza, clase, reparto }, catalogo);
+          const f = calcularFicha(p, catalogo);
+          if (!(f.pvMax.valor >= 1) || p.pv !== f.pvMax.valor) throw new Error(`${raza}/${clase}: vida incorrecta`);
+          if (!Number.isFinite(f.defensa.valor)) throw new Error(`${raza}/${clase}: defensa incorrecta`);
+          n++;
+        }
+      }
+      return `${n} combinaciones`;
+    });
+  }
 
   return resultados;
 }
