@@ -12,9 +12,10 @@ import { gentePresente, conversacionActual, buscarPnj, actitudDe, terminarConver
 import { nivelActitud } from '../sistemas/trato.js';
 import { lugarActual } from '../sistemas/mundo.js';
 import { textoLinea } from '../ia/plantillas.js';
+import { pendientesCon } from '../sistemas/misiones.js';
 import { dibujarDado } from './vista-combate.js';
 
-const BOTONES = ['charlar', 'rumor', 'regatear', 'favor', 'amenazar', 'despedirse'];
+const BOTONES = ['charlar', 'rumor', 'regatear', 'favor', 'trabajo', 'aceptar', 'entregar', 'amenazar', 'despedirse'];
 
 export function montarPanelConversacion({ contenedor, catalogo: c, juego, eventos, autoguardado, conversador }) {
   let aviso = { texto: '', clase: '' };
@@ -91,7 +92,8 @@ export function montarPanelConversacion({ contenedor, catalogo: c, juego, evento
       return h('li', { class: activo ? 'activo' : '' },
         h('span', {}, h('strong', {}, p.nombre), h('small', {}, ` ${p.oficioNombre} · ${p.razaNombre.toLowerCase()}`),
           h('span', { class: `actitud actitud-${p.nivel}`, title: `Actitud: ${p.actitud}` }, p.nivelNombre),
-          p.descuento ? h('span', { class: 'actitud actitud-amigable' }, `−${Math.round(p.descuento * 100)} %`) : null),
+          p.descuento ? h('span', { class: 'actitud actitud-amigable' }, `−${Math.round(p.descuento * 100)} %`) : null,
+          pendientesCon(estado, p.id).length ? h('span', { class: 'actitud marca-encargo', title: 'Puedes cobrar o entregar un encargo' }, '★ encargo') : null),
         boton(activo && !k.cerrada ? 'Hablando' : 'Hablar', () => { aviso = { texto: '', clase: '' }; conversador.empezar(p.id).then(() => dibujar()); }, {
           dataset: { hablar: p.oficio }, disabled: !p.habla || Boolean(d.ocupado) || (activo && !k.cerrada), title: p.habla ? '' : `${p.nombre} no quiere hablar contigo`,
         }));
@@ -114,9 +116,11 @@ export function montarPanelConversacion({ contenedor, catalogo: c, juego, evento
         for (const id of BOTONES) {
           if (id === 'regatear' && !oficio.servicio) continue;
           if (id === 'favor' && !oficio.favor) continue;
+          if (id === 'aceptar' && !k.oferta) continue;
+          if (id === 'entregar' && !pendientesCon(estado, pnj.id).length) continue;
           const def = c.gente.intenciones.find((i) => i.id === id);
           acciones.push(boton(def.boton, () => { aviso = { texto: '', clase: '' }; conversador.accion(id).then(despues); }, {
-            dataset: { intencion: id }, disabled: Boolean(d.ocupado), class: id === 'amenazar' ? 'peligro' : '',
+            dataset: { intencion: id }, disabled: Boolean(d.ocupado), class: id === 'amenazar' ? 'peligro' : ['aceptar', 'entregar'].includes(id) ? 'principal' : '',
           }));
         }
         if (k.pendiente === 'atacar') {
@@ -133,7 +137,7 @@ export function montarPanelConversacion({ contenedor, catalogo: c, juego, evento
       requestAnimationFrame(() => { registro.scrollTop = registro.scrollHeight; });
     } else {
       formulario.hidden = true;
-      partes.push(h('p', { class: 'nota' }, 'Habla con alguien para pedir rumores, regatear o pedir un favor. Lo que piensen de ti cambia sus precios.'));
+      partes.push(h('p', { class: 'nota' }, 'Habla con alguien para pedir rumores, trabajo, regatear o pedir un favor. Lo que piensen de ti cambia sus precios.'));
     }
     if (d.motivo) partes.push(h('p', { class: 'nota aviso-narrador', id: 'aviso-charla' }, d.motivo));
     if (aviso.texto) partes.push(h('p', { class: `mensaje ${aviso.clase}`, role: 'status' }, aviso.texto));

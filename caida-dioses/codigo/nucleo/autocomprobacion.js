@@ -23,6 +23,7 @@ import { gentePresente, empezarConversacion, hablar, CLAVES_RESPUESTA } from '..
 import { textoLinea } from '../ia/plantillas.js';
 import { promptPersonaje } from '../ia/charla.js';
 import { generarContinente, entrarEnMundo, mapaActual, mover, vecinos, motivoCasilla } from '../sistemas/mundo.js';
+import { ofertaDe, describirCapitulo, lugarDeObjetivo, revisarPlazos } from '../sistemas/misiones.js';
 
 export function autocomprobar({ datos, catalogo }) {
   const resultados = [];
@@ -264,6 +265,40 @@ export function autocomprobar({ datos, catalogo }) {
         if (problemas.length) throw new Error(problemas[0]);
       }
       return `${gente.length} personas, ${lineas} líneas`;
+    });
+
+    probar('Las misiones se generan bien y caducan a su plazo', () => {
+      for (const cap of catalogo.misiones.historia) {
+        if (!lugarDeObjetivo(21, cap.objetivo, catalogo)) throw new Error(`el capítulo «${cap.titulo}» no tiene lugar`);
+      }
+      const e = crearEstadoInicial({ semilla: 23 });
+      e.jugador = crearPersonaje({ nombre: 'Prueba', raza: 'humano', clase: 'guerrero', reparto: catalogo.clases.guerrero.repartoSugerido }, catalogo);
+      darEquipoInicial(e.jugador, catalogo);
+      entrarEnMundo(e, catalogo);
+      const az = crearAzar(e.azar);
+      const cap = describirCapitulo(e, catalogo);
+      if (!cap || cap.numero !== 1) throw new Error('la historia no empieza en el capítulo 1');
+      const tipos = new Set();
+      let aceptado = null;
+      for (const p of gentePresente(e, catalogo)) {
+        const o = ofertaDe(e, p, catalogo);
+        if (!o) continue;
+        tipos.add(o.tipo);
+        if (/[{}]|undefined|NaN/.test(o.titulo + o.pide)) throw new Error(`encargo mal escrito: «${o.pide}»`);
+        if (!aceptado) {
+          empezarConversacion(e, p.id, catalogo);
+          hablar(e, { intencion: 'trabajo' }, az, catalogo);
+          hablar(e, { intencion: 'aceptar' }, az, catalogo);
+          aceptado = e.misiones.activas[0] ?? null;
+        }
+      }
+      if (!aceptado) throw new Error('nadie ofrece trabajo en el lugar de inicio');
+      e.tiempo.dia = aceptado.plazo + 1;
+      revisarPlazos(e, catalogo);
+      if (e.misiones.activas.length || e.misiones.hechas.at(-1)?.resultado !== 'fallida') throw new Error('el plazo no se cumple');
+      const problemas = validarEstado(e);
+      if (problemas.length) throw new Error(problemas[0]);
+      return `${catalogo.misiones.historia.length} capítulos; encargos aquí: ${[...tipos].join(', ')}`;
     });
   }
 

@@ -536,7 +536,7 @@ button.opcion.principal small { color: #10201c; }
 }
 
 /* ── Etapa 6: relato del director ────────────────────────────── */
-body:not([data-vista=mapa]):not([data-vista=combate]) .relato-banda { display: none; }
+body:not([data-vista=mapa]):not([data-vista=combate]):not([data-vista=misiones]) .relato-banda { display: none; }
 .relato-banda { padding-top: 18px; padding-bottom: 0; }
 .relato-banda[hidden] { display: none; }
 .relato-cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
@@ -596,3 +596,30 @@ body:not([data-vista=mapa]) .conversacion-banda { display: none; }
 @media (prefers-reduced-motion: reduce) { .charla-pnj.escribiendo p::after { animation: none; } }
 @media (max-width: 600px) { .charla-pnj, .charla-jugador { max-width: 95%; } .lista-gente { grid-template-columns: 1fr; } }
 .lista-gente button { flex-shrink: 0; white-space: nowrap; }
+
+/* ── Etapa 8: misiones ───────────────────────────────────────── */
+.marca { font: 700 13px var(--mono); paint-order: stroke; stroke: #0c0f14; stroke-width: 3px; pointer-events: none; }
+.marca-historia { fill: #f0c45a; color: #f0c45a; }
+.marca-encargo { fill: #8fd3ff; color: #8fd3ff; }
+.actitud.marca-encargo { border-color: #2f5670; }
+.marca-lista { color: #f0c45a; }
+.marca-nota { color: #f0c45a; margin: 6px 0; }
+.misiones-rejilla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 16px; }
+.misiones-rejilla .inv-bloque { margin: 0; }
+.capitulo h3 { margin-top: 2px; }
+.objetivo { color: #f0c45a; font-weight: 600; }
+.objetivo.hecho, .encargo.hecho .objetivo { color: var(--patina); }
+.lista-encargos { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.encargo { padding: 10px 12px; border: 1px solid var(--borde); border-radius: 10px; background: #1d1a24; }
+.encargo.hecho { border-color: #2f6157; }
+.encargo h4 { margin: 0 0 4px; }
+.encargo p { margin: 4px 0; }
+.encargo .botones { margin-top: 6px; }
+.plazo { font: 13px var(--mono); color: var(--suave); }
+.encargo.urgente .plazo { color: var(--peligro); }
+.hechas { grid-column: 1 / -1; }
+.hechas summary { cursor: pointer; font-weight: 700; }
+.lista-hechas { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; }
+.lista-hechas small { color: var(--suave); }
+.resultado-fallida strong, .resultado-abandonada strong { color: var(--suave); text-decoration: line-through; }
+@media (max-width: 860px) { .misiones-rejilla { grid-template-columns: 1fr; } }

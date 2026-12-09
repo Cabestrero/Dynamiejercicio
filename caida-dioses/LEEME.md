@@ -2,7 +2,7 @@
 
 RPG de fantasía medieval para un jugador, con director de juego por IA, que se publica como **Claude Artifact**.
 
-Etapa actual: **7 · Gente y conversaciones**. Ya se puede crear un personaje, equiparlo, viajar por cinco continentes generados con la semilla, explorar ruinas y mazmorras, luchar por turnos, ganar experiencia y subir de nivel. Claude narra lo que ocurre y da voz a la gente de pueblos y ciudades, con quien se puede hablar escribiendo libremente; sin IA, el juego narra con plantillas y se habla con botones. El taller del motor sigue disponible en su pestaña para pruebas.
+Etapa actual: **8 · Misiones**. Ya se puede crear un personaje, equiparlo, viajar por cinco continentes generados con la semilla, explorar ruinas y mazmorras, luchar por turnos, ganar experiencia y subir de nivel. Claude narra lo que ocurre y da voz a la gente de pueblos y ciudades, con quien se puede hablar escribiendo libremente. La gente da encargos con plazo, y una historia de 11 capítulos recorre los cinco continentes hasta un combate final; sin IA, el juego narra con plantillas y se habla con botones. El taller del motor sigue disponible en su pestaña para pruebas.
 
 | Etapa | Estado |
 |---|---|
@@ -14,6 +14,7 @@ Etapa actual: **7 · Gente y conversaciones**. Ya se puede crear un personaje, e
 | 5 · Mapa y exploración (5 continentes de hexágonos con niebla, 24 enemigos, 24 encuentros, posadas, mercados, barcos) | Hecha |
 | 6 · Director de juego (Claude narra cada escena a partir del estado; plantillas como respaldo sin IA) | Hecha |
 | 7 · Gente y conversaciones (6 oficios, texto libre interpretado por Claude y resuelto por el código, actitud, rumores, regateo, favores, guardias) | Hecha |
+| 8 · Misiones (4 tipos de encargo con plazo en días, historia de 11 capítulos por los 5 continentes, jefe final) | Hecha |
 
 ## Cómo está organizado
 
@@ -76,7 +77,8 @@ caida-dioses/
 │   │   ├── mundo.js        Generación de continentes, viaje, niebla, lugares, mercado y barcos
 │   │   ├── relato.js       Anota los hechos de cada escena (lo que el narrador contará)
 │   │   ├── trato.js        Actitud de cada personaje, rebajas y precios; lugares que te buscan
-│   │   └── gente.js        Quién hay en cada lugar y qué pasa al hablar (tiradas, rumores, guardias)
+│   │   ├── gente.js        Quién hay en cada lugar y qué pasa al hablar (tiradas, rumores, trabajo, guardias)
+│   │   └── misiones.js     Encargos (ofertas, plazos, cobro) e historia (capítulos, jefe final)
 │   ├── ia/                 El narrador: solo escribe texto, nunca toca las reglas
 │   │   ├── director.js     Pide la narración a Claude, de una en una, y gestiona permisos y errores
 │   │   ├── contexto.js     Prepara el encargo para Claude con el estado de la partida
@@ -87,12 +89,13 @@ caida-dioses/
 │   │   └── conversador.js  Lleva las conversaciones: interpretar, resolver y dar voz
 │   └── interfaz/           Pantallas: muestran y piden, nunca deciden
 │       ├── dom.js          Construir pantalla de forma segura
-│       ├── vistas.js       Pestañas (#personaje, #mapa, #inventario, #combate, #taller)
+│       ├── vistas.js       Pestañas (#personaje, #mapa, #misiones, #inventario, #combate, #taller)
 │       ├── vista-personaje.js  Inicio, creación o ficha según la partida
 │       ├── creacion.js     Creación en cuatro pasos
 │       ├── ficha.js        Ficha con cada valor desglosado
 │       ├── vista-inventario.js  Equipo puesto, mochila, detalle y comparación
 │       ├── vista-mapa.js        Mapa de hexágonos con niebla, viaje y lugares
+│       ├── vista-misiones.js    Capítulo de la historia, encargos con su plazo y terminados
 │       ├── vista-combate.js     Entrenamiento, campo de batalla, dados y registro
 │       ├── panel-relato.js      Escena actual, modo del narrador y diario
 │       ├── panel-conversacion.js  Gente del lugar y conversación (texto libre y botones)
@@ -162,7 +165,7 @@ En etapas futuras se añadirán más archivos en `sistemas/`, `ia/` y `datos/`.
 - **Niebla:** solo ves 2 casillas a tu alrededor (más desde colinas y montañas). Lo descubierto se recuerda.
 - **Viajar:** cada terreno cuesta sus horas. «Viajar aquí» busca el camino más corto por lo ya descubierto. Al entrar en una casilla puede salir un encuentro según el terreno (de noche, más). Cada día nuevo de viaje gasta una ración; sin raciones, el hambre quita un 10 % de la vida (nunca mata).
 - **Lugares:** posada (descanso pagado), mercado (comprar; vender a mitad de precio), barco (a los otros continentes, con días de travesía), santuario (descanso gratis). Fuera de los lugares seguros se puede acampar, con riesgo. Ruinas y mazmorras se exploran con un combate; si ganas, dan un tesoro y quedan despejadas. Visitar un lugar por primera vez da experiencia.
-- **Partida:** solo se guarda dónde estás, qué casillas has visto y qué lugares has visitado o limpiado (formato v4; en v5 se añadieron el relato y los ajustes del narrador; en v6, el trato con la gente y la conversación en curso). Las partidas anteriores muestran un botón «Empezar el viaje».
+- **Partida:** solo se guarda dónde estás, qué casillas has visto y qué lugares has visitado o limpiado (formato v4; en v5 se añadieron el relato y los ajustes del narrador; en v6, el trato con la gente y la conversación en curso; en v7, las misiones). Las partidas anteriores muestran un botón «Empezar el viaje».
 
 ## Cómo funciona el narrador
 
@@ -185,6 +188,19 @@ En etapas futuras se añadirán más archivos en `sistemas/`, `ia/` y `datos/`.
   - **Favores:** el sacerdote te cura; el posadero da raciones; el mercader, una poción; los viajeros, una antorcha. Uno cada pocos días.
   - **Actitud:** de hostil a leal. Cambia con cómo hablas y con lo que pides, y cambia los precios (hasta un 25 % más caro si te odian, un 10 % más barato si te son leales). Lo malo se olvida poco a poco con los días.
 - **La guardia:** si amenazas o insultas hasta que alguien te odia de verdad, si amenazas a un guardia y fallas, o si atacas (el juego pide confirmación), la guardia te ataca en un **combate de verdad**. Pase lo que pase, ese lugar no te atenderá durante 3 días.
+
+## Cómo funcionan las misiones
+
+- **Encargos:** se piden hablando con la gente («Pedir trabajo» o escribiéndolo). Hay cuatro tipos, y cada oficio ofrece unos u otros (`datos/misiones.json`):
+  - **Limpiar** una ruina o mazmorra cercana;
+  - **Cazar** varias criaturas de la zona (solo cuentan las que venzas después de aceptarlo);
+  - **Llevar** un paquete al posadero de otro lugar (los capitanes de barco, a otro continente); se cobra al entregarlo;
+  - **Encontrar** un lugar que aún no has pisado (no se marca en el mapa: solo se da la dirección y la distancia).
+- **Quién y cuándo:** cada persona tiene como mucho un encargo cada 3 días, y tú puedes llevar 5 a la vez. Quien no se fía de ti no te da trabajo. La oferta sale de la semilla: si lo rechazas y vuelves a preguntar, es la misma.
+- **Plazo en días de juego:** depende de la distancia (y de los días de barco). Al cumplirlo, vuelve con quien te lo encargó y pulsa «Entregar / cobrar». Si se pasa el plazo, el encargo **falla** solo y esa persona te aprecia menos (−15). Abandonarlo también resta (−10); cumplirlo suma (+15).
+- **Recompensa:** oro y experiencia según el nivel del objetivo y los precios del continente.
+- **Historia:** 11 capítulos escritos en `datos/misiones.json`. Alternan visitar los santuarios de los dioses muertos y limpiar la mazmorra más profunda de cada continente: Valdris, Sylvaren, Khazdur, Pyrhos y Velmorth. El capítulo final es un combate contra **el sueño del Padre** (nivel 20) en el cadáver del padre de los dioses. Cada capítulo da oro, experiencia y, en algunos, un objeto raro, épico o legendario. El lugar concreto sale de la semilla y se marca con una ★ dorada en el mapa, aunque esté en la niebla. Cuando se cumple el objetivo, «Continuar la historia» en la pestaña Misiones entrega la recompensa y abre el siguiente capítulo.
+- **Qué decide la IA:** nada. Los objetivos los comprueba el código mirando la partida. Claude solo narra (el cierre de cada capítulo aparece en el relato) y pone voz a quien te da o te paga el encargo.
 
 ## Cómo se guardan las partidas
 
@@ -216,7 +232,7 @@ npm test
 npm run probar-navegador
 ```
 
-El primer comando ejecuta las pruebas del núcleo. El segundo abre la página en Chromium y la usa como lo haría un jugador. La prueba en navegador ejecuta el guardado dos veces: con el almacenamiento del navegador y con una imitación de la base de datos de claude.ai. Además, la propia página ejecuta 18 comprobaciones cada vez que se abre y las muestra arriba a la izquierda.
+El primer comando ejecuta las pruebas del núcleo. El segundo abre la página en Chromium y la usa como lo haría un jugador. La prueba en navegador ejecuta el guardado dos veces: con el almacenamiento del navegador y con una imitación de la base de datos de claude.ai. Además, la propia página ejecuta 19 comprobaciones cada vez que se abre y las muestra arriba a la izquierda.
 
 ## Publicación
 

@@ -1,0 +1,276 @@
+{
+  "nota": "Misiones. ENCARGOS: los ofrece la gente de los lugares (pídeles trabajo al hablar). Cada personaje tiene como mucho un encargo cada «periodo» días, y tú puedes llevar «maxActivos» a la vez. oficios: quién ofrece cada tipo. Recompensa: oro × nivel × precios del continente y xp × nivel (nivel del objetivo o de la zona). plazo: días para volver a cobrar (base + porCasilla × casillas de distancia; el barco suma sus días). Si se pasa el plazo, falla. actitud: lo que cambia la de quien te lo encargó. HISTORIA: capítulos fijos, en orden. objetivo.tipo: visitar (llegar al lugar), despejar (limpiarlo) o jefe (vencer el combate final allí). lugar: qué lugar del continente (cual: cerca o lejos de la capital). Al terminar un capítulo se entrega la recompensa y empieza el siguiente.",
+  "maxActivos": 5,
+  "periodo": 3,
+  "maxHechas": 20,
+  "actitud": {
+    "cumplida": 15,
+    "fallida": -15,
+    "abandonada": -10,
+    "destinatario": 10
+  },
+  "encargos": [
+    {
+      "id": "limpiar",
+      "nombre": "Limpiar",
+      "oficios": [
+        "guardia",
+        "sacerdote",
+        "viajero"
+      ],
+      "oro": 6,
+      "xp": 40,
+      "plazo": {
+        "base": 4,
+        "porCasilla": 0.6
+      }
+    },
+    {
+      "id": "cazar",
+      "nombre": "Cazar",
+      "oficios": [
+        "guardia",
+        "posadero",
+        "mercader"
+      ],
+      "oro": 4,
+      "xp": 30,
+      "plazo": {
+        "base": 6,
+        "porCasilla": 0
+      }
+    },
+    {
+      "id": "llevar",
+      "nombre": "Llevar un encargo",
+      "oficios": [
+        "mercader",
+        "posadero",
+        "capitan"
+      ],
+      "oro": 3,
+      "xp": 15,
+      "plazo": {
+        "base": 3,
+        "porCasilla": 0.5
+      }
+    },
+    {
+      "id": "explorar",
+      "nombre": "Explorar",
+      "oficios": [
+        "viajero",
+        "sacerdote",
+        "posadero"
+      ],
+      "oro": 3,
+      "xp": 25,
+      "plazo": {
+        "base": 4,
+        "porCasilla": 0.6
+      }
+    }
+  ],
+  "textos": {
+    "limpiar": {
+      "titulo": "Limpiar {destino}",
+      "pide": "Algo vive en {destino} ({tipoLugar}), al {direccion}, a unas {distancia} casillas. Quiere que lo limpies y vuelvas a contárselo."
+    },
+    "cazar": {
+      "titulo": "Caza: {cantidad} × {enemigo}",
+      "pide": "Hay criaturas que atacan los caminos de {continente}: {enemigo}. Quiere que acabes con {cantidad} y vuelvas a contárselo."
+    },
+    "llevar": {
+      "titulo": "Llevar un paquete a {destino}",
+      "pide": "Necesita que lleves un paquete a {destinatario}, en {destino} ({tipoLugar}{enOtro}). Allí te pagarán."
+    },
+    "explorar": {
+      "titulo": "Encontrar {destino}",
+      "pide": "Ha oído hablar de un lugar llamado {destino}, al {direccion}, a unas {distancia} casillas. Quiere que lo encuentres, lo pises y vuelvas a contárselo."
+    }
+  },
+  "historia": [
+    {
+      "id": "c1",
+      "titulo": "La diosa que no responde",
+      "objetivo": {
+        "tipo": "visitar",
+        "continente": "valdris",
+        "lugar": "santuario",
+        "cual": "cerca"
+      },
+      "encargo": "Desde la caída, sueñas cada noche con una mujer de trigo que te llama sin voz. Los ancianos dicen que es la diosa de las cosechas, muerta como todas. Su santuario está en Valdris. Ve y escucha.",
+      "cierre": "Ante el altar, las flores se inclinan hacia ti. No oyes palabras, pero lo entiendes: algo aún respira bajo la tierra de Valdris, y no es ella.",
+      "recompensa": {
+        "oro": 20,
+        "xp": 100
+      }
+    },
+    {
+      "id": "c2",
+      "titulo": "Lo que respira bajo Valdris",
+      "objetivo": {
+        "tipo": "despejar",
+        "continente": "valdris",
+        "lugar": "mazmorra",
+        "cual": "lejos"
+      },
+      "encargo": "La diosa te señaló la mazmorra más profunda de Valdris. Lo que se esconde allí bebe de su cadáver. Bájale y termina con ello.",
+      "cierre": "Al caer la criatura, un hilo de luz dorada sale de la piedra y se pierde hacia el oeste, más allá del mar. Hacia el bosque de Sylvaren.",
+      "recompensa": {
+        "oro": 60,
+        "xp": 400,
+        "objeto": "rara"
+      }
+    },
+    {
+      "id": "c3",
+      "titulo": "El árbol blanco",
+      "objetivo": {
+        "tipo": "visitar",
+        "continente": "sylvaren",
+        "lugar": "santuario",
+        "cual": "cerca"
+      },
+      "encargo": "El hilo de luz cruzó el mar. Toma un barco a Sylvaren y busca el santuario del árbol blanco: los elfos dicen que su corteza aún sangra.",
+      "cierre": "El árbol sangra savia dorada. Una anciana te cuenta que los dioses no murieron solos: algo los mató, y su padre lo vio todo antes de caer.",
+      "recompensa": {
+        "oro": 80,
+        "xp": 600
+      }
+    },
+    {
+      "id": "c4",
+      "titulo": "Raíces podridas",
+      "objetivo": {
+        "tipo": "despejar",
+        "continente": "sylvaren",
+        "lugar": "mazmorra",
+        "cual": "lejos"
+      },
+      "encargo": "Las raíces del árbol blanco se pudren desde una mazmorra lejana de Sylvaren. Ve allí y limpia lo que las envenena.",
+      "cierre": "Entre los restos encuentras una tablilla enana: «La forja escuchó el primer golpe». Las raíces dejan de pudrirse. El camino sigue hacia Khazdur.",
+      "recompensa": {
+        "oro": 150,
+        "xp": 1200,
+        "objeto": "rara"
+      }
+    },
+    {
+      "id": "c5",
+      "titulo": "La forja apagada",
+      "objetivo": {
+        "tipo": "visitar",
+        "continente": "khazdur",
+        "lugar": "santuario",
+        "cual": "cerca"
+      },
+      "encargo": "Viaja a Khazdur y busca la forja apagada donde, dicen, se forjó el arma que mató al primer dios.",
+      "cierre": "En el yunque frío hay una marca: una mano sin dedos. Los sacerdotes enanos callan cuando la ves. Uno susurra: «Pregunta bajo la montaña».",
+      "recompensa": {
+        "oro": 200,
+        "xp": 1500
+      }
+    },
+    {
+      "id": "c6",
+      "titulo": "Bajo la montaña",
+      "objetivo": {
+        "tipo": "despejar",
+        "continente": "khazdur",
+        "lugar": "mazmorra",
+        "cual": "lejos"
+      },
+      "encargo": "En la mazmorra más honda de Khazdur guardan algo que los enanos no se atreven a nombrar. Bajo la montaña está la respuesta.",
+      "cierre": "En el fondo, un mural muestra a los dioses de rodillas ante un padre que sueña. No los mató nadie: su padre los soñó, y al dejar de soñarlos, cayeron.",
+      "recompensa": {
+        "oro": 300,
+        "xp": 3000,
+        "objeto": "epica"
+      }
+    },
+    {
+      "id": "c7",
+      "titulo": "El corazón que late",
+      "objetivo": {
+        "tipo": "visitar",
+        "continente": "pyrhos",
+        "lugar": "santuario",
+        "cual": "cerca"
+      },
+      "encargo": "Si el padre sueña, su corazón tiene que latir en algún sitio. En Pyrhos hay un cráter con un corazón de piedra. Ve a verlo.",
+      "cierre": "Cada latido del corazón de piedra hace temblar el mundo. Late cada vez más despacio. Cuando se pare, el padre despertará… o dejará de soñarlo todo.",
+      "recompensa": {
+        "oro": 400,
+        "xp": 3000
+      }
+    },
+    {
+      "id": "c8",
+      "titulo": "Ceniza y ceniza",
+      "objetivo": {
+        "tipo": "despejar",
+        "continente": "pyrhos",
+        "lugar": "mazmorra",
+        "cual": "lejos"
+      },
+      "encargo": "Los cultistas de la ceniza quieren detener ese corazón. Su guarida está en la mazmorra más lejana de Pyrhos. Detenlos.",
+      "cierre": "Entre las cenizas del culto encuentras un mapa de Velmorth con una montaña marcada en rojo: el cadáver del padre. Allí termina el camino.",
+      "recompensa": {
+        "oro": 600,
+        "xp": 5000,
+        "objeto": "epica"
+      }
+    },
+    {
+      "id": "c9",
+      "titulo": "La capilla de hielo",
+      "objetivo": {
+        "tipo": "visitar",
+        "continente": "velmorth",
+        "lugar": "santuario",
+        "cual": "cerca"
+      },
+      "encargo": "Navega hasta Velmorth, la tierra de hielo, y busca la capilla donde los últimos fieles rezan al padre.",
+      "cierre": "Los fieles te reciben en silencio. Saben a qué vienes. «El último rezo está bajo el hielo», dicen. «Sin él, el padre no te dejará acercarte.»",
+      "recompensa": {
+        "oro": 800,
+        "xp": 5000
+      }
+    },
+    {
+      "id": "c10",
+      "titulo": "El último rezo",
+      "objetivo": {
+        "tipo": "despejar",
+        "continente": "velmorth",
+        "lugar": "mazmorra",
+        "cual": "lejos"
+      },
+      "encargo": "El último rezo de los dioses quedó atrapado en la mazmorra más lejana de Velmorth. Libéralo.",
+      "cierre": "El rezo se eleva como un suspiro y se aleja hacia la montaña de carne y hielo. Ahora puedes acercarte al cadáver del padre.",
+      "recompensa": {
+        "oro": 1000,
+        "xp": 8000,
+        "objeto": "legendaria"
+      }
+    },
+    {
+      "id": "c11",
+      "titulo": "El sueño del Padre",
+      "objetivo": {
+        "tipo": "jefe",
+        "continente": "velmorth",
+        "lugar": "cadaver",
+        "cual": "lejos",
+        "encuentro": "final"
+      },
+      "encargo": "Ve al cadáver del padre de los dioses y enfréntate a lo que queda de su sueño. Si lo vences, el mundo dejará de depender de que alguien lo sueñe.",
+      "cierre": "El sueño del Padre se deshace en luz. El corazón de Pyrhos da un último latido y se para, y el mundo… sigue ahí. Ya no lo sueña nadie: ahora es vuestro. La caída de los dioses ha terminado.",
+      "recompensa": {
+        "oro": 2000,
+        "xp": 0
+      }
+    }
+  ]
+}

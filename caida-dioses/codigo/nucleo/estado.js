@@ -10,12 +10,13 @@
 
 import { nuevoEstadoAzar } from './azar.js';
 
-export const VERSION_ESTADO = 6;
+export const VERSION_ESTADO = 7;
 // Historial: v1 (etapas 0-2) → v2 (etapa 3): el jugador gana oro, inventario y equipo.
 //            v2 → v3 (etapa 4): usos gastados de habilidades y combate en curso.
 //            v3 → v4 (etapa 5): posición en el mapa, casillas descubiertas y lugares.
 //            v4 → v5 (etapa 6): relato (escenas narradas) y ajustes del narrador.
 //            v5 → v6 (etapa 7): trato con los personajes y conversación en curso.
+//            v6 → v7 (etapa 8): misiones (encargos e historia principal).
 
 export function crearEstadoInicial({ semilla, nombre = 'Partida sin nombre', id = nuevoId(), ahora = Date.now() }) {
   if (!Number.isInteger(semilla) || semilla < 0) {
@@ -36,12 +37,24 @@ export function crearEstadoInicial({ semilla, nombre = 'Partida sin nombre', id 
     combate: null,            // pelea en curso, si la hay (etapa 4)
     mundo: crearMundo(),      // solo lo que difiere del mundo generado (etapa 5)
     facciones: {},            // (etapa 9)
-    misiones: {},             // (etapa 8)
+    misiones: crearMisiones(), // encargos e historia principal (etapa 8)
     cronica: [],              // hechos importantes de la campaña (etapas 9-10)
     relato: [],               // escenas recientes: hechos y su narración (etapa 6)
     ajustes: { narrador: 'auto' }, // preferencias de la partida
     gente: {},                // cómo te llevas con cada personaje (etapa 7)
     conversacion: null,       // conversación en curso (etapa 7)
+  };
+}
+
+/** Misiones: capítulo de la historia, encargos en curso y terminados (etapa 8). */
+export function crearMisiones() {
+  return {
+    historia: { capitulo: 0, terminada: false, jefe: false },
+    activas: [],
+    hechas: [],
+    vencidos: {}, // enemigos vencidos de cada tipo (para las cacerías)
+    tomadas: {},  // personaje → periodo cuyo encargo ya aceptaste
+    siguiente: 1,
   };
 }
 
@@ -138,7 +151,15 @@ export function validarEstado(estado) {
     && Object.values(m.lugares).every((l) => l && typeof l.visitado === 'boolean' && typeof l.despejado === 'boolean'), 'Mundo: lugares no válidos');
   exigir(Array.isArray(estado.cronica), 'La crónica debe ser una lista');
   exigir(estado.facciones && typeof estado.facciones === 'object', 'Faltan las facciones');
-  exigir(estado.misiones && typeof estado.misiones === 'object', 'Faltan las misiones');
+  const M = estado.misiones;
+  exigir(M && typeof M === 'object' && M.historia && Number.isInteger(M.historia.capitulo) && M.historia.capitulo >= 0
+    && typeof M.historia.terminada === 'boolean' && typeof M.historia.jefe === 'boolean', 'Misiones: historia no válida');
+  exigir(Array.isArray(M?.activas) && M.activas.every((m) => m && typeof m.id === 'string' && typeof m.pnj === 'string' && m.objetivo
+    && typeof m.objetivo.tipo === 'string' && Number.isInteger(m.plazo) && Number.isInteger(m.recompensa?.oro) && Number.isInteger(m.recompensa?.xp)),
+  'Misiones: encargos no válidos');
+  exigir(Array.isArray(M?.hechas) && M.hechas.every((m) => m && typeof m.titulo === 'string' && ['cumplida', 'fallida', 'abandonada'].includes(m.resultado)), 'Misiones: historial no válido');
+  exigir(M?.vencidos && typeof M.vencidos === 'object' && Object.values(M.vencidos).every((n) => Number.isInteger(n) && n >= 0), 'Misiones: recuento de enemigos no válido');
+  exigir(M?.tomadas && typeof M.tomadas === 'object' && Number.isInteger(M?.siguiente), 'Misiones: faltan datos');
 
   exigir(Array.isArray(estado.relato), 'El relato debe ser una lista');
   for (const e of Array.isArray(estado.relato) ? estado.relato : []) {
@@ -159,7 +180,7 @@ export function validarEstado(estado) {
   const k = estado.conversacion;
   if (k !== null) {
     const bien = k && typeof k.pnj === 'string' && typeof k.lugar === 'string' && Array.isArray(k.lineas) && Number.isInteger(k.siguiente)
-      && (k.pendiente === null || k.pendiente === 'atacar') && typeof k.cerrada === 'boolean'
+      && (k.pendiente === null || k.pendiente === 'atacar') && typeof k.cerrada === 'boolean' && (k.oferta === undefined || k.oferta === null || typeof k.oferta === 'object')
       && k.lineas.every((l) => l && Number.isInteger(l.id) && ['jugador', 'pnj', 'sistema'].includes(l.quien) && (l.texto === null || typeof l.texto === 'string'));
     exigir(bien, 'Conversación no válida');
   }

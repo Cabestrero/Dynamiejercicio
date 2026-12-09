@@ -403,6 +403,10 @@ function terminar(estado, tipo, azar, c) {
   if (tipo === 'victoria') {
     const muertos = enemigos.filter((l) => l.fuera === 'muerto');
     const huidos = enemigos.filter((l) => l.fuera === 'huido');
+    // Para las cacerías: cuántos enemigos de cada tipo has vencido.
+    const vencidos = estado.misiones?.vencidos;
+    if (vencidos) for (const l of muertos) vencidos[l.base] = (vencidos[l.base] ?? 0) + 1;
+    if (k.alGanar?.historia && estado.misiones?.historia) estado.misiones.historia.jefe = true;
     const xp = muertos.reduce((s, l) => s + c.enemigos[l.base].xp, 0)
       + Math.floor(huidos.reduce((s, l) => s + c.enemigos[l.base].xp, 0) / 2);
     let oro = 0;

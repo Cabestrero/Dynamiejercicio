@@ -16,6 +16,7 @@ import {
   distanciaHex, nivelZona, radioVista, esDeNoche, peligroCasilla, precioPosada, descansarEnPosada,
   descansarEnTemplo, acampar, tienda, comprar, vender, precioVenta, viajesEnBarco, zarpar, explorarLugar,
 } from '../sistemas/mundo.js';
+import { marcasDelMapa, describirCapitulo, enfrentarJefe } from '../sistemas/misiones.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const R = 20; // radio del hexágono en el dibujo
@@ -94,6 +95,13 @@ export function montarVistaMapa({ contenedor, catalogo: c, juego, eventos, autog
         }
       }
     }
+    // Objetivos de misiones: se ven aunque la casilla siga en la niebla.
+    for (const m of marcasDelMapa(estado, mapa.id, c)) {
+      const [mx, my] = centro(m.x, m.y);
+      capas.simbolos.push(s('text', {
+        x: (mx + R * 0.45).toFixed(1), y: (my - R * 0.2).toFixed(1), class: `marca marca-${m.tipo}`, 'text-anchor': 'middle',
+      }, s('title', {}, m.titulo), '★'));
+    }
     const [jx, jy] = centro(px, py);
     const yo = s('g', { class: 'yo', transform: `translate(${jx.toFixed(1)} ${jy.toFixed(1)})` },
       s('circle', { r: R * 0.62, class: 'yo-halo' }), s('circle', { r: R * 0.34, class: 'yo-punto' }));
@@ -142,7 +150,15 @@ export function montarVistaMapa({ contenedor, catalogo: c, juego, eventos, autog
       partes.push(h('p', { class: 'mensaje mal' }, `La guardia te busca: hasta el día ${d.proscrito} nadie te atenderá aquí. Márchate y vuelve cuando se calmen las cosas.`));
       return h('section', { class: 'inv-bloque aqui', id: 'aqui' }, partes);
     }
+    const marcas = marcasAqui(estado, mapa, x, y);
+    if (marcas.length) partes.push(h('p', { class: 'marca-nota', id: 'objetivo-aqui' }, marcas.map((m) => `★ ${m.tipo === 'historia' ? 'Historia' : 'Encargo'}: ${m.titulo}`).join(' · ')));
+    const cap = describirCapitulo(estado, c);
     const acciones = [];
+    if (cap?.puedeEnfrentar) {
+      const e = c.encuentros[cap.objetivo.encuentro];
+      partes.push(h('p', { class: 'lore' }, `${e.descripcion} Es el final de la historia: si caes, despertarás lejos, pero podrás volver a intentarlo.`));
+      acciones.push(boton(`Enfrentarse a ${e.nombre}`, () => hacer(e.nombre, (b, azar) => enfrentarJefe(b, azar, c)), { id: 'enfrentar-jefe', class: 'principal' }));
+    }
     if (d?.servicios.includes('posada')) {
       const precio = precioPosada(estado, c);
       acciones.push(boton(`Dormir en la posada (${precio} de oro)`, () => hacer('Posada', (b) => descansarEnPosada(b, c)), { id: 'posada', disabled: j.oro < precio }));
@@ -161,6 +177,10 @@ export function montarVistaMapa({ contenedor, catalogo: c, juego, eventos, autog
     if (d?.servicios.includes('mercado')) partes.push(panelMercado(estado));
     if (d?.servicios.includes('barco')) partes.push(panelBarco(estado));
     return h('section', { class: 'inv-bloque aqui', id: 'aqui' }, partes);
+  }
+
+  function marcasAqui(estado, mapa, x, y) {
+    return marcasDelMapa(estado, mapa.id, c).filter((m) => m.x === x && m.y === y);
   }
 
   function panelMercado(estado) {
@@ -201,7 +221,10 @@ export function montarVistaMapa({ contenedor, catalogo: c, juego, eventos, autog
     const { x, y } = seleccion;
     const i = y * mapa.ancho + x;
     if (!descubiertas(estado, mapa)[i]) {
-      return h('section', { class: 'inv-bloque seleccion', id: 'seleccion' }, h('h3', {}, 'Tierra sin explorar'), h('p', { class: 'nota' }, 'Acércate para descubrir qué hay.'));
+      const marcas = marcasAqui(estado, mapa, x, y);
+      return h('section', { class: 'inv-bloque seleccion', id: 'seleccion' }, h('h3', {}, 'Tierra sin explorar'),
+        marcas.length ? h('p', { class: 'marca-nota' }, marcas.map((m) => `★ ${m.titulo}`).join(' · ')) : null,
+        h('p', { class: 'nota' }, 'Acércate para descubrir qué hay.'));
     }
     const t = c.terrenos[mapa.terreno[i]];
     const l = lugarEn(mapa, x, y);
@@ -216,6 +239,8 @@ export function montarVistaMapa({ contenedor, catalogo: c, juego, eventos, autog
         d?.explorable ? (d.despejado ? ' · despejado' : ' · sin explorar') : '',
       ].join('')),
     ];
+    const marcas = marcasAqui(estado, mapa, x, y);
+    if (marcas.length) partes.push(h('p', { class: 'marca-nota' }, marcas.map((m) => `★ ${m.titulo}`).join(' · ')));
     const motivo = motivoCasilla(mapa, x, y, c);
     if (motivo) partes.push(h('p', { class: 'nota' }, motivo));
     else if (distancia === 0) partes.push(h('p', { class: 'nota' }, 'Estás aquí.'));
@@ -250,6 +275,7 @@ export function montarVistaMapa({ contenedor, catalogo: c, juego, eventos, autog
     const conocidos = mapa.lugares.filter((l) => vistas[l.y * mapa.ancho + l.x])
       .map((l) => describirLugar(estado, l, c))
       .sort((a, b) => distanciaHex(estado.mundo.posicion, a) - distanciaHex(estado.mundo.posicion, b));
+    const marcadas = new Set(marcasDelMapa(estado, mapa.id, c).map((m) => `${m.x},${m.y}`));
     return h('section', { class: 'inv-bloque lugares' },
       h('h3', {}, `Lugares conocidos (${conocidos.length} de ${mapa.lugares.length})`),
       h('ul', { class: 'lista-lugares' }, conocidos.map((d) => h('li', {},
@@ -258,7 +284,7 @@ export function montarVistaMapa({ contenedor, catalogo: c, juego, eventos, autog
           onclick: () => { seleccion = { x: d.x, y: d.y }; aviso = { texto: '', clase: '' }; dibujar(); },
         },
         h('span', { class: 'simbolo-lista' }, d.simbolo),
-        h('span', {}, h('strong', {}, d.nombre), h('small', {}, ` ${d.tipoNombre} · nivel ${d.nivel}${d.despejado ? ' · despejado' : d.visitado ? '' : ' · sin visitar'}`)))))));
+        h('span', {}, h('strong', {}, d.nombre), marcadas.has(`${d.x},${d.y}`) ? h('span', { class: 'marca-lista', title: 'Objetivo de una misión' }, ' ★') : null, h('small', {}, ` ${d.tipoNombre} · nivel ${d.nivel}${d.despejado ? ' · despejado' : d.visitado ? '' : ' · sin visitar'}`)))))));
   }
 
   function leyenda(mapa) {
@@ -267,7 +293,9 @@ export function montarVistaMapa({ contenedor, catalogo: c, juego, eventos, autog
       h('summary', {}, 'Leyenda'),
       h('ul', {},
         terrenos.map((t) => h('li', {}, h('i', { style: `background:${t.color}` }), t.transitable ? `${t.nombre} · ${t.horas} h` : t.nombre)),
-        Object.values(c.tiposLugar).map((t) => h('li', {}, h('b', {}, t.simbolo), t.nombre))));
+        Object.values(c.tiposLugar).map((t) => h('li', {}, h('b', {}, t.simbolo), t.nombre)),
+        h('li', {}, h('b', { class: 'marca-historia' }, '★'), 'Objetivo de la historia'),
+        h('li', {}, h('b', { class: 'marca-encargo' }, '★'), 'Objetivo de un encargo')));
   }
 
   // ── Dibujo general ──────────────────────────────────────────

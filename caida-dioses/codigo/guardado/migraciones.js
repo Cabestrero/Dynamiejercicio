@@ -59,6 +59,15 @@ export const MIGRACIONES = {
     e.version = 6;
     return e;
   },
+  // v6 → v7 (etapa 8): misiones. La historia empieza en el primer capítulo.
+  6: (e) => {
+    e.misiones = {
+      historia: { capitulo: 0, terminada: false, jefe: false }, activas: [], hechas: [], vencidos: {}, tomadas: {}, siguiente: 1,
+    };
+    if (e.conversacion) e.conversacion.oferta = null;
+    e.version = 7;
+    return e;
+  },
 };
 
 export function migrar(estado, { hasta = VERSION_ESTADO, migraciones = MIGRACIONES } = {}) {

@@ -11,7 +11,8 @@
 import { crearAzar } from './azar.js';
 import { clonar, validarEstado } from './estado.js';
 
-export function crearJuego({ estado, eventos }) {
+/** `trasCambio(borrador)`, si se da, se aplica al final de cada cambio (p. ej. revisar plazos que han vencido). */
+export function crearJuego({ estado, eventos, trasCambio = null }) {
   let actual = comprobado(estado);
 
   return {
@@ -28,6 +29,7 @@ export function crearJuego({ estado, eventos }) {
       const borrador = clonar(actual);
       const azar = crearAzar(borrador.azar);
       const resultado = fn(borrador, azar);
+      trasCambio?.(borrador, azar);
       borrador.meta.cambios += 1;
       actual = comprobado(borrador); // si no es válido, lanza error y no se aplica
       eventos.emitir('estado:cambiado', { descripcion, resultado });

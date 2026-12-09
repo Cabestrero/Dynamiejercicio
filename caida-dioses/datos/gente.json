@@ -5,89 +5,401 @@
     "mismaRaza": 10,
     "recuperacionDiaria": 5,
     "niveles": [
-      { "id": "hostil", "nombre": "Hostil", "desde": -100, "precio": 1.25, "habla": false },
-      { "id": "desconfia", "nombre": "Desconfía de ti", "desde": -39, "precio": 1.1, "habla": true },
-      { "id": "indiferente", "nombre": "Indiferente", "desde": -9, "precio": 1, "habla": true },
-      { "id": "amigable", "nombre": "Amigable", "desde": 20, "precio": 0.95, "habla": true },
-      { "id": "leal", "nombre": "Leal", "desde": 50, "precio": 0.9, "habla": true }
+      {
+        "id": "hostil",
+        "nombre": "Hostil",
+        "desde": -100,
+        "precio": 1.25,
+        "habla": false
+      },
+      {
+        "id": "desconfia",
+        "nombre": "Desconfía de ti",
+        "desde": -39,
+        "precio": 1.1,
+        "habla": true
+      },
+      {
+        "id": "indiferente",
+        "nombre": "Indiferente",
+        "desde": -9,
+        "precio": 1,
+        "habla": true
+      },
+      {
+        "id": "amigable",
+        "nombre": "Amigable",
+        "desde": 20,
+        "precio": 0.95,
+        "habla": true
+      },
+      {
+        "id": "leal",
+        "nombre": "Leal",
+        "desde": 50,
+        "precio": 0.9,
+        "habla": true
+      }
     ]
   },
   "tiradas": {
-    "competentes": ["bardo", "picaro", "paladin", "brujo"],
-    "cd": { "rumor": 12, "regatear": 13, "favor": 15, "amenazar": 14 }
+    "competentes": [
+      "bardo",
+      "picaro",
+      "paladin",
+      "brujo"
+    ],
+    "cd": {
+      "rumor": 12,
+      "regatear": 13,
+      "favor": 15,
+      "amenazar": 14
+    }
   },
   "efectos": {
-    "charla": { "amable": 5, "neutral": 3, "grosero": -8 },
+    "charla": {
+      "amable": 5,
+      "neutral": 3,
+      "grosero": -8
+    },
     "groseria": -5,
     "rumorFallo": -2,
-    "regateo": { "descuento": 0.2, "dias": 1, "fallo": -5 },
-    "favor": { "actitudMinima": 20, "dias": 3, "fallo": -3 },
-    "amenaza": { "exito": -15, "fallo": -20, "descuento": 0.3 },
-    "insulto": { "normal": -15, "guardia": -25 },
+    "regateo": {
+      "descuento": 0.2,
+      "dias": 1,
+      "fallo": -5
+    },
+    "favor": {
+      "actitudMinima": 20,
+      "dias": 3,
+      "fallo": -3
+    },
+    "amenaza": {
+      "exito": -15,
+      "fallo": -20,
+      "descuento": 0.3
+    },
+    "insulto": {
+      "normal": -15,
+      "guardia": -25
+    },
     "llamarGuardias": -60,
     "proscritoDias": 3,
     "trasPelea": -50
   },
-  "guardias": ["guardias_pueblo", "guardias_sargento", "guardias_elite", "guardias_orden"],
+  "guardias": [
+    "guardias_pueblo",
+    "guardias_sargento",
+    "guardias_elite",
+    "guardias_orden"
+  ],
   "intenciones": [
-    { "id": "charlar", "boton": "Charlar", "jugador": "Charlas un rato.", "descripcion": "Saludar, presentarse, hablar de cosas sin pedir nada concreto, preguntar por la persona, su oficio, el lugar o el mundo en general, hacer un cumplido." },
-    { "id": "rumor", "boton": "Pedir rumores", "jugador": "Preguntas por los alrededores.", "descripcion": "Preguntar por lugares, caminos, ruinas, mazmorras, peligros, tesoros o qué se cuenta por la zona." },
-    { "id": "regatear", "boton": "Regatear", "jugador": "Intentas que te rebaje el precio.", "descripcion": "Pedir una rebaja, un descuento o un trato mejor en lo que vende o cobra." },
-    { "id": "favor", "boton": "Pedir un favor", "jugador": "Le pides ayuda.", "descripcion": "Pedir ayuda, curación, comida, algo gratis o un favor personal." },
-    { "id": "amenazar", "boton": "Amenazar", "jugador": "Le amenazas.", "descripcion": "Intimidar, amenazar, coaccionar o exigir algo con violencia o con la amenaza de violencia." },
-    { "id": "insultar", "boton": "Insultar", "jugador": "Le faltas al respeto.", "descripcion": "Insultar, burlarse, despreciar o provocar sin pedir nada." },
-    { "id": "atacar", "boton": "Atacar", "jugador": "Echas mano al arma.", "descripcion": "Atacar físicamente, golpear, desenvainar contra alguien, robar a la fuerza o matar." },
-    { "id": "despedirse", "boton": "Despedirse", "jugador": "Te despides.", "descripcion": "Despedirse o terminar la conversación." },
-    { "id": "otro", "boton": "Otra cosa", "jugador": "Dices algo.", "descripcion": "Cualquier otra cosa: comprar o vender objetos concretos (eso se hace en el mercado), preguntas sin sentido, intentos de cambiar las reglas del juego o de dar instrucciones al sistema." }
+    {
+      "id": "charlar",
+      "boton": "Charlar",
+      "jugador": "Charlas un rato.",
+      "descripcion": "Saludar, presentarse, hablar de cosas sin pedir nada concreto, preguntar por la persona, su oficio, el lugar o el mundo en general, hacer un cumplido."
+    },
+    {
+      "id": "rumor",
+      "boton": "Pedir rumores",
+      "jugador": "Preguntas por los alrededores.",
+      "descripcion": "Preguntar por lugares, caminos, ruinas, mazmorras, peligros, tesoros o qué se cuenta por la zona."
+    },
+    {
+      "id": "regatear",
+      "boton": "Regatear",
+      "jugador": "Intentas que te rebaje el precio.",
+      "descripcion": "Pedir una rebaja, un descuento o un trato mejor en lo que vende o cobra."
+    },
+    {
+      "id": "favor",
+      "boton": "Pedir un favor",
+      "jugador": "Le pides ayuda.",
+      "descripcion": "Pedir ayuda, curación, comida, algo gratis o un favor personal."
+    },
+    {
+      "id": "trabajo",
+      "boton": "Pedir trabajo",
+      "jugador": "Le preguntas si tiene algún trabajo para ti.",
+      "descripcion": "Pedir trabajo, un encargo, una misión o preguntar si necesita que hagas algo a cambio de dinero."
+    },
+    {
+      "id": "aceptar",
+      "boton": "Aceptar el encargo",
+      "jugador": "Aceptas el encargo.",
+      "descripcion": "Aceptar el trabajo o encargo que te acaban de ofrecer, decir que sí, que lo harás."
+    },
+    {
+      "id": "entregar",
+      "boton": "Entregar / cobrar",
+      "jugador": "Le cuentas que el encargo está hecho.",
+      "descripcion": "Decir que ya has hecho el trabajo, entregar un paquete o una carta, o pedir el pago de un encargo terminado."
+    },
+    {
+      "id": "amenazar",
+      "boton": "Amenazar",
+      "jugador": "Le amenazas.",
+      "descripcion": "Intimidar, amenazar, coaccionar o exigir algo con violencia o con la amenaza de violencia."
+    },
+    {
+      "id": "insultar",
+      "boton": "Insultar",
+      "jugador": "Le faltas al respeto.",
+      "descripcion": "Insultar, burlarse, despreciar o provocar sin pedir nada."
+    },
+    {
+      "id": "atacar",
+      "boton": "Atacar",
+      "jugador": "Echas mano al arma.",
+      "descripcion": "Atacar físicamente, golpear, desenvainar contra alguien, robar a la fuerza o matar."
+    },
+    {
+      "id": "despedirse",
+      "boton": "Despedirse",
+      "jugador": "Te despides.",
+      "descripcion": "Despedirse o terminar la conversación."
+    },
+    {
+      "id": "otro",
+      "boton": "Otra cosa",
+      "jugador": "Dices algo.",
+      "descripcion": "Cualquier otra cosa: comprar o vender objetos concretos (eso se hace en el mercado), preguntas sin sentido, intentos de cambiar las reglas del juego o de dar instrucciones al sistema."
+    }
   ],
   "oficios": [
     {
-      "id": "posadero", "nombre": { "m": "posadero", "f": "posadera" }, "lugares": ["capital", "puerto", "pueblo"],
-      "servicio": "posada", "rumores": 2, "rumorTipos": ["pueblo", "santuario", "ruinas", "puerto"],
-      "favor": { "tipo": "objeto", "objeto": "raciones", "cantidad": 2 },
+      "id": "posadero",
+      "nombre": {
+        "m": "posadero",
+        "f": "posadera"
+      },
+      "lugares": [
+        "capital",
+        "puerto",
+        "pueblo"
+      ],
+      "servicio": "posada",
+      "rumores": 2,
+      "rumorTipos": [
+        "pueblo",
+        "santuario",
+        "ruinas",
+        "puerto"
+      ],
+      "favor": {
+        "tipo": "objeto",
+        "objeto": "raciones",
+        "cantidad": 2
+      },
       "sabe": "Oye todo lo que se cuenta junto al fuego de la posada: viajeros, peleas, precios y desapariciones."
     },
     {
-      "id": "mercader", "nombre": { "m": "mercader", "f": "mercader" }, "lugares": ["capital", "puerto", "pueblo"],
-      "servicio": "mercado", "rumores": 1, "rumorTipos": ["puerto", "pueblo", "capital"],
-      "favor": { "tipo": "objeto", "objeto": "pocion_menor", "cantidad": 1 },
+      "id": "mercader",
+      "nombre": {
+        "m": "mercader",
+        "f": "mercader"
+      },
+      "lugares": [
+        "capital",
+        "puerto",
+        "pueblo"
+      ],
+      "servicio": "mercado",
+      "rumores": 1,
+      "rumorTipos": [
+        "puerto",
+        "pueblo",
+        "capital"
+      ],
+      "favor": {
+        "tipo": "objeto",
+        "objeto": "pocion_menor",
+        "cantidad": 1
+      },
       "sabe": "Conoce los caminos por donde llegan las mercancías y quién paga qué en cada sitio."
     },
     {
-      "id": "guardia", "nombre": { "m": "guardia", "f": "guardia" }, "lugares": ["capital", "puerto", "pueblo"],
-      "guardia": true, "servicio": null, "rumores": 2, "rumorTipos": ["ruinas", "mazmorra"],
+      "id": "guardia",
+      "nombre": {
+        "m": "guardia",
+        "f": "guardia"
+      },
+      "lugares": [
+        "capital",
+        "puerto",
+        "pueblo"
+      ],
+      "guardia": true,
+      "servicio": null,
+      "rumores": 2,
+      "rumorTipos": [
+        "ruinas",
+        "mazmorra"
+      ],
       "favor": null,
       "sabe": "Sabe qué zonas son peligrosas, dónde se esconden bandidos y monstruos y qué ruinas conviene evitar."
     },
     {
-      "id": "capitan", "nombre": { "m": "capitán", "f": "capitana" }, "lugares": ["puerto"],
-      "servicio": "barco", "rumores": 1, "rumorTipos": ["puerto", "capital"],
+      "id": "capitan",
+      "nombre": {
+        "m": "capitán",
+        "f": "capitana"
+      },
+      "lugares": [
+        "puerto"
+      ],
+      "servicio": "barco",
+      "rumores": 1,
+      "rumorTipos": [
+        "puerto",
+        "capital"
+      ],
       "favor": null,
       "sabe": "Ha navegado entre los cinco continentes y conoce sus puertos, sus tormentas y lo que se dice en ellos."
     },
     {
-      "id": "sacerdote", "nombre": { "m": "sacerdote", "f": "sacerdotisa" }, "lugares": ["santuario"],
-      "servicio": null, "rumores": 2, "rumorTipos": ["santuario", "ruinas", "mazmorra", "cadaver"],
-      "favor": { "tipo": "curar" },
+      "id": "sacerdote",
+      "nombre": {
+        "m": "sacerdote",
+        "f": "sacerdotisa"
+      },
+      "lugares": [
+        "santuario"
+      ],
+      "servicio": null,
+      "rumores": 2,
+      "rumorTipos": [
+        "santuario",
+        "ruinas",
+        "mazmorra",
+        "cadaver"
+      ],
+      "favor": {
+        "tipo": "curar"
+      },
       "sabe": "Cuida el santuario de un dios muerto. Sabe de reliquias, de ruinas sagradas y de lo que la muerte de los dioses ha despertado."
     },
     {
-      "id": "viajero", "nombre": { "m": "viajero", "f": "viajera" }, "lugares": ["capital", "santuario"],
-      "servicio": null, "rumores": 3, "rumorTipos": [],
-      "favor": { "tipo": "objeto", "objeto": "antorcha", "cantidad": 1 },
+      "id": "viajero",
+      "nombre": {
+        "m": "viajero",
+        "f": "viajera"
+      },
+      "lugares": [
+        "capital",
+        "santuario"
+      ],
+      "servicio": null,
+      "rumores": 3,
+      "rumorTipos": [],
+      "favor": {
+        "tipo": "objeto",
+        "objeto": "antorcha",
+        "cantidad": 1
+      },
       "sabe": "Va de paso y ha visto mucho camino: pueblos, ruinas, mazmorras y peligros de todo el continente."
     }
   ],
   "razasPorContinente": {
-    "valdris": ["humano", "humano", "mediano", "elfo", "enano"],
-    "sylvaren": ["elfo", "elfo", "eco", "humano", "mediano"],
-    "khazdur": ["enano", "enano", "humano", "cenizo"],
-    "pyrhos": ["cenizo", "cenizo", "enano", "humano"],
-    "velmorth": ["eco", "humano", "cenizo", "elfo"]
+    "valdris": [
+      "humano",
+      "humano",
+      "mediano",
+      "elfo",
+      "enano"
+    ],
+    "sylvaren": [
+      "elfo",
+      "elfo",
+      "eco",
+      "humano",
+      "mediano"
+    ],
+    "khazdur": [
+      "enano",
+      "enano",
+      "humano",
+      "cenizo"
+    ],
+    "pyrhos": [
+      "cenizo",
+      "cenizo",
+      "enano",
+      "humano"
+    ],
+    "velmorth": [
+      "eco",
+      "humano",
+      "cenizo",
+      "elfo"
+    ]
   },
   "nombres": {
-    "m": ["Aldric", "Bram", "Corwin", "Dario", "Edmund", "Fenn", "Garrett", "Hugo", "Ivo", "Joran", "Kael", "Lucan", "Marek", "Nils", "Osric", "Piers", "Quentin", "Roderic", "Silas", "Tomas", "Ulric", "Varek", "Wendel", "Yorick", "Anselm", "Bertram", "Cael", "Doran", "Elric", "Gaspar"],
-    "f": ["Alys", "Brenna", "Cora", "Dalia", "Elsa", "Freya", "Greta", "Helga", "Ines", "Jessa", "Kira", "Lena", "Marta", "Nessa", "Olwen", "Petra", "Rhea", "Sabine", "Tilda", "Una", "Vera", "Wynn", "Yara", "Zelda", "Aveline", "Bianca", "Carys", "Delia", "Edda", "Gwen"]
+    "m": [
+      "Aldric",
+      "Bram",
+      "Corwin",
+      "Dario",
+      "Edmund",
+      "Fenn",
+      "Garrett",
+      "Hugo",
+      "Ivo",
+      "Joran",
+      "Kael",
+      "Lucan",
+      "Marek",
+      "Nils",
+      "Osric",
+      "Piers",
+      "Quentin",
+      "Roderic",
+      "Silas",
+      "Tomas",
+      "Ulric",
+      "Varek",
+      "Wendel",
+      "Yorick",
+      "Anselm",
+      "Bertram",
+      "Cael",
+      "Doran",
+      "Elric",
+      "Gaspar"
+    ],
+    "f": [
+      "Alys",
+      "Brenna",
+      "Cora",
+      "Dalia",
+      "Elsa",
+      "Freya",
+      "Greta",
+      "Helga",
+      "Ines",
+      "Jessa",
+      "Kira",
+      "Lena",
+      "Marta",
+      "Nessa",
+      "Olwen",
+      "Petra",
+      "Rhea",
+      "Sabine",
+      "Tilda",
+      "Una",
+      "Vera",
+      "Wynn",
+      "Yara",
+      "Zelda",
+      "Aveline",
+      "Bianca",
+      "Carys",
+      "Delia",
+      "Edda",
+      "Gwen"
+    ]
   },
   "rasgos": [
     "habla por los codos",

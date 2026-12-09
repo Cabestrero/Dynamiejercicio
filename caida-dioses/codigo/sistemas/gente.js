@@ -13,16 +13,18 @@
 // que escribes y pone voz a la respuesta: nunca decide el resultado.
 // ─────────────────────────────────────────────────────────────
 
-import { derivarSemilla, crearAzar } from '../nucleo/azar.js';
 import { calcularFicha } from './personaje.js';
 import { recibirObjeto } from './inventario.js';
 import { objetoBasico } from './objetos.js';
 import { iniciarCombate } from './combate.js';
 import { anotarHecho } from './relato.js';
 import { mapaActual, lugarActual, descubiertas, distanciaHex, revelarZona } from './mundo.js';
-import { idPnj, proscritoHasta, actitudActual, nivelActitud, descuentoVigente } from './trato.js';
+import { proscritoHasta, actitudActual, nivelActitud, descuentoVigente, generarPnj, oficiosDeLugar } from './trato.js';
+import { ofertaDe, aceptarEncargo, pendientesCon, cerrarConPersonaje, textoRecompensa } from './misiones.js';
 
-export const INTENCIONES = ['charlar', 'rumor', 'regatear', 'favor', 'amenazar', 'insultar', 'atacar', 'despedirse', 'otro'];
+export { generarPnj, oficiosDeLugar };
+
+export const INTENCIONES = ['charlar', 'rumor', 'regatear', 'favor', 'trabajo', 'aceptar', 'entregar', 'amenazar', 'insultar', 'atacar', 'despedirse', 'otro'];
 export const TONOS = ['amable', 'neutral', 'grosero'];
 export const MAX_LINEAS = 40;
 export const MAX_RESPUESTA = 600;
@@ -32,6 +34,8 @@ export const CLAVES_RESPUESTA = [
   'rumor.exito', 'rumor.fallo', 'rumor.nada', 'rumor.agotado', 'regatear.exito', 'regatear.fallo', 'regatear.repetido', 'regatear.no',
   'favor.curar', 'favor.objeto', 'favor.fallo', 'favor.repetido', 'favor.no',
   'amenazar.descuento', 'amenazar.rumor', 'amenazar.nada', 'amenazar.fallo', 'insultar.mal', 'atacar.confirmar',
+  'trabajo.oferta', 'trabajo.nada', 'trabajo.pendiente', 'trabajo.lleno', 'trabajo.desconfia', 'aceptar.si', 'aceptar.nada',
+  'entregar.cobro', 'entregar.paquete', 'entregar.nada',
   'despedirse.adios', 'despedirse.seco', 'otro.otro',
 ];
 
@@ -39,33 +43,6 @@ const limitar = (v) => Math.max(-100, Math.min(100, Math.round(v)));
 const porcentaje = (v) => Math.round(v * 100);
 
 // ── Quién hay en cada lugar ───────────────────────────────────
-
-/** Oficios presentes en un tipo de lugar. */
-export function oficiosDeLugar(tipoLugar, c) {
-  return c.gente.oficios.filter((o) => o.lugares.includes(tipoLugar));
-}
-
-/** Genera (siempre igual) el personaje de un oficio en un lugar. */
-export function generarPnj(semilla, continente, lugar, oficioId, c) {
-  const oficio = c.gente.oficios.find((o) => o.id === oficioId);
-  if (!oficio || !oficio.lugares.includes(lugar.tipo)) throw new Error(`En ${lugar.nombre} no hay ${oficioId}`);
-  const az = crearAzar({ s: derivarSemilla(semilla, `pnj:${lugar.id}:${oficioId}`) });
-  const genero = az.siguiente() < 0.5 ? 'f' : 'm';
-  const raza = az.elegir(c.gente.razasPorContinente[continente] ?? c.ordenRazas);
-  return {
-    id: idPnj(lugar.id, oficioId),
-    nombre: az.elegir(c.gente.nombres[genero]),
-    genero,
-    oficio: oficioId,
-    oficioNombre: oficio.nombre[genero],
-    raza,
-    razaNombre: c.razas[raza]?.nombre ?? raza,
-    rasgo: az.elegir(c.gente.rasgos),
-    lugar: lugar.id,
-    lugarNombre: lugar.nombre,
-    tipoLugar: lugar.tipo,
-  };
-}
 
 function oficioDe(pnj, c) {
   return c.gente.oficios.find((o) => o.id === pnj.oficio);
@@ -166,7 +143,7 @@ export function empezarConversacion(estado, pnjId, c) {
   const nivel = nivelActitud(actitudDe(estado, pnj, c), c);
   if (!nivel.habla) throw new Error(`${pnj.nombre} no quiere hablar contigo`);
   relacion(estado, pnj, c);
-  estado.conversacion = { pnj: pnj.id, lugar: l.id, lineas: [], siguiente: 1, pendiente: null, cerrada: false };
+  estado.conversacion = { pnj: pnj.id, lugar: l.id, lineas: [], siguiente: 1, pendiente: null, cerrada: false, oferta: null };
   const k = estado.conversacion;
   const clave = nivel.id === 'desconfia' ? 'saludo.receloso' : ['amigable', 'leal'].includes(nivel.id) ? 'saludo.amigable' : 'saludo.normal';
   dice(k, clave, datosPnj(pnj), [`Te recibe. Su actitud hacia ti: ${nivel.nombre.toLowerCase()}.`]);
@@ -391,6 +368,56 @@ export function hablar(estado, { intencion, tono = 'neutral', texto = null }, az
       } else {
         cambiarActitud(r, ef.favor.fallo);
         dice(k, 'favor.fallo', datos, ['No quiere hacerte ningún favor.', ...extra]);
+      }
+      break;
+    }
+    case 'trabajo': {
+      const M = estado.misiones;
+      const suyo = M.activas.find((m) => m.pnj === pnj.id);
+      const oferta = ofertaDe(estado, pnj, c);
+      if (r.actitud < c.gente.actitud.niveles.find((n) => n.id === 'indiferente').desde) {
+        dice(k, 'trabajo.desconfia', datos, ['No se fía de ti lo bastante como para encargarte nada.', ...extra]);
+      } else if (suyo) {
+        dice(k, 'trabajo.pendiente', datos, [`Ya te encargó «${suyo.titulo}» y espera que lo termines antes de darte otra cosa.`, ...extra]);
+      } else if (!oferta) {
+        dice(k, 'trabajo.nada', datos, ['Ahora no tiene ningún trabajo que darte; quizá dentro de unos días.', ...extra]);
+      } else if (M.activas.length >= c.misiones.maxActivos) {
+        dice(k, 'trabajo.lleno', datos, ['Tendría algo, pero ve que ya cargas con demasiados encargos.', ...extra]);
+        sistema(k, `Llevas ${M.activas.length} encargos, el máximo. Termina o abandona alguno (pestaña Misiones).`);
+      } else {
+        k.oferta = oferta;
+        const paga = textoRecompensa(oferta.recompensa, c);
+        dice(k, 'trabajo.oferta', { ...datos, titulo: oferta.titulo }, [`Te ofrece un encargo: ${oferta.pide}`, `Paga ${paga}. Hay que hacerlo en ${oferta.dias} días.`, ...extra]);
+        sistema(k, `Encargo ofrecido: «${oferta.titulo}». ${oferta.pide} Plazo: ${oferta.dias} días (hasta el día ${hoy + oferta.dias}). Recompensa: ${paga}. Pulsa «Aceptar el encargo» si lo quieres.`);
+      }
+      break;
+    }
+    case 'aceptar': {
+      const ahora = k.oferta ? ofertaDe(estado, pnj, c) : null;
+      if (!ahora || ahora.titulo !== k.oferta.titulo) {
+        k.oferta = null;
+        dice(k, 'aceptar.nada', datos, ['No te ha ofrecido ningún encargo (o ya no está en pie). Si quieres trabajo, que lo pidas.', ...extra]);
+      } else if (estado.misiones.activas.length >= c.misiones.maxActivos) {
+        dice(k, 'trabajo.lleno', datos, ['Ya cargas con demasiados encargos.', ...extra]);
+        sistema(k, `Llevas ${estado.misiones.activas.length} encargos, el máximo. Termina o abandona alguno (pestaña Misiones).`);
+      } else {
+        const m = aceptarEncargo(estado, ahora, c);
+        k.oferta = null;
+        dice(k, 'aceptar.si', { ...datos, titulo: m.titulo }, [`Cerráis el trato: «${m.titulo}».`, ...extra]);
+        sistema(k, `Encargo aceptado: «${m.titulo}». Tienes hasta el día ${m.plazo}. Lo verás en la pestaña Misiones.`);
+      }
+      break;
+    }
+    case 'entregar': {
+      const hechos = cerrarConPersonaje(estado, pnj.id, azar, c);
+      if (!hechos.length) {
+        const suyo = estado.misiones.activas.find((m) => m.pnj === pnj.id);
+        dice(k, 'entregar.nada', datos, [suyo ? `Te encargó «${suyo.titulo}», pero todavía no está hecho.` : 'No tiene ningún encargo tuyo pendiente ni espera nada de ti.', ...extra]);
+      } else {
+        const paquete = hechos.some((h) => h.mision.tipo === 'llevar' && h.mision.objetivo.destinatario === pnj.id);
+        dice(k, paquete ? 'entregar.paquete' : 'entregar.cobro', datos,
+          [paquete ? 'Recibe el paquete que le traes y te paga lo acordado.' : 'Se alegra de que hayas cumplido y te paga lo prometido.', ...extra]);
+        for (const h of hechos) sistema(k, `Encargo cumplido: «${h.mision.titulo}». Recibes ${h.recompensa}.`);
       }
       break;
     }

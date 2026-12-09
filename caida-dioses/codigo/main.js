@@ -26,6 +26,8 @@ import { montarPanelRelato } from './interfaz/panel-relato.js';
 import { crearDirector } from './ia/director.js';
 import { crearConversador } from './ia/conversador.js';
 import { montarPanelConversacion } from './interfaz/panel-conversacion.js';
+import { revisarPlazos } from './sistemas/misiones.js';
+import { montarVistaMisiones } from './interfaz/vista-misiones.js';
 
 async function cargarDatos(ruta) {
   const respuesta = await fetch(ruta);
@@ -47,6 +49,7 @@ async function arrancar() {
   const juego = crearJuego({
     estado: crearEstadoInicial({ semilla: interpretarSemilla(datos.semillaPorDefecto), nombre: datos.semillaPorDefecto }),
     eventos,
+    trasCambio: (borrador) => revisarPlazos(borrador, catalogo),
   });
 
   const comprobaciones = autocomprobar({ datos, catalogo });
@@ -68,6 +71,7 @@ async function arrancar() {
   const conversador = crearConversador({ juego, eventos, catalogo, obtenerSample: () => usarCapacidad('sample') });
   montarPanelConversacion({ contenedor: document.getElementById('conversacion'), catalogo, juego, eventos, autoguardado, conversador });
   montarVistaMapa({ contenedor: document.getElementById('mapa'), catalogo, juego, eventos, autoguardado });
+  montarVistaMisiones({ contenedor: document.getElementById('misiones'), catalogo, juego, eventos, autoguardado });
   montarVistaInventario({ contenedor: document.getElementById('inventario'), catalogo, juego, eventos, autoguardado });
   montarVistaCombate({ contenedor: document.getElementById('combate'), catalogo, juego, eventos, autoguardado });
   await montarPanelGuardado({ juego, eventos, gestor, tipo });

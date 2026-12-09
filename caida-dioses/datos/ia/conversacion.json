@@ -134,6 +134,46 @@
     "otro.otro": [
       "No te entiendo.",
       "—{Nombre} te mira sin saber qué decir—. ¿Cómo?"
+    ],
+    "trabajo.oferta": [
+      "Pues mira, ahora que lo dices, sí que hay algo.",
+      "Llegas en buen momento: necesito a alguien con tus mañas."
+    ],
+    "trabajo.nada": [
+      "Ahora mismo no tengo nada para ti. Vuelve en unos días.",
+      "De momento no, pero pásate más adelante."
+    ],
+    "trabajo.pendiente": [
+      "Primero termina lo que ya te pedí.",
+      "Aún espero noticias del último encargo."
+    ],
+    "trabajo.lleno": [
+      "Llevas demasiadas cosas a la vez. Termina algo antes de cargar con más.",
+      "No pienso añadir nada a todo lo que ya cargas."
+    ],
+    "trabajo.desconfia": [
+      "¿Confiarte algo a ti? No, gracias.",
+      "Busca trabajo en otra parte."
+    ],
+    "aceptar.si": [
+      "Trato hecho. No me falles.",
+      "Bien. Te espero de vuelta."
+    ],
+    "aceptar.nada": [
+      "¿Aceptar qué? No te he ofrecido nada.",
+      "Eso ya no está en pie."
+    ],
+    "entregar.cobro": [
+      "¡Bien hecho! Aquí tienes lo prometido.",
+      "Sabía que podía contar contigo. Toma, te lo has ganado."
+    ],
+    "entregar.paquete": [
+      "¿Un paquete para mí? Gracias por traerlo hasta aquí. Toma lo acordado.",
+      "Por fin llega. Toma, esto es para ti."
+    ],
+    "entregar.nada": [
+      "Todavía no has terminado lo que te pedí.",
+      "No tengo nada que pagarte, que yo sepa."
     ]
   }
 }

@@ -132,6 +132,10 @@ test('todas las plantillas se rellenan bien con datos de ejemplo', () => {
     descanso: { donde: 'acampada', enTerreno: 'en la llanura' },
     travesia: { desde: 'Valdris', hacia: 'Sylvaren', apodo: 'Los Bosques Hondos', dias: 3, puerto: 'Venor', descripcion: 'Bosques.', peligroso: true },
     hambre: { perdida: 2 },
+    altercado: { lugar: 'Elston', persona: 'Marta, la posadera', motivo: 'insultos', encuentro: 'la guardia del lugar', enemigos: ['2 × Guardia'] },
+    encargo: { titulo: 'Limpiar Valia', quien: 'Marta', entrega: false, recompensa: '+20 de oro' },
+    fallido: { titulo: 'Limpiar Valia', quien: 'Marta' },
+    capitulo: { titulo: 'La diosa que no responde', cierre: 'Las flores se inclinan.', recompensa: '+20 de oro', final: false, siguiente: 'Lo que respira', encargo: 'Baja a la mazmorra.' },
   };
   for (const tipo of TIPOS_HECHO) {
     for (let v = 0; v < c.plantillas.tipos[tipo].length; v++) {

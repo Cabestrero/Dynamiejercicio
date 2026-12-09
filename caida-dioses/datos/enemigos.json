@@ -993,6 +993,55 @@
         "rareza": "rara"
       },
       "descripcion": "Juró defender la ciudad cuando todavía había dioses que lo escucharan. Lo sigue haciendo."
+    },
+    {
+      "id": "padre_sueno",
+      "nombre": "El sueño del Padre",
+      "tipo": "divino",
+      "nivel": 20,
+      "pv": "16d10+40",
+      "defensa": 17,
+      "iniciativa": 5,
+      "salvacion": 9,
+      "ataquesPorTurno": 2,
+      "ataques": [
+        {
+          "nombre": "Mano del principio",
+          "alcance": "cuerpo",
+          "ataque": 11,
+          "dano": "3d8+4",
+          "tipoDano": "radiante"
+        },
+        {
+          "nombre": "Recuerdo de la creación",
+          "alcance": "distancia",
+          "ataque": 11,
+          "dano": "3d10",
+          "tipoDano": "necrótico",
+          "efecto": {
+            "estado": "aturdido",
+            "salvacion": "sab",
+            "cd": 18,
+            "rondas": 1
+          }
+        }
+      ],
+      "resistencias": [
+        "frío",
+        "fuego"
+      ],
+      "inmuneA": [
+        "envenenado"
+      ],
+      "comportamiento": "cuerpo",
+      "jefe": true,
+      "xp": 20000,
+      "botin": {
+        "oro": "30d10",
+        "objeto": 1,
+        "rareza": "legendaria"
+      },
+      "descripcion": "El padre de los dioses murió, pero sigue soñando. Su sueño tiene forma, y no quiere despertar."
     }
   ]
 }

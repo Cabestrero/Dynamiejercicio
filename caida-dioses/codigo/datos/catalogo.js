@@ -17,6 +17,7 @@ export const ARCHIVOS = [
   'mundo/terrenos', 'mundo/continentes', 'mundo/lugares',
   'ia/director', 'ia/plantillas',
   'gente', 'ia/conversacion',
+  'misiones',
 ];
 
 const CATEGORIA_A_TIPO = { ligera: 'armadura', media: 'armadura', pesada: 'armadura', escudo: 'escudo' };
@@ -56,6 +57,7 @@ export async function cargarCatalogo(leer) {
     plantillas: crudo['ia/plantillas'],
     gente: crudo.gente,
     conversacion: crudo['ia/conversacion'],
+    misiones: crudo.misiones,
   };
   return catalogo;
 }
@@ -129,6 +131,47 @@ export function validarCatalogo(c) {
   p.push(...problemasMundo(c));
   p.push(...problemasNarrador(c));
   p.push(...problemasGente(c));
+  p.push(...problemasMisiones(c));
+  return p;
+}
+
+const TIPOS_ENCARGO = ['limpiar', 'cazar', 'llevar', 'explorar'];
+
+function problemasMisiones(c) {
+  const p = [];
+  const m = c.misiones;
+  if (!m) return ['falta misiones.json'];
+  for (const k of ['maxActivos', 'periodo', 'maxHechas']) if (!(Number.isInteger(m[k]) && m[k] > 0)) p.push(`misiones.json: «${k}» no válido`);
+  for (const k of ['cumplida', 'fallida', 'abandonada', 'destinatario']) if (!Number.isInteger(m.actitud?.[k])) p.push(`misiones.json: falta actitud.${k}`);
+  const oficios = new Set((c.gente?.oficios ?? []).map((o) => o.id));
+  for (const t of TIPOS_ENCARGO) {
+    const e = (m.encargos ?? []).find((x) => x.id === t);
+    if (!e) { p.push(`misiones.json: falta el encargo «${t}»`); continue; }
+    if (!e.nombre || !(e.oro > 0) || !(e.xp > 0) || !(e.plazo?.base > 0) || !(e.plazo?.porCasilla >= 0)) p.push(`misiones.json: encargo «${t}» incompleto`);
+    if (!e.oficios?.length) p.push(`misiones.json: nadie ofrece «${t}»`);
+    for (const o of e.oficios ?? []) if (!oficios.has(o)) p.push(`misiones.json: encargo «${t}»: oficio desconocido «${o}»`);
+    if (!m.textos?.[t]?.titulo || !m.textos?.[t]?.pide) p.push(`misiones.json: faltan los textos de «${t}»`);
+  }
+  for (const e of m.encargos ?? []) if (!TIPOS_ENCARGO.includes(e.id)) p.push(`misiones.json: tipo de encargo desconocido «${e.id}»`);
+  const caps = m.historia ?? [];
+  if (!caps.length) p.push('misiones.json: falta la historia');
+  const vistos = new Set();
+  caps.forEach((cap, i) => {
+    const donde = `misiones.json: capítulo ${i + 1} («${cap.id}»)`;
+    if (vistos.has(cap.id)) p.push(`${donde}: id repetido`);
+    vistos.add(cap.id);
+    if (!cap.titulo || !cap.encargo || !cap.cierre) p.push(`${donde}: faltan textos`);
+    const o = cap.objetivo ?? {};
+    if (!['visitar', 'despejar', 'jefe'].includes(o.tipo)) p.push(`${donde}: tipo de objetivo no válido`);
+    if (!c.continentes?.[o.continente]) p.push(`${donde}: continente desconocido «${o.continente}»`);
+    if (!c.tiposLugar?.[o.lugar]) p.push(`${donde}: lugar desconocido «${o.lugar}»`);
+    if (!['cerca', 'lejos'].includes(o.cual)) p.push(`${donde}: «cual» debe ser cerca o lejos`);
+    if (o.tipo === 'jefe' && !c.encuentros?.[o.encuentro]) p.push(`${donde}: encuentro desconocido «${o.encuentro}»`);
+    if (o.tipo === 'jefe' && i !== caps.length - 1) p.push(`${donde}: el jefe debe ser el último capítulo`);
+    const r = cap.recompensa ?? {};
+    if (!Number.isInteger(r.oro ?? 0) || !Number.isInteger(r.xp ?? 0)) p.push(`${donde}: recompensa no válida`);
+    if (r.objeto && !c.rarezas?.[r.objeto]) p.push(`${donde}: rareza de la recompensa no válida`);
+  });
   return p;
 }
 

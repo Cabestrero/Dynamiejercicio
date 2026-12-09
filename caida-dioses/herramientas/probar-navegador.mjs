@@ -106,7 +106,7 @@ try {
   comprobar(/Día 1, 08:00/.test(await pagina.textContent('#dato-momento')), 'La nueva partida empieza en el día 1');
 
   const crudo = JSON.parse(await pagina.textContent('#crudo'));
-  comprobar(crudo.version === 6 && crudo.semilla > 0, 'El estado en bruto es JSON válido');
+  comprobar(crudo.version === 7 && crudo.semilla > 0, 'El estado en bruto es JSON válido');
   comprobar(await pagina.locator('.registro li').count() >= 5, 'El registro de eventos recoge la actividad');
   comprobar((await pagina.textContent('#avisos')).trim() === '', 'Sin avisos de error en pantalla');
   comprobar(erroresConsola.length === 0, `Sin errores en consola${erroresConsola.length ? ': ' + erroresConsola.join(' | ') : ''}`);
@@ -398,6 +398,41 @@ try {
     await p.click('#cerrar-charla');
     await p.waitForFunction(() => !document.getElementById('conversacion-activa'));
     comprobar(true, '[gente] despedirse y cerrar la conversación');
+
+    // ── Misiones (etapa 8) ──
+    comprobar(await p.locator('#mapa-svg .marca-historia').count() === 1, '[misiones] el objetivo de la historia está marcado con ★ en el mapa');
+    await p.selectOption('#modo-narrador', 'no');
+    let aceptado = false;
+    for (const oficio of ['guardia', 'mercader', 'posadero']) {
+      await p.click(`[data-hablar=${oficio}]`);
+      await p.waitForSelector('[data-intencion=trabajo]:not([disabled])');
+      await p.click('[data-intencion=trabajo]');
+      await p.waitForFunction(() => /Encargo ofrecido|trabajo|encargo/i.test([...document.querySelectorAll('#charla .charla-sistema, #charla .charla-pnj')].at(-1)?.textContent ?? ''));
+      if (await p.locator('[data-intencion=aceptar]').count()) {
+        await p.click('[data-intencion=aceptar]');
+        await p.waitForFunction(() => /Encargo aceptado/.test(document.getElementById('charla')?.textContent ?? ''));
+        aceptado = true;
+      }
+      await p.click('[data-intencion=despedirse]');
+      await p.click('#cerrar-charla');
+      if (aceptado) break;
+    }
+    comprobar(aceptado, '[misiones] pedir trabajo en el pueblo y aceptar un encargo');
+    await p.selectOption('#modo-narrador', 'auto');
+    await p.click('[data-ir=misiones]');
+    await p.waitForSelector('#historia');
+    comprobar(/capítulo 1 de 11/.test(await p.textContent('#historia')), '[misiones] la historia empieza en el capítulo 1 de 11');
+    comprobar(await p.locator('#encargos [data-encargo]').count() === 1, '[misiones] el encargo aparece en la lista');
+    comprobar(/Quedan? \d+ días?|último día/.test(await p.textContent('#encargos')), '[misiones] se ve el plazo');
+    comprobar(!/\bnull\b|undefined|NaN/.test(await p.textContent('#misiones')), '[misiones] sin textos «null» ni «undefined»');
+    comprobar(await p.isVisible('#relato'), '[misiones] el relato también se ve aquí');
+    if (capturas) await p.screenshot({ path: `${capturas}/misiones.png`, fullPage: true });
+    await p.click('#encargos .peligro');
+    await p.click('#encargos .peligro');
+    await p.waitForSelector('#hechas');
+    comprobar(await p.locator('#encargos [data-encargo]').count() === 0 && /abandonada/.test(await p.textContent('#hechas')), '[misiones] abandonar un encargo');
+    await p.click('[data-ir=mapa]');
+    await p.waitForSelector('#mapa-svg');
     await p.click('[data-ir=inventario]');
     await p.waitForSelector('.inventario');
     comprobar(!(await p.isVisible('#relato')), '[relato] en el inventario no se muestra');
@@ -411,7 +446,7 @@ try {
     await p.click('[data-ir=combate]');
     await p.click('#practica summary');
     await p.waitForSelector('.encuentros');
-    comprobar(await p.locator('.encuentro').count() === 28, '[combate] hay 28 encuentros de entrenamiento');
+    comprobar(await p.locator('.encuentro').count() === 29, '[combate] hay 29 encuentros de entrenamiento');
     comprobar(await p.locator('.habilidades li').count() === 3, '[combate] el mago tiene 3 habilidades');
     comprobar(/descansado/.test(await p.textContent('#nota-descanso')), '[combate] con todo lleno, estás descansado');
     await p.click('[data-luchar=ratas]');

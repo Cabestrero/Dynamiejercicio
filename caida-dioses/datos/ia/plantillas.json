@@ -52,6 +52,18 @@
     "altercado": [
       "En {lugar}, tu discusión con {persona} se va de las manos[si motivo: ({motivo})]. Alguien grita y aparece {encuentro}: {enemigos}.",
       "{Persona} pide ayuda a gritos. En pocos instantes llega {encuentro} y te cierra el paso en mitad de {lugar}: {enemigos}. Ya no hay vuelta atrás."
+    ],
+    "encargo": [
+      "[si entrega: Entregas el paquete en mano.][no entrega: Vuelves con buenas noticias para {quien}.] El encargo «{titulo}» queda cumplido[si recompensa: ({recompensa})].",
+      "{Quien} sonríe al saber que «{titulo}» está hecho. [si recompensa: Te llevas {recompensa}.]"
+    ],
+    "fallido": [
+      "Se te pasó el plazo: el encargo «{titulo}» de {quien} ha fallado, y no le ha sentado nada bien.",
+      "El encargo «{titulo}» se queda sin hacer. {Quien} ya no espera nada de ti."
+    ],
+    "capitulo": [
+      "{cierre}[si recompensa: ({recompensa})][si siguiente: Capítulo siguiente: «{siguiente}». {encargo}]",
+      "{cierre}[si siguiente: Algo te dice que el camino no ha terminado: «{siguiente}». {encargo}]"
     ]
   }
 }

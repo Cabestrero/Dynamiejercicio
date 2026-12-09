@@ -9,6 +9,8 @@
 // tiene como mucho un personaje de cada oficio).
 // ─────────────────────────────────────────────────────────────
 
+import { derivarSemilla, crearAzar } from '../nucleo/azar.js';
+
 export const idPnj = (lugarId, oficio) => `${lugarId}:${oficio}`;
 
 /** Oficio que atiende un servicio (posada → posadero...), o null. */
@@ -51,4 +53,45 @@ export function factorTrato(estado, lugarId, servicio, c) {
   const id = idPnj(lugarId, oficio);
   const nivel = nivelActitud(actitudActual(estado, id, c.gente.actitud.inicial, c), c);
   return nivel.precio * (1 - descuentoVigente(estado, id));
+}
+
+// ── Quién hay en cada lugar ───────────────────────────────────
+
+/** Oficios presentes en un tipo de lugar. */
+export function oficiosDeLugar(tipoLugar, c) {
+  return c.gente.oficios.filter((o) => o.lugares.includes(tipoLugar));
+}
+
+/** Genera (siempre igual) el personaje de un oficio en un lugar. */
+export function generarPnj(semilla, continente, lugar, oficioId, c) {
+  const oficio = c.gente.oficios.find((o) => o.id === oficioId);
+  if (!oficio || !oficio.lugares.includes(lugar.tipo)) throw new Error(`En ${lugar.nombre} no hay ${oficioId}`);
+  const az = crearAzar({ s: derivarSemilla(semilla, `pnj:${lugar.id}:${oficioId}`) });
+  const genero = az.siguiente() < 0.5 ? 'f' : 'm';
+  const raza = az.elegir(c.gente.razasPorContinente[continente] ?? c.ordenRazas);
+  return {
+    id: idPnj(lugar.id, oficioId),
+    nombre: az.elegir(c.gente.nombres[genero]),
+    genero,
+    oficio: oficioId,
+    oficioNombre: oficio.nombre[genero],
+    raza,
+    razaNombre: c.razas[raza]?.nombre ?? raza,
+    rasgo: az.elegir(c.gente.rasgos),
+    lugar: lugar.id,
+    lugarNombre: lugar.nombre,
+    tipoLugar: lugar.tipo,
+  };
+}
+
+/** Suma (o resta) actitud a un personaje aunque no hayas hablado nunca con él. */
+/** Cambia la actitud de alguien aunque no estés hablando con él. `raza`: la suya, para su actitud de partida. */
+export function ajustarTrato(estado, pnjId, delta, c, raza = null) {
+  const hoy = estado.tiempo.dia;
+  const base = c.gente.actitud.inicial + (raza && estado.jugador?.raza === raza ? c.gente.actitud.mismaRaza : 0);
+  const r = estado.gente[pnjId] ?? { actitud: base, dia: hoy, charla: 0, regateo: 0, favor: 0, rumores: 0, descuento: null };
+  r.actitud = Math.max(-100, Math.min(100, Math.round(actitudActual(estado, pnjId, r.actitud, c) + delta)));
+  r.dia = hoy;
+  estado.gente[pnjId] = r;
+  return r.actitud;
 }

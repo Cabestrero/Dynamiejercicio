@@ -636,6 +636,24 @@
       "descripcion": "La gente se aparta. Un caballero desenvaina despacio, como quien ya ha hecho esto muchas veces.",
       "terrenos": [],
       "lugares": []
+    },
+    {
+      "id": "final",
+      "nombre": "El sueño del Padre",
+      "nivel": [
+        20,
+        20
+      ],
+      "enemigos": [
+        {
+          "id": "padre_sueno",
+          "cantidad": 1
+        }
+      ],
+      "distancia": "lejos",
+      "descripcion": "La montaña de carne y hielo respira. Sobre ella, algo con mil caras se incorpora y te mira con todas.",
+      "terrenos": [],
+      "lugares": []
     }
   ]
 }
