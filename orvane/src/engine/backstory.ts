@@ -1,13 +1,14 @@
 // Creación por trasfondo: el jugador cuenta quién es, el narrador lo convierte en ficha y el motor la valida.
 // Todo lo que llega del narrador se sanea aquí: si algo no cuadra, se corrige en vez de fallar.
-import { ATTRIBUTES, ATTR_MAX_CREATION, ATTR_MIN, ATTR_POINTS, EYE_COLORS, HAIR_COLORS, HAIR_STYLES, MARKS, ORIGINS, SKILLS, SKIN_TONES, originById, tonoById, type AttrId, type OriginId, type SkillId, type TonoId } from '../data/creation';
+import { ATTRIBUTES, EYE_COLORS, HAIR_COLORS, HAIR_STYLES, MARKS, ORIGINS, SKILLS, SKIN_TONES, originById, tonoById, type AttrId, type OriginId, type SkillId, type TonoId } from '../data/creation';
 import { STARTING_ARROWS, weaponById, type WeaponFamily } from '../data/combat';
 import { STARTING_WEAPONS } from '../data/unlocks';
 import { LOCATIONS, locationById } from '../data/map';
 import { SENDAS, type SendaId } from '../data/sendas';
 import { START_BESTIARY, START_CODEX } from '../data/world';
-import { allowedTonos, baseAttributes, defenseFor, maxBreathFor, maxHpFor, preparationsFor, type Appearance, type Attributes, type Bond, type Character } from './character';
+import { allowedTonos, attrMod, defenseFor, maxBreathFor, maxHpFor, preparationsFor, type Appearance, type Attributes, type Bond, type Character } from './character';
 import { applyPerks } from './sendas';
+import { Rng } from './rng';
 import { unlock } from './progress';
 import { beginLibre } from './libre';
 import { SAVE_VERSION, type CampaignState } from '../state/types';
@@ -24,7 +25,8 @@ export const ORIGIN_PLACE: Record<OriginId, string> = { kirasame: 'tsuyuno', hja
 /** Origen cultural de cada región (las que no tienen origen propio toman el más cercano). */
 const REGION_ORIGIN: Record<string, OriginId> = { kirasame: 'kirasame', hjaldmark: 'hjaldmark', vaskar: 'hjaldmark', aurelia: 'ceniza', ishmer: 'ceniza', velas: 'velas', vael: 'vael', mirr: 'mirr' };
 
-export interface BackstoryInput { name: string; age: number; origin?: OriginId | null; text: string }
+/** `rolls`: las seis puntuaciones tiradas (4d6 quitando el dado más bajo), de mayor a menor. */
+export interface BackstoryInput { name: string; age: number; origin?: OriginId | null; text: string; rolls: number[] }
 
 /** Ficha propuesta, ya saneada. El jugador la ve antes de empezar. */
 export interface Draft {
@@ -35,6 +37,7 @@ export interface Draft {
   hilo: string; saberes: string[];
   primary: SendaId; secondary: SendaId | null;
   pregunta?: string;
+  rolls: number[];
 }
 
 export function validateBackstoryInput(i: BackstoryInput): string[] {
@@ -51,16 +54,28 @@ const str = (v: unknown, max: number, fallback = '') => (typeof v === 'string' &
 const isSkill = (v: unknown): v is SkillId => typeof v === 'string' && SKILLS.some(k => k.id === v);
 const isSenda = (v: unknown): v is SendaId => typeof v === 'string' && SENDAS.some(x => x.id === v);
 
-/** Reparte exactamente ATTR_POINTS por encima de la base, entre 1 y 4, respetando lo que pidió el narrador. */
-export function fixAttributes(raw: Partial<Record<string, unknown>>): Attributes {
-  const a = baseAttributes();
-  for (const x of ATTRIBUTES) { const v = Number(raw[x.id]); if (Number.isFinite(v)) a[x.id] = Math.max(ATTR_MIN, Math.min(ATTR_MAX_CREATION, Math.round(v))); }
-  const spent = () => ATTRIBUTES.reduce((n, x) => n + a[x.id] - ATTR_MIN, 0);
-  const order = [...ATTRIBUTES].sort((p, q) => a[q.id] - a[p.id]).map(x => x.id);
-  // Sobran puntos: se quitan de lo más bajo hacia arriba. Faltan: se suman a lo más alto que aún admita.
-  for (let guard = 0; spent() > ATTR_POINTS && guard < 50; guard++) { const id = [...order].reverse().find(k => a[k] > ATTR_MIN)!; a[id]--; }
-  for (let guard = 0; spent() < ATTR_POINTS && guard < 50; guard++) { const id = order.find(k => a[k] < ATTR_MAX_CREATION)!; a[id]++; }
-  return a;
+/** A la manera clásica: seis tiradas de 4d6 quitando el dado más bajo (3–18), ordenadas de mayor a menor. */
+export function rollScores(seed: number): number[] {
+  const rng = new Rng({ seed: (seed ^ 0x5a17c0de) >>> 0, counter: 0 });
+  return Array.from({ length: 6 }, () => { const d = [rng.die(6), rng.die(6), rng.die(6), rng.die(6)].sort((a, b) => a - b); return d[1] + d[2] + d[3]; }).sort((a, b) => b - a);
+}
+/** Tirada pobre (suma de modificadores ≤ 0 o ninguna puntuación por encima de 13): se puede volver a tirar. */
+export const poorRoll = (rolls: number[]) => rolls.reduce((n, x) => n + attrMod(x), 0) <= 0 || Math.max(...rolls) <= 13;
+
+/**
+ * Coloca las puntuaciones tiradas según lo que pidió el narrador: se ordenan los atributos por el valor
+ * que propuso y se les dan las tiradas de mayor a menor. Así nunca inventa puntuaciones.
+ */
+export function fixAttributes(raw: Partial<Record<string, unknown>>, rolls: number[]): Attributes {
+  const want = (id: AttrId) => { const v = Number(raw[id]); return Number.isFinite(v) ? v : -Infinity; };
+  const order = ATTRIBUTES.map((x, i) => ({ id: x.id, v: want(x.id), i })).sort((p, q) => q.v - p.v || p.i - q.i);
+  const sorted = [...rolls].sort((a, b) => b - a);
+  return Object.fromEntries(order.map((o, k) => [o.id, sorted[k] ?? 10])) as Attributes;
+}
+
+/** El jugador intercambia dos puntuaciones. */
+export function swapAttributes(a: Attributes, x: AttrId, y: AttrId): Attributes {
+  return { ...a, [x]: a[y], [y]: a[x] };
 }
 
 export function appearanceFor(seed: number): Appearance {
@@ -78,7 +93,7 @@ export function coerceDraft(raw: unknown, input: BackstoryInput): Draft {
   const tono = tonos.includes(j.tono as TonoId) ? (j.tono as TonoId) : tonos[0];
   const weapons = STARTING_WEAPONS[origin];
   const weapon = weapons.includes(j.arma as WeaponFamily) ? (j.arma as WeaponFamily) : weapons[0];
-  const attrs = fixAttributes((j.atributos && typeof j.atributos === 'object' ? j.atributos : {}) as Record<string, unknown>);
+  const attrs = fixAttributes((j.atributos && typeof j.atributos === 'object' ? j.atributos : {}) as Record<string, unknown>, input.rolls);
   const o = originById(origin)!;
   const skills = [...new Set([...o.skills, tonoById(tono)!.skill, ...(Array.isArray(j.habilidades) ? j.habilidades.filter(isSkill) : [])])].slice(0, 6) as SkillId[];
   const sendas = (j.sendas && typeof j.sendas === 'object' ? j.sendas : {}) as Record<string, unknown>;
@@ -104,6 +119,7 @@ export function coerceDraft(raw: unknown, input: BackstoryInput): Draft {
     saberes: (Array.isArray(j.saberes) ? j.saberes : []).map(x => str(x, 120)).filter(Boolean).slice(0, 4),
     primary, secondary,
     pregunta: str(j.pregunta, 300) || undefined,
+    rolls: [...input.rolls],
   };
 }
 
@@ -136,8 +152,8 @@ export function localDraft(input: BackstoryInput): Draft {
   const named = LOCATIONS.find(l => t.includes(l.name.toLowerCase().replace(/^(el|la|los|las) /, '').split(',')[0]));
   const origin = input.origin ?? (named ? REGION_ORIGIN[named.region] : null) ?? (ORIGINS.map(o => ({ id: o.id, n: score(ORIGIN_WORDS[o.id]) })).sort((a, b) => b.n - a.n).find(x => x.n)?.id ?? 'ceniza');
   const atributos: Record<string, number> = {};
-  for (const id of SENDA_ATTRS[primary]) atributos[id] = (atributos[id] ?? 1) + 2;
-  if (secondary) for (const id of SENDA_ATTRS[secondary]) atributos[id] = (atributos[id] ?? 1) + 1;
+  for (const id of SENDA_ATTRS[primary]) atributos[id] = (atributos[id] ?? 0) + 2;
+  if (secondary) for (const id of SENDA_ATTRS[secondary]) atributos[id] = (atributos[id] ?? 0) + 1;
   return coerceDraft({
     trasfondo: input.text.trim(), atributos, habilidades: [...SENDA_SKILLS[primary], ...(secondary ? SENDA_SKILLS[secondary].slice(0, 1) : [])],
     sendas: { principal: primary, secundaria: secondary }, lugar: named && (!input.origin || REGION_ORIGIN[named.region] === input.origin) ? named.id : undefined,

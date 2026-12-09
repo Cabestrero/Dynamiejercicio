@@ -9,7 +9,7 @@ import { actOf, bibleOf } from '../story/libres';
 import { storyFor } from '../story';
 import type { CampaignState } from '../state/types';
 import { routesHere } from '../engine/open';
-import { sendaRank } from '../engine/character';
+import { modText, sendaRank } from '../engine/character';
 import { FACTIONS } from '../data/factions';
 import { locationById } from '../data/map';
 import { RANKS, SENDAS } from '../data/sendas';
@@ -76,7 +76,7 @@ function LeftPanel({ s }: { s: CampaignState }) {
       <Bar label="Aliento" v={c.breath} max={c.maxBreath} kind="br" />
       <button className="side-toggle small ghost" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Ocultar atributos' : 'Ver atributos y equipo'}</button>
       <div className="pc-more">
-        <dl className="pc-attrs">{ATTRIBUTES.map(a => <div key={a.id}><dt>{a.name.slice(0, 3)}</dt><dd>{c.attributes[a.id]}</dd></div>)}</dl>
+        <dl className="pc-attrs">{ATTRIBUTES.map(a => <div key={a.id}><dt>{a.name.slice(0, 3)}</dt><dd title={`Modificador ${modText(c.attributes[a.id])}`}>{c.attributes[a.id]}</dd></div>)}</dl>
         <p className="small"><span className="muted">Defensa</span> {c.defenseBase}{c.weapon.family === 'arco' ? <> · <span className="muted">Flechas</span> {c.arrows}</> : null}</p>
         <h4>Movimientos</h4>
         <ul className="pc-list">{c.movements.map(m => <li key={m.id}>{m.name}</li>)}</ul>

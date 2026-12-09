@@ -814,3 +814,14 @@ button,input,.attr,.weapon,.skill,.ideal,.creation-card,.rite-stage,.builder,.se
 .open-map .map-label{opacity:.45}
 .map-routes .route{stroke-width:2.5}
 .senda-pill{white-space:nowrap}
+.bs-rolls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0}
+.bs-rolls > .small{flex-basis:100%}
+.roll-set{display:flex;gap:6px}
+.roll-set b{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--ink2);font-family:var(--display);font-size:19px;font-variant-numeric:tabular-nums}
+.bs-attr{display:grid;gap:0;justify-items:center;background:var(--ink2);border:1px solid transparent;border-radius:10px;padding:6px 4px;min-height:0}
+.bs-attr.on{border-color:var(--star);background:var(--slate2)}
+.bs-attr-name{font-size:12px;color:#a8a294}
+.bs-attr-v{font-family:var(--display);font-size:22px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.bs-attr-m{font-size:12px;color:var(--star)}
+.bs-swap{margin:4px 0 8px}
+.attr-mod{font-weight:400;font-size:.85em;opacity:.7}

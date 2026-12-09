@@ -16,7 +16,7 @@ export function canUnlock(s: CampaignState, id: string): string | null {
   const missing = (u.requires ?? []).filter(r => !has(s, r));
   if (missing.length) return `Antes necesitas: ${missing.map(m => unlockById(m)!.name).join(', ')}.`;
   if (id === 'fusion') {
-    if (s.character.attributes.temple < 4) return 'Necesitas Temple 4.';
+    if (s.character.attributes.temple < 16) return 'Necesitas Temple 16.';
     if (s.character.lazos.filter(l => l.alive).length < 2) return 'Necesitas dos Lazos vivos.';
   }
   return null;

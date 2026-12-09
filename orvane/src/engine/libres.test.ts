@@ -16,7 +16,7 @@ const input = (origin: OriginId): CreationInput => {
   return {
     origin, name: 'Ari', age: 16,
     appearance: { hair: 'corto', hairColor: '#1c1a1f', eyes: '#2f5f8a', skin: '#e8c39e', mark: 'ninguna' },
-    attributes: { fuerza: 3, agilidad: 3, aguante: 2, ingenio: 3, sentidos: 3, temple: 2 },
+    attributes: { fuerza: 16, agilidad: 16, aguante: 14, ingenio: 16, sentidos: 16, temple: 14 },
     tono, weapon: STARTING_WEAPONS[origin][0], freeSkills: SKILLS.map(k => k.id).filter(k => !granted.includes(k)).slice(0, 3), ideal: 'Entender antes de juzgar.',
   };
 };

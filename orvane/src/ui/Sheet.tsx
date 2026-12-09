@@ -1,7 +1,7 @@
 import { ATTRIBUTES, originById, skillById, tonoById, type SkillId } from '../data/creation';
 import { RANGE_NAME, infusionFor, weaponById, INFUSION_COST, WEAPONS } from '../data/combat';
 import { UNLOCKS, unlockById, STARTING_WEAPON_NAME } from '../data/unlocks';
-import { trainingName } from '../engine/character';
+import { modText, trainingName } from '../engine/character';
 import { bondSlots } from '../engine/technique';
 import { has } from '../engine/progress';
 import { currentNode } from '../engine/story';
@@ -66,7 +66,7 @@ export function Sheet() {
             <div><dt>Preparativos</dt><dd>{c.preparations}</dd></div>
           </dl>
           <h3>Atributos</h3>
-          <ul className="attr-list">{ATTRIBUTES.map(a => <li key={a.id}><span>{a.name}</span><b>{c.attributes[a.id]}</b></li>)}</ul>
+          <ul className="attr-list">{ATTRIBUTES.map(a => <li key={a.id}><span>{a.name}</span><b>{c.attributes[a.id]} <span className="attr-mod">({modText(c.attributes[a.id])})</span></b></li>)}</ul>
           <h3>Entrenamientos</h3>
           <ul className="train-list">{(Object.entries(c.skills) as [SkillId, 2 | 4 | 6][]).map(([s, v]) =>
             <li key={s}><span>{skillById(s)!.name}</span><span className="muted small">{trainingName(v)} +{v}</span></li>)}</ul>
@@ -122,7 +122,7 @@ export function Sheet() {
                 <span className="small muted">{has(game, `arma:${x.id}`) ? 'desbloqueada' : 'sellada'}</span></li>))}</ul>
             <p className="small muted">{UNLOCKS.find(u => u.kind === 'arma')!.how}</p>
             <h3>Lazos</h3>
-            <p className="small">Podrás sostener <b>{bondSlots(c)}</b> Lazo{bondSlots(c) === 1 ? '' : 's'} (tu Temple).</p>
+            <p className="small">Podrás sostener <b>{bondSlots(c)}</b> Lazo{bondSlots(c) === 1 ? '' : 's'} (1 + el modificador de Temple).</p>
             <div className="lazo-slots">{Array.from({ length: bondSlots(c) }, (_, i) => { const l = c.lazos[i]; return (
               <span key={i} className={`lazo-slot ${l ? (l.alive ? 'alive' : 'lost') : ''}`} title={l ? `${l.name} (${l.creature})${l.alive ? '' : ' — perdido'}` : 'Hueco libre'}>{l ? l.name.charAt(0) : ''}</span>); })}</div>
           </div>

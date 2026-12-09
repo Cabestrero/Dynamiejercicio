@@ -50,7 +50,7 @@ export const SENDAS: Senda[] = [
       { name: 'Rito de Llamada', text: 'Puedes forjar Lazos con criaturas pequeñas.', fx: [{ t: 'unlock', id: 'lazos' }] },
       { name: 'Lengua de bestias', text: 'Lazos con criaturas medianas. Las bestias no te atacan sin motivo.', fx: [{ t: 'text' }] },
       { name: 'Manada', text: 'Lazos con criaturas grandes.', fx: [{ t: 'text' }] },
-      { name: 'Fusión', text: 'Puedes fusionarte con tus Lazos (si tienes Temple 4 y dos Lazos vivos).', fx: [{ t: 'unlock', id: 'fusion' }] },
+      { name: 'Fusión', text: 'Puedes fusionarte con tus Lazos (si tienes Temple 16 y dos Lazos vivos).', fx: [{ t: 'unlock', id: 'fusion' }] },
       { name: 'Señor de bestias', text: 'Lazos con criaturas colosales.', fx: [{ t: 'text' }] },
     ] },
   { id: 'medicina', name: 'Medicina', short: 'Curar', color: '#6fb4e8', skills: ['medicina'],

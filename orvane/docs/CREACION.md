@@ -31,12 +31,20 @@ Hay seis atributos. **El Ingenio vale tanto como la Fuerza**: cada atributo tien
 | **Sentidos** | Percibir y leer a otros | Encontrar pistas, rastrear, notar mentiras, reaccionar |
 | **Temple** | Voluntad y presencia | Juramentos, resistir Fracturas, convencer, liderar, no quebrarse |
 
-**Escala**: cada atributo va de **1** (flojo) a **5** (excepcional) al crear el personaje, y puede llegar a **7** con la experiencia.
-**Reparto**: todos empiezan en 1 y repartes **10 puntos**, con un máximo de 4 al crear.
-*Ejemplo*: Fuerza 2, Agilidad 3, Aguante 2, Ingenio 4, Sentidos 3, Temple 2.
+**Escala clásica**: cada atributo es una puntuación de **3** (pésimo) a **18** (excepcional); la media humana es 10–11.
+**Modificador**: lo que se suma a las tiradas es `(puntuación − 10) / 2`, redondeando hacia abajo:
+
+| Puntuación | 3 | 4–5 | 6–7 | 8–9 | 10–11 | 12–13 | 14–15 | 16–17 | 18 |
+|---|---|---|---|---|---|---|---|---|---|
+| Modificador | −4 | −3 | −2 | −1 | 0 | +1 | +2 | +3 | +4 |
+
+**Generación**: se tiran seis veces **4d6 y se quita el dado más bajo**. El narrador coloca las seis puntuaciones según el trasfondo (lo más alto en lo que mejor se te da) y tú puedes intercambiar las que quieras. Si la tirada es pobre (la suma de modificadores es 0 o menos, o ninguna puntuación pasa de 13), puedes volver a tirar antes de escribir tu historia.
+*Ejemplo*: Fuerza 14, Agilidad 16, Aguante 14, Ingenio 18, Sentidos 16, Temple 12.
+
+Las partidas guardadas con la escala antigua (1–4) se convierten solas: cada valor v pasa a 10 + 2v, que da exactamente el mismo modificador.
 
 ### Lo que hace el Ingenio en el motor
-- **Preparativos.** Antes de un combate o desafío puedes dejar preparadas tantas cosas como tu **Ingenio**: trampas, rutas de huida, un frasco de algo útil o la posición elegida. Cada preparativo debe apoyarse en algo que tu personaje **sabe** (ver *Conocimientos*). Si se apoya, da ventaja o un efecto concreto.
+- **Preparativos.** Antes de un combate o desafío puedes dejar preparadas **1 + tu modificador de Ingenio** cosas (mínimo 1): trampas, rutas de huida, un frasco de algo útil o la posición elegida. Cada preparativo debe apoyarse en algo que tu personaje **sabe** (ver *Conocimientos*). Si se apoya, da ventaja o un efecto concreto.
 - **Analizar.** Una acción de combate que, si sale bien, te revela un dato del enemigo: su Tono, su punto débil o una pista sobre su Restricción.
 - **Deducir con tirada.** Es la alternativa a resolver un acertijo tú mismo. Da como mucho el resultado de «plan a medias».
 - **Artificio y Trazado.** Las recetas y círculos exigen un Ingenio mínimo.
@@ -52,10 +60,12 @@ Hay seis atributos. **El Ingenio vale tanto como la Fuerza**: cada atributo tien
 
 | Recurso | Cómo se calcula | Qué hace |
 |---|---|---|
-| **Vida** | 8 + Aguante × 3 | Llegar a 0 te deja **Caído**. Las heridas graves dejan cicatrices con efecto. |
-| **Aliento** | 4 + Aguante + Temple | Se gasta en Movimientos y técnicas. Se recupera respirando (en descansos). |
-| **Preparativos** | = Ingenio | Por escena importante (ver arriba). |
-| **Defensa** | 10 + Agilidad + armadura | La dificultad para que te acierten. |
+| **Vida** | 4 + puntuación de Aguante | Llegar a 0 te deja **Caído**. Las heridas graves dejan cicatrices con efecto. |
+| **Aliento** | 6 + mod. de Aguante + mod. de Temple (mínimo 4) | Se gasta en Movimientos y técnicas. Se recupera respirando (en descansos). |
+| **Preparativos** | 1 + mod. de Ingenio (mínimo 1) | Por escena importante (ver arriba). |
+| **Defensa** | 10 + mod. de Agilidad + armadura | La dificultad para que te acierten. |
+| **Técnicas propias** | 1 + media de los mod. de Ingenio y Temple | Cuántas puedes sostener. |
+| **Lazos** | 1 + mod. de Temple (mínimo 1) | Cuántas criaturas puedes sostener. |
 
 **Seriedad**: la Vida no lo cura todo. Una herida grave (un crítico recibido o caer a 0) deja una **Herida** con nombre (*costilla rota*, *mano inutilizada*…). Esas Heridas se curan con días, con medicina o con Artificio, no durmiendo una noche.
 
@@ -136,7 +146,7 @@ Cada origen da **2 entrenamientos**, **un objeto**, **Conocimientos iniciales**,
 ## 7 · Ejemplo de ficha
 
 > **Aya**, 15 años, **Superviviente de Kirasame**.
-> Fuerza 2 · Agilidad 3 · Aguante 2 · **Ingenio 4** · Sentidos 3 · Temple 2.
+> Fuerza 14 · Agilidad 16 · Aguante 14 · **Ingenio 18** · Sentidos 16 · Temple 12.
 > **Tono**: Trueno. **Ideal**: *«Entender es el primer paso para salvar.»*
 > **Vida** 14 · **Aliento** 8 · **Preparativos** 4 · **Defensa** 13.
 > **Entrenamientos**: Supervivencia, Combate, Reflejos, Deducción, Percepción, Medicina.
@@ -169,7 +179,7 @@ Cada origen da **2 entrenamientos**, **un objeto**, **Conocimientos iniciales**,
 | **Un arma** de las que permite tu origen | **El resto de familias de armas**: hay que conseguir el arma **y** aprender a usarla (un maestro o un combate real) |
 | | **Técnicas propias**: llegan cuando dominas tu primer Movimiento y alguien te muestra que las Formas se pueden inventar |
 | | **Lazos**: hace falta aprender el **Rito de Llamada** y ganarse a la primera criatura |
-| | **Fusión de Lazos**: Temple 4 y al menos dos Lazos vivos |
+| | **Fusión de Lazos**: Temple 16 y al menos dos Lazos vivos |
 
 **Armas iniciales por origen**
 

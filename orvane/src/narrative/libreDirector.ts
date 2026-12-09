@@ -1,6 +1,7 @@
 // El narrador del modo libre (estilo Aethoria): cuenta lo que pasa y propone cambios; el motor decide.
 import { ATTRIBUTES, SKILLS, tonoById } from '../data/creation';
 import { unlockById } from '../data/unlocks';
+import { modText } from '../engine/character';
 import { coerceDm, placeName, timeLabel, type DmResponse } from '../engine/libre';
 import type { ChronicleEntry } from '../engine/libreTypes';
 import type { RollRecord } from '../engine/rng';
@@ -40,7 +41,7 @@ function character(s: S) {
   const c = s.character;
   const tono = s.unlocks.includes('rito') ? tonoById(c.tono)!.name : 'sin revelar';
   return `${s.backstory ? `TRASFONDO: ${s.backstory.slice(0, 700)}
-` : ''}PROTAGONISTA: ${c.name}, ${c.age} años. Vida ${c.hp}/${c.maxHp}, Aliento ${c.breath}/${c.maxBreath}. ${ATTRIBUTES.map(a => `${a.id} ${c.attributes[a.id]}`).join(', ')}. Entrenado: ${Object.keys(c.skills).join(', ')}.
+` : ''}PROTAGONISTA: ${c.name}, ${c.age} años. Vida ${c.hp}/${c.maxHp}, Aliento ${c.breath}/${c.maxBreath}. ${ATTRIBUTES.map(a => `${a.id} ${c.attributes[a.id]} (${modText(c.attributes[a.id])})`).join(', ')}. Entrenado: ${Object.keys(c.skills).join(', ')}.
 Tono ${tono}. Movimientos: ${list(c.movements.map(m => m.name))}. Arma: ${c.weapon.family}. Ideal: ${c.ideal}. Desbloqueado: ${list(s.unlocks.map(u => unlockById(u)?.name ?? u))}.${c.lazos.length ? ` Lazos: ${c.lazos.map(z => `${z.name} (${z.creature})`).join(', ')}.` : ''}
 Lleva: ${list(s.inventory)}.${c.wounds.length ? ` Heridas: ${c.wounds.map(w => w.name).join(', ')}.` : ''} Sabe: ${list(s.knowledge.slice(-8).map(k => k.text))}`;
 }

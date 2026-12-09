@@ -63,7 +63,7 @@ function applyFx(n: S, fx: PerkEffect, reason: string, events: StoryEvent[]): S 
     case 'def': c.defenseBase += fx.n; return n;
     case 'prep': c.preparations += fx.n; return n;
     case 'unlock': {
-      if (canUnlock(n, fx.id)) return n; // ya lo tiene o le falta algo (la Fusión pide Temple 4 y dos Lazos)
+      if (canUnlock(n, fx.id)) return n; // ya lo tiene o le falta algo (la Fusión pide Temple 16 y dos Lazos)
       const out = unlock(n, fx.id, reason);
       events.push({ kind: 'unlock', text: unlockById(fx.id)!.name, good: true });
       return out;

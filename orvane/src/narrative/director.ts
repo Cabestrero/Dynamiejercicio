@@ -2,6 +2,7 @@
 // que valida cada campo, tira los dados con el RNG de la partida y aplica solo efectos permitidos.
 //  - Claude: dentro del artefacto de claude.ai, con la capacidad "sample" (sin clave).
 //  - Local: sin IA, reconoce acciones parecidas a las opciones de la escena.
+import { modText } from '../engine/character';
 import { ATTRIBUTES, SKILLS, tonoById } from '../data/creation';
 import { freeContext, MANEUVERS, sanitize, type Interpretation } from '../engine/free';
 import { choiceOutcomes, choicesFor, currentNode, fightActions } from '../engine/story';
@@ -65,7 +66,7 @@ export function localInterpret(s: S, text: string): Interpretation {
 
 function characterBrief(s: S): string {
   const c = s.character;
-  const attrs = ATTRIBUTES.map(a => `${a.name} ${c.attributes[a.id]}`).join(', ');
+  const attrs = ATTRIBUTES.map(a => `${a.name} ${c.attributes[a.id]} (${modText(c.attributes[a.id])})`).join(', ');
   const skills = Object.entries(c.skills).map(([k, v]) => `${SKILLS.find(x => x.id === k)?.name} +${v}`).join(', ') || 'ninguna';
   const tono = s.unlocks.includes('rito') ? tonoById(c.tono)?.name : 'aún no revelado';
   return [

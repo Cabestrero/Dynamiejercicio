@@ -1,6 +1,6 @@
 // Reglas de creación del personaje (docs/CREACION.md). Todo número de la ficha sale de aquí.
 import {
-  AGE_MAX, AGE_MIN, ATTR_MAX_CREATION, ATTR_MIN, ATTR_POINTS, ATTRIBUTES, COMMON_TONOS, FREE_SKILLS,
+  AGE_MAX, AGE_MIN, ATTR_MAX_CREATION, ATTR_MIN, ATTRIBUTES, COMMON_TONOS, FREE_SKILLS,
   originById, skillById, tonoById,
   type AttrId, type HairStyle, type Mark, type Movement, type OriginId, type SkillId, type TonoId,
 } from '../data/creation';
@@ -56,14 +56,21 @@ export interface Character {
 export interface Bond { npc: string; role: string; value: number; about?: string; fallen?: boolean }
 export interface Knowledge { id: number; text: string; source: string }
 
-export const baseAttributes = (): Attributes => ({ fuerza: 1, agilidad: 1, aguante: 1, ingenio: 1, sentidos: 1, temple: 1 });
-export const pointsSpent = (a: Attributes) => ATTRIBUTES.reduce((n, x) => n + (a[x.id] - ATTR_MIN), 0);
+export const baseAttributes = (): Attributes => ({ fuerza: 10, agilidad: 10, aguante: 10, ingenio: 10, sentidos: 10, temple: 10 });
+/** Modificador clásico: 3 → −4, 10–11 → 0, 18 → +4. Es lo que se suma a las tiradas. */
+export const attrMod = (score: number) => Math.floor((score - 10) / 2);
+export const modText = (score: number) => { const m = attrMod(score); return m >= 0 ? `+${m}` : `−${-m}`; };
+/** Partidas guardadas con la escala antigua (1–4): cada valor v pasa a 10 + 2v, que conserva el mismo modificador. */
+export function upgradeAttributes(a: Attributes): Attributes | null {
+  if (!ATTRIBUTES.every(x => a[x.id] <= 4)) return null;
+  return Object.fromEntries(ATTRIBUTES.map(x => [x.id, 10 + 2 * a[x.id]])) as Attributes;
+}
 
 // Recursos derivados (tabla de CREACION.md §2)
-export const maxHpFor = (a: Attributes) => 8 + a.aguante * 3;
-export const maxBreathFor = (a: Attributes) => 4 + a.aguante + a.temple;
-export const defenseFor = (a: Attributes, armor = 0) => 10 + a.agilidad + armor;
-export const preparationsFor = (a: Attributes) => a.ingenio;
+export const maxHpFor = (a: Attributes) => 4 + a.aguante;
+export const maxBreathFor = (a: Attributes) => Math.max(4, 6 + attrMod(a.aguante) + attrMod(a.temple));
+export const defenseFor = (a: Attributes, armor = 0) => 10 + attrMod(a.agilidad) + armor;
+export const preparationsFor = (a: Attributes) => Math.max(1, 1 + attrMod(a.ingenio));
 
 /** Tono que se puede elegir con un origen: si el origen fuerza uno, solo ese. */
 export function allowedTonos(origin: OriginId): TonoId[] {
@@ -90,8 +97,6 @@ export function validateCreation(i: CreationInput): string[] {
     const v = i.attributes[a.id];
     if (!Number.isInteger(v) || v < ATTR_MIN || v > ATTR_MAX_CREATION) errs.push(`${a.name} debe estar entre ${ATTR_MIN} y ${ATTR_MAX_CREATION}.`);
   }
-  const spent = pointsSpent(i.attributes);
-  if (spent !== ATTR_POINTS) errs.push(`Debes repartir exactamente ${ATTR_POINTS} puntos (llevas ${spent}).`);
   if (!allowedTonos(i.origin).includes(i.tono)) errs.push('Ese Tono no está disponible para este origen.');
   if (!weaponById(i.weapon)) errs.push('Elige un arma.');
   else if (o && !STARTING_WEAPONS[o.id].includes(i.weapon)) errs.push('Esa arma no está al alcance de tu origen: se desbloquea en la historia.');
@@ -129,7 +134,7 @@ export function createCharacter(i: CreationInput): { character: Character; bonds
 
 /** Modificador de una prueba: atributo + entrenamiento (si lo tiene). */
 export function checkModifier(c: Character, attr: AttrId, skill?: SkillId): number {
-  return c.attributes[attr] + (skill ? c.skills[skill] ?? 0 : 0) + sendaBonus(c, skill);
+  return attrMod(c.attributes[attr]) + (skill ? c.skills[skill] ?? 0 : 0) + sendaBonus(c, skill);
 }
 
 /** Rango (0–5) de una senda según su experiencia. */

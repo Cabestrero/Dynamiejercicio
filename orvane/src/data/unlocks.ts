@@ -9,7 +9,7 @@ export const UNLOCKS: UnlockDef[] = [
   { id: 'infusion', name: 'La Infusión', kind: 'poder', requires: ['rito'], how: 'Alguien debe enseñarte a llevar el Aliento al acero, o lo descubres en un momento límite.' },
   { id: 'tecnicas', name: 'Técnicas propias', kind: 'poder', requires: ['rito'], how: 'Domina tu primer Movimiento y que alguien te muestre que las Formas se pueden inventar.' },
   { id: 'lazos', name: 'Lazos', kind: 'poder', how: 'Aprende el Rito de Llamada (que te lo enseñen o encontrarlo escrito) y gánate a tu primera criatura.' },
-  { id: 'fusion', name: 'Fusión de Lazos', kind: 'poder', requires: ['lazos'], how: 'Temple 4 y al menos dos Lazos vivos.' },
+  { id: 'fusion', name: 'Fusión de Lazos', kind: 'poder', requires: ['lazos'], how: 'Temple 16 y al menos dos Lazos vivos.' },
   ...WEAPONS.map(w => ({ id: `arma:${w.id}`, name: w.name, kind: 'arma' as const, how: 'Consigue el arma y aprende a usarla: un maestro o un combate real.' })),
 ];
 export const unlockById = (id: string) => UNLOCKS.find(u => u.id === id);

@@ -4,14 +4,14 @@ Las partidas nuevas ya no empiezan con un prólogo fijo. Empiezan en las Tierras
 
 ## 1. Crear el personaje escribiendo
 
-1. Escribes tu nombre, tu edad (15 a 19), dónde naciste (o lo dejas al narrador) y quién eres, con tus palabras.
+1. Escribes tu nombre, tu edad (15 a 19), dónde naciste (o lo dejas al narrador) y quién eres, con tus palabras. Antes ves tus seis tiradas de atributos (4d6 quitando el más bajo, de 3 a 18); si son pobres, puedes volver a tirar.
 2. El narrador (modelo rápido) lo convierte en un trasfondo y una ficha: atributos, Tono, arma, entrenamientos, ideal, tu gente, lo que llevas, tu herida, lo que te mueve y en qué sendas destacas. Después te hace **una pregunta**.
 3. Respondes o corriges («prefiero el arco», «mi tío murió»). Él rehace la ficha cambiando solo lo necesario. Puedes repetirlo tantas veces como quieras.
 4. «Empezar la partida».
 
 El motor (`engine/backstory.ts`) sanea todo lo que propone el narrador:
 
-- los atributos suman siempre 10 puntos entre 1 y 4;
+- los atributos son exactamente las seis puntuaciones tiradas: el narrador solo decide dónde va cada una, y tú puedes intercambiarlas tocando dos;
 - el Tono, el arma y el origen tienen que ser legales;
 - el lugar tiene que existir en el mapa;
 - la senda principal empieza con 8 de experiencia (Aprendiz) y la secundaria con 4.

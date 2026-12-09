@@ -1,3 +1,4 @@
+import { attrMod } from './character';
 // Técnicas propias: el jugador las diseña con piezas; el motor calcula coste, dificultad y si son posibles.
 import { EFFECTS, FORMS, MAX_POTENCY, POTENCY_STEP, RESTRICTIONS, weaponById, type EffectId, type FormId, type RestrictionLevel, type WeaponFamily } from '../data/combat';
 import type { Character } from './character';
@@ -24,11 +25,11 @@ export function techniqueCost(d: TechniqueDesign): number {
 /** Dificultad para aprenderla entrenando (tirada de Ingenio o Temple). */
 export const techniqueDifficulty = (d: TechniqueDesign) => 10 + techniqueCost(d);
 
-/** Cuántas Técnicas propias puede sostener el personaje: (Ingenio + Temple) / 2, redondeando hacia arriba. */
-export const techniqueSlots = (c: Character) => Math.ceil((c.attributes.ingenio + c.attributes.temple) / 2);
+/** Cuántas Técnicas propias puede sostener: 1 + la media de los modificadores de Ingenio y Temple (mínimo 1). */
+export const techniqueSlots = (c: Character) => Math.max(1, 1 + Math.ceil((attrMod(c.attributes.ingenio) + attrMod(c.attributes.temple)) / 2));
 
-/** Cuántos Lazos puede sostener: igual a su Temple. */
-export const bondSlots = (c: Character) => c.attributes.temple;
+/** Cuántos Lazos puede sostener: 1 + el modificador de Temple (mínimo 1). */
+export const bondSlots = (c: Character) => Math.max(1, 1 + attrMod(c.attributes.temple));
 
 export function validateTechnique(c: Character, d: TechniqueDesign, existing = 0): string[] {
   const errs: string[] = [];

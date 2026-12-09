@@ -148,7 +148,7 @@ No se puede volver a invocar, y en tu piel la marca se queda gris. Pero su fuerz
 
 ### Evolución y fusión
 - **Crecer.** Las criaturas suben de nivel contigo. Al llegar a ciertos niveles, despiertan una **forma mayor**.
-- **Fusionar.** Con Temple 4 o más, puedes **fusionar dos criaturas de tus Lazos** durante un combate en una forma nueva, que combina sus cuerpos y habilidades. Cuesta mucho Aliento y, mientras dura, no puedes llamar a ninguna otra.
+- **Fusionar.** Con Temple 16 o más, puedes **fusionar dos criaturas de tus Lazos** durante un combate en una forma nueva, que combina sus cuerpos y habilidades. Cuesta mucho Aliento y, mientras dura, no puedes llamar a ninguna otra.
 
 ### Las Bestias sin Dueño (la última carta)
 Existen criaturas que **nadie ha domado jamás**. Puedes intentar llamar a una **sin haber forjado el Lazo**: el ritual las arrastra al combate… y atacan **a todos, incluido tú**. Si alguien sobrevive y la vence en ese mismo combate, la bestia acepta el Lazo con quien la llamó. Si no, la historia termina.
@@ -180,7 +180,7 @@ Nada de esto está disponible desde el principio (ver [CREACION.md §8](CREACION
 - **Infusión**: sellada hasta que alguien te enseñe a llevar el Aliento al acero.
 - **Técnicas propias**: selladas hasta que domines tu primer Movimiento y alguien te muestre que las Formas se inventan.
 - **Lazos**: sellados hasta que aprendas el Rito de Llamada.
-- **Fusión**: sellada hasta Temple 4 y dos Lazos vivos.
+- **Fusión**: sellada hasta Temple 16 y dos Lazos vivos.
 
 ## 6 · Cómo encaja con lo que ya existe
 

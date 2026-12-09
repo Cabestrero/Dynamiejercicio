@@ -1,6 +1,7 @@
 // Motor de la historia: aplica decisiones, tiradas y efectos. La interfaz nunca cambia el estado por su cuenta.
 import { weaponById } from '../data/combat';
-import { sendaRank } from './character';
+import { attrMod, sendaRank } from './character';
+import { bondSlots } from './technique';
 import { creatureById } from '../data/world';
 import { unlockById } from '../data/unlocks';
 import { storyFor } from '../story';
@@ -146,7 +147,7 @@ export function applyEffects(s: S, fx: Effect[], events: StoryEvent[]): S {
       case 'heal': c.hp = c.maxHp; c.breath = c.maxBreath; break;
       case 'lazo': {
         const cr = creatureById(e.creature)!;
-        if (c.lazos.length >= c.attributes.temple) break;
+        if (c.lazos.length >= bondSlots(c)) break;
         c.lazos.push({ id: n.nextId++, creature: e.creature, name: e.name, size: cr.size, alive: true, level: 1, inherited: [] });
         // Resonancia: cada Lazo ensancha el Aliento.
         c.maxBreath += 1; c.breath += 1;
@@ -254,7 +255,7 @@ export function fightRound(n: S, f: FightState, actionId: string, extra: FightEx
 
   const attack = (opts: { advantage?: boolean; extra?: string; label: string }) => {
     const target = living()[0]; if (!target) return false;
-    const mod = Math.max(...w.attack.map(x => c.attributes[x])) + (c.skills[w.skill] ?? 0);
+    const mod = Math.max(...w.attack.map(x => attrMod(c.attributes[x]))) + (c.skills[w.skill] ?? 0);
     const strikes = w.damage.includes('×2') ? 2 : 1;
     const dmgNotation = w.damage.replace(/\s*×2/, '');
     let hitAny = false;

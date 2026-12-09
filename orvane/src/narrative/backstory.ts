@@ -14,8 +14,8 @@ const WORLD = `Orvane: las Tierras Amuralladas, rodeadas por la Niebla. El Imper
 function spec(i: BackstoryInput) {
   const origins = ORIGINS.map(o => `${o.id} (${o.name}; Tonos ${allowedTonos(o.id).join('/')}; armas ${STARTING_WEAPONS[o.id].join('/')})`).join('; ');
   return `Devuelve SOLO JSON:
-{"trasfondo":"120-220 palabras, segunda persona, concreto, sin destino épico regalado","apariencia":"una frase","origen":"id","lugar":"id del mapa donde empieza hoy","atributos":{${ATTRIBUTES.map(a => `"${a.id}":1-4`).join(',')}},"tono":"id","arma":"id","habilidades":["3 ids"],"sendas":{"principal":"id","secundaria":"id|null"},"ideal":"una frase","vinculos":[{"nombre":"","papel":"","valor":-100..100,"nota":"una frase"}],"objeto":"lo que lleva","herida":{"nombre":"","texto":""},"hilo":"lo que le mueve, una frase","saberes":["2-3 cosas que sabe"],"pregunta":"UNA pregunta breve para concretar algo del trasfondo"}
-Reglas: los atributos suman 16 (base 6 + 10 puntos), cada uno 1-4. 2-3 vínculos, gente concreta de SU vida (inventa nombres propios). No le des poderes ni títulos: empieza con poco. Respeta lo que el jugador cuenta; rellena lo que falte con coherencia.
+{"trasfondo":"120-220 palabras, segunda persona, concreto, sin destino épico regalado","apariencia":"una frase","origen":"id","lugar":"id del mapa donde empieza hoy","atributos":{${ATTRIBUTES.map(a => `"${a.id}":n`).join(',')}},"tono":"id","arma":"id","habilidades":["3 ids"],"sendas":{"principal":"id","secundaria":"id|null"},"ideal":"una frase","vinculos":[{"nombre":"","papel":"","valor":-100..100,"nota":"una frase"}],"objeto":"lo que lleva","herida":{"nombre":"","texto":""},"hilo":"lo que le mueve, una frase","saberes":["2-3 cosas que sabe"],"pregunta":"UNA pregunta breve para concretar algo del trasfondo"}
+Reglas: los atributos son a la manera clásica (3-18). El jugador ha tirado ${i.rolls.join(', ')}: reparte EXACTAMENTE esas seis puntuaciones entre los atributos según su historia (lo más alto, en lo que mejor se le da). 2-3 vínculos, gente concreta de SU vida (inventa nombres propios). No le des poderes ni títulos: empieza con poco. Respeta lo que el jugador cuenta; rellena lo que falte con coherencia.
 Orígenes (cultura): ${origins}${i.origin ? `. El jugador eligió el origen ${i.origin}.` : ''}
 Lugares: ${LOCATIONS.map(l => `${l.id} (${l.region})`).join(', ')}
 Habilidades: ${SKILLS.map(k => k.id).join(',')}. Tonos: ${TONOS.map(t => t.id).join(',')}. Armas: ${WEAPONS.map(w => w.id).join(',')}.
@@ -55,8 +55,9 @@ Tu propuesta anterior: ${JSON.stringify(before)}
 ${prev.pregunta ? `Le preguntaste: «${prev.pregunta}»\n` : ''}El jugador responde o corrige: «${reply.trim()}»
 Integra su respuesta (manda sobre tu propuesta) y cambia solo lo necesario.
 ${spec(i)}`);
-    return { draft: coerceDraft(raw, i), local: false };
+    // Los atributos ya colocados (y los intercambios del jugador) se quedan como están.
+    return { draft: { ...coerceDraft(raw, i), attributes: prev.attributes }, local: false };
   } catch {
-    return { draft: { ...localDraft({ ...i, text: `${i.text}\n${reply}` }), trasfondo: `${prev.trasfondo}\n\n${reply.trim()}`.slice(0, 1500) }, local: true };
+    return { draft: { ...localDraft({ ...i, text: `${i.text}\n${reply}` }), attributes: prev.attributes, trasfondo: `${prev.trasfondo}\n\n${reply.trim()}`.slice(0, 1500) }, local: true };
   }
 }

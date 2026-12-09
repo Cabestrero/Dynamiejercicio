@@ -1,6 +1,6 @@
 // Estado global de la aplicación (sin librerías): un objeto + suscriptores.
 import { useSyncExternalStore } from 'react';
-import { createCharacter, type CreationInput } from '../engine/character';
+import { createCharacter, upgradeAttributes, type CreationInput } from '../engine/character';
 import { validateTechnique, type TechniqueDesign, type TechniqueState } from '../engine/technique';
 import { newSeed } from '../engine/rng';
 import { START_BESTIARY, START_CODEX, START_REGION } from '../data/world';
@@ -148,6 +148,8 @@ export async function storyFree(text: string, signal?: AbortSignal): Promise<{ o
 // ---------- Modo de juego ----------
 /** Partidas antiguas: si ya había historia guiada, sigue siendo guiada. */
 function resume(g: CampaignState): CampaignState {
+  const up = upgradeAttributes(g.character.attributes);
+  if (up) g = { ...g, character: { ...g.character, attributes: up } };
   if (g.storyMode === 'libre') return g;
   if (g.story) return { ...g, storyMode: 'guiado' };
   return g;

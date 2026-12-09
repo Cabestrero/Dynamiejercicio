@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createCharacter, validateCreation, pointsSpent, type CreationInput } from './character';
+import { attrMod, createCharacter, upgradeAttributes, validateCreation, type CreationInput } from './character';
 import { tonoMatchup } from '../data/creation';
 import { newCampaign } from '../state/store';
 import { exportCampaign, importCampaign } from '../state/persistence';
@@ -7,15 +7,15 @@ import { exportCampaign, importCampaign } from '../state/persistence';
 const aya = (over: Partial<CreationInput> = {}): CreationInput => ({
   origin: 'kirasame', name: 'Aya', age: 15,
   appearance: { hair: 'corto', hairColor: '#1c1a1f', eyes: '#2f5f8a', skin: '#e8c39e', mark: 'ninguna' },
-  attributes: { fuerza: 2, agilidad: 3, aguante: 2, ingenio: 4, sentidos: 3, temple: 2 },
+  attributes: { fuerza: 14, agilidad: 16, aguante: 14, ingenio: 18, sentidos: 16, temple: 14 },
   tono: 'trueno', weapon: 'arco', freeSkills: ['deduccion', 'percepcion', 'medicina'], ideal: 'Entender es el primer paso para salvar.', ...over,
 });
 
 describe('Creación del personaje (CREACION.md)', () => {
   it('reproduce la ficha de ejemplo del documento', () => {
     const { character: c, bonds, knowledge, item } = createCharacter(aya());
-    expect(pointsSpent(c.attributes)).toBe(10);
-    expect([c.maxHp, c.maxBreath, c.defenseBase, c.preparations]).toEqual([14, 8, 13, 4]);
+    // Aguante 14 → 18 de Vida; Aliento 6 + 2 + 2; Defensa 10 + 3; Preparativos 1 + 4.
+    expect([c.maxHp, c.maxBreath, c.defenseBase, c.preparations]).toEqual([18, 10, 13, 5]);
     expect(Object.keys(c.skills).sort()).toEqual(['combate', 'deduccion', 'medicina', 'percepcion', 'reflejos', 'supervivencia'].sort());
     expect(Object.values(c.skills).every(v => v === 2)).toBe(true);
     expect(c.movements.map(m => m.id)).toEqual(['forma-genzo']); // Destello llega con el Rito
@@ -24,9 +24,15 @@ describe('Creación del personaje (CREACION.md)', () => {
     expect(item).toMatch(/Farol/);
   });
 
-  it('rechaza repartos ilegales de puntos', () => {
-    expect(validateCreation(aya({ attributes: { fuerza: 5, agilidad: 1, aguante: 2, ingenio: 4, sentidos: 3, temple: 1 } })).length).toBeGreaterThan(0);
-    expect(validateCreation(aya({ attributes: { fuerza: 1, agilidad: 1, aguante: 1, ingenio: 1, sentidos: 1, temple: 1 } })).join()).toMatch(/10 puntos/);
+  it('usa el modificador clásico y convierte las partidas antiguas sin cambiar sus tiradas', () => {
+    expect([3, 8, 9, 10, 11, 12, 15, 18].map(attrMod)).toEqual([-4, -1, -1, 0, 0, 1, 2, 4]);
+    expect(upgradeAttributes({ fuerza: 2, agilidad: 3, aguante: 2, ingenio: 4, sentidos: 3, temple: 1 })).toEqual({ fuerza: 14, agilidad: 16, aguante: 14, ingenio: 18, sentidos: 16, temple: 12 });
+    expect(upgradeAttributes({ fuerza: 14, agilidad: 3, aguante: 9, ingenio: 18, sentidos: 16, temple: 12 })).toBeNull();
+  });
+
+  it('rechaza puntuaciones fuera de 3–18', () => {
+    expect(validateCreation(aya({ attributes: { fuerza: 20, agilidad: 12, aguante: 14, ingenio: 18, sentidos: 16, temple: 12 } })).length).toBeGreaterThan(0);
+    expect(validateCreation(aya({ attributes: { fuerza: 2, agilidad: 12, aguante: 12, ingenio: 12, sentidos: 12, temple: 12 } })).join()).toMatch(/entre 3 y 18/);
   });
 
   it('no deja elegir entrenamientos repetidos ni Tonos ocultos', () => {
@@ -82,11 +88,11 @@ describe('Armas, Técnicas y Lazos (ARMAS_TECNICAS_LAZOS.md)', () => {
   });
 
   it('limita técnicas por Aliento, por huecos y por reglas de diseño', () => {
-    expect(techniqueSlots(c)).toBe(3); // (4 + 2) / 2
-    expect(bondSlots(c)).toBe(2);      // Temple 2
+    expect(techniqueSlots(c)).toBe(4); // 1 + (+4 + +2) / 2
+    expect(bondSlots(c)).toBe(3);      // 1 + modificador de Temple 14
     const huge = { ...relampago, effects: ['control', 'apoyo'] as TechniqueDesign['effects'], potency: 3, form: 'area-grande' as const, restriction: 0 as const };
     expect(validateTechnique(c, huge).join()).toMatch(/Aliento/);
-    expect(validateTechnique(c, relampago, 3).join()).toMatch(/límite/);
+    expect(validateTechnique(c, relampago, 4).join()).toMatch(/límite/);
     expect(validateTechnique(c, { ...relampago, weapon: 'espada' }).join()).toMatch(/familia/);
     expect(validateTechnique(c, { ...relampago, restrictionText: '' }).join()).toMatch(/restricción/);
     expect(validateTechnique(c, { ...relampago, effects: [] }).join()).toMatch(/efecto/);
@@ -128,7 +134,7 @@ describe('Desbloqueo progresivo y mundo', () => {
     expect(() => unlock(g2, 'magia-infinita', 'x')).toThrow();
   });
 
-  it('la Fusión exige Temple 4 y dos Lazos vivos', () => {
+  it('la Fusión exige Temple 16 y dos Lazos vivos', () => {
     const g = unlock(g0, 'lazos', 'Rito de Llamada');
     expect(canUnlock(g, 'fusion')).toMatch(/Temple/);
   });

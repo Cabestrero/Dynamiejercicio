@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { ATTRIBUTES, ATTR_POINTS } from '../data/creation';
+import { ATTRIBUTES } from '../data/creation';
 import { LOCATIONS, ROUTES, locationById, shortestPath } from '../data/map';
 import { FACTIONS } from '../data/factions';
 import { RANK_XP, SENDAS } from '../data/sendas';
 import { STARTING_WEAPONS } from '../data/unlocks';
 import { libreContext, worldPrompt } from '../narrative/libreDirector';
 import type { CampaignState } from '../state/types';
-import { campaignFromDraft, coerceDraft, fixAttributes, localDraft, validateBackstoryInput, type BackstoryInput } from './backstory';
+import { campaignFromDraft, coerceDraft, fixAttributes, localDraft, poorRoll, rollScores, swapAttributes, validateBackstoryInput, type BackstoryInput } from './backstory';
 import { sendaRank } from './character';
 import { applyResponse, rollPending, travel, type DmResponse } from './libre';
 import { standing } from './open';
 import { checkXp, gainXp, sendaCap, specialty } from './sendas';
 import { fightActions } from './story';
 
-const input: BackstoryInput = { name: 'Nell', age: 18, origin: null, text: 'Crecí en los muelles de Brecha remendando redes. Mi tío me enseñó a robar sin que se note y a curar cortes con hierbas.' };
+const input: BackstoryInput = { name: 'Nell', age: 18, origin: null, text: 'Crecí en los muelles de Brecha remendando redes. Mi tío me enseñó a robar sin que se note y a curar cortes con hierbas.', rolls: [16, 14, 13, 12, 10, 8] };
 const dm = (propuestas: DmResponse['propuestas'], narracion = 'Pasa algo.'): DmResponse => ({ narracion, propuestas, prueba: null, sugerencias: [] });
 const fresh = (raw: unknown = {}, seed = 7) => campaignFromDraft(coerceDraft(raw, input), seed);
 const xp = (s: CampaignState, id: Parameters<typeof gainXp>[1], n: number) => gainXp(structuredClone(s), id, n, []);
@@ -39,12 +39,29 @@ describe('CREACIÓN POR TRASFONDO', () => {
     expect(validateBackstoryInput({ ...input, age: 20 }).length).toBe(1);
     expect(validateBackstoryInput({ ...input, age: 14, name: 'X', text: 'hola' }).length).toBe(3);
   });
-  it('reparte siempre 10 puntos entre 1 y 4, haga lo que haga el narrador', () => {
-    for (const raw of [{}, { fuerza: 9, agilidad: 9, aguante: 9 }, { fuerza: 'x', temple: -3 }, { ingenio: 4, sentidos: 4, temple: 4, fuerza: 4 }]) {
-      const a = fixAttributes(raw);
-      expect(ATTRIBUTES.reduce((n, x) => n + a[x.id] - 1, 0)).toBe(ATTR_POINTS);
-      for (const x of ATTRIBUTES) { expect(a[x.id]).toBeGreaterThanOrEqual(1); expect(a[x.id]).toBeLessThanOrEqual(4); }
+  it('tira 4d6 quitando el más bajo: seis puntuaciones de 3 a 18, siempre las mismas con la misma semilla', () => {
+    for (let seed = 1; seed < 200; seed++) {
+      const r = rollScores(seed);
+      expect(r).toHaveLength(6);
+      for (const x of r) { expect(x).toBeGreaterThanOrEqual(3); expect(x).toBeLessThanOrEqual(18); }
+      expect([...r].sort((a, b) => b - a)).toEqual(r);
+      expect(rollScores(seed)).toEqual(r);
     }
+    const all = Array.from({ length: 2000 }, (_, i) => rollScores(i + 1)).flat();
+    expect(all.reduce((a, b) => a + b, 0) / all.length).toBeGreaterThan(11.6); // media clásica ≈ 12,2
+    expect(all.reduce((a, b) => a + b, 0) / all.length).toBeLessThan(12.8);
+    expect(poorRoll([13, 12, 11, 10, 9, 8])).toBe(true);
+    expect(poorRoll([16, 14, 13, 12, 10, 8])).toBe(false);
+  });
+  it('coloca exactamente las tiradas según lo que pide el narrador, haga lo que haga', () => {
+    const rolls = input.rolls;
+    for (const raw of [{}, { fuerza: 99, agilidad: 99, aguante: 99 }, { fuerza: 'x', temple: -3 }, { ingenio: 18, sentidos: 3, temple: 17, fuerza: 4 }]) {
+      const a = fixAttributes(raw, rolls);
+      expect(ATTRIBUTES.map(x => a[x.id]).sort((p, q) => q - p)).toEqual(rolls);
+    }
+    const a = fixAttributes({ ingenio: 18, temple: 17, sentidos: 3 }, rolls);
+    expect([a.ingenio, a.temple, a.sentidos]).toEqual([16, 14, 13]); // lo que no pide queda por debajo
+    expect(swapAttributes(a, 'ingenio', 'sentidos')).toMatchObject({ ingenio: 13, sentidos: 16 });
   });
   it('sanea una respuesta rara: origen, Tono, arma, lugar y sendas válidos', () => {
     const d = coerceDraft({ origen: 'atlantis', lugar: 'luna', tono: 'vacio', arma: 'espada', sendas: { principal: 'medicina', secundaria: 'medicina' }, habilidades: ['medicina', 'nada'], vinculos: [{ nombre: 'Tío Bram', papel: 'tío', valor: 500 }] }, { ...input, origin: 'velas' });
@@ -72,7 +89,7 @@ describe('CREACIÓN POR TRASFONDO', () => {
     expect(s.character.movements.length).toBeGreaterThan(0);
     expect(sendaRank(s.character, 'armas')).toBe(1);
     expect(s.character.perks).toContain('armas:1');
-    expect(s.character.maxHp).toBe(8 + s.character.attributes.aguante * 3 + 2); // Guardia firme
+    expect(s.character.maxHp).toBe(4 + s.character.attributes.aguante + 2); // Guardia firme
     expect(s.libre!.chronicle[0].role).toBe('narrador');
   });
 });

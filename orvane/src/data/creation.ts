@@ -10,9 +10,9 @@ export type SkillId =
   | 'persuasion' | 'engano' | 'intimidacion' | 'liderazgo' | 'interpretar';
 export type OriginId = 'kirasame' | 'hjaldmark' | 'ceniza' | 'velas' | 'vael' | 'mirr';
 
-export const ATTR_MIN = 1;
-export const ATTR_MAX_CREATION = 4;
-export const ATTR_POINTS = 10;
+/** Atributos a la manera clásica: puntuaciones de 3 a 18; el modificador es (puntuación − 10) / 2, hacia abajo. */
+export const ATTR_MIN = 3;
+export const ATTR_MAX_CREATION = 18;
 export const FREE_SKILLS = 3;
 export const AGE_MIN = 15;
 export const AGE_MAX = 17;

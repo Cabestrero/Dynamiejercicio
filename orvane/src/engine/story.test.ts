@@ -8,7 +8,7 @@ import type { CampaignState } from '../state/types';
 const aya = (over: Partial<CreationInput> = {}): CreationInput => ({
   origin: 'kirasame', name: 'Aya', age: 15,
   appearance: { hair: 'corto', hairColor: '#1c1a1f', eyes: '#2f5f8a', skin: '#e8c39e', mark: 'ninguna' },
-  attributes: { fuerza: 2, agilidad: 3, aguante: 2, ingenio: 4, sentidos: 3, temple: 2 },
+  attributes: { fuerza: 14, agilidad: 16, aguante: 14, ingenio: 18, sentidos: 16, temple: 14 },
   tono: 'trueno', weapon: 'arco', freeSkills: ['deduccion', 'percepcion', 'medicina'], ideal: 'Entender es el primer paso para salvar.', ...over,
 });
 
