@@ -215,8 +215,8 @@ export function fightActions(s: S, fight?: FightState): FightAction[] {
     acts.push({ id: `invocar:${x.id}`, label: `Invocar: ${x.name}`, detail: `${x.cost} Aliento. ${rarityOf(x.tier).name}: lucha a tu lado ${x.rounds} rondas (${x.dmg}).`, disabled: c.breath < x.cost ? 'Sin Aliento.' : undefined });
   if (s.inventory.some(i => i.startsWith('Farol de estelita')) && !f.used.includes('farol'))
     acts.push({ id: 'farol', label: 'Alzar el farol', detail: 'Una vez. La luz de estelita hace retroceder a los Huecos: atacan con desventaja dos rondas.' });
-  if (s.inventory.includes('Ungüento de Sayo'))
-    acts.push({ id: 'unguento', label: 'Ungüento de Sayo', detail: 'Curas 1d6 y gastas el ungüento.' });
+  const balm = s.inventory.find(i => i.startsWith('Ungüento'));
+  if (balm) acts.push({ id: 'unguento', label: balm, detail: 'Curas 1d6 y gastas el ungüento.' });
   return acts;
 }
 
@@ -313,7 +313,7 @@ export function fightRound(n: S, f: FightState, actionId: string, extra: FightEx
     lines.push(`Invocas a ${x.name}: el sello se enciende y la bestia sale de la luz.`);
   }
   else if (actionId === 'curar') { const med = sendaRank(c, 'medicina') + GEAR_FX.botiquin.heal[gearTier(c, 'botiquin')]; c.breath -= 1; const h = rollAmount(rng, `1d4+${med}`, 'Primeros auxilios').total; c.hp = Math.min(c.maxHp, c.hp + h); lines.push(`Aprietas el vendaje entre golpe y golpe: +${h} de Vida.`); }
-  else if (actionId === 'unguento') { const h = rollAmount(rng, '1d6', 'Ungüento').total; c.hp = Math.min(c.maxHp, c.hp + h); n.inventory = n.inventory.filter(i => i !== 'Ungüento de Sayo'); lines.push(`El ungüento de Sayo escuece y cierra: +${h} de Vida.`); }
+  else if (actionId === 'unguento') { const h = rollAmount(rng, '1d6', 'Ungüento').total; c.hp = Math.min(c.maxHp, c.hp + h); const balm = n.inventory.find(i => i.startsWith('Ungüento'))!; const at = n.inventory.indexOf(balm); n.inventory = n.inventory.filter((_, j) => j !== at); lines.push(`El ungüento escuece y cierra: +${h} de Vida.`); }
 
   // Aliado
   for (const ally of [f.ally, ...(f.allies ?? [])]) {

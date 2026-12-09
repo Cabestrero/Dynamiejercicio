@@ -10,7 +10,8 @@ import { Rng, type RollRecord } from './rng';
 import { applyEffects, fightRound, newFight, type FightExtra } from './story';
 import { openProposal } from './open';
 import { companionAllies, threatTick } from './quests';
-import { afterDelve, delveFight, grantLoot } from './loot';
+import { afterDelve, delveFight, fightSpoils, grantLoot } from './loot';
+import { buy, sell } from './shop';
 import { beastById } from '../data/beasts';
 import { rarityOf, rarityById } from '../data/rarity';
 import { checkXp, gainXp } from './sendas';
@@ -368,12 +369,14 @@ export function libreFight(s: S, actionId: string, extra: FightExtra = {}): S {
   const reason = l.fightReason ?? 'combate';
   const rounds = l.fight!.round - 1;
   const heraldo = l.fight!.enemies.some(e => e.id.startsWith('heraldo'));
+  const foeIds = l.fight!.enemies.map(e => e.id);
   l.fight = undefined; l.fightReason = undefined;
   const won = end === 'win';
   const b = B(n);
   l.flags[`${reason}_ganado`] = won;
   if (won && heraldo && n.threat) n.threat.heraldo = true;
   push(l, { role: 'motor', text: won ? `Ganas el combate en ${rounds} ${rounds === 1 ? 'ronda' : 'rondas'}.` : b.defeat });
+  if (won && B(n).open) { const ev: StoryEvent[] = []; const got = fightSpoils(n, foeIds, reason, ev); if (got) push(l, { role: 'motor', text: `Recoges: ${got}.` }); }
   if (reason.startsWith('mazmorra:')) {
     // En una mazmorra, el narrador cuenta el piso siguiente (o la salida), no el combate suelto.
     const ev: StoryEvent[] = []; const t = afterDelve(n, reason, won, ev);
@@ -425,6 +428,19 @@ export function beginNextAct(s: S): S {
  * Mundo abierto: el jugador elige destino en el mapa. El motor cuenta los días, los sucesos y los encuentros;
  * después el narrador describe la llegada (o el encuentro) sin que el jugador escriba nada.
  */
+/** Comprar en una tienda de este lugar. */
+export function shopBuy(s: S, shopId: string, offerId: string): S {
+  const r = buy(structuredClone(s), shopId, offerId, advance);
+  push(r.s.libre!, { role: 'motor', text: `${r.text}.` });
+  return r.s;
+}
+/** Vender algo de la bolsa en el mercado de este lugar. */
+export function shopSell(s: S, item: string): S {
+  const r = sell(structuredClone(s), item);
+  push(r.s.libre!, { role: 'motor', text: `${r.text}.` });
+  return r.s;
+}
+
 /** Bajar al siguiente piso de la mazmorra de este lugar. */
 export function delve(s: S): S {
   if (!B(s).open) throw new Error('Aquí no hay mazmorras.');

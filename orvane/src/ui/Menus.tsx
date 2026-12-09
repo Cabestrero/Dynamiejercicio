@@ -8,7 +8,10 @@ import { locationById } from '../data/map';
 import { appearanceFor } from '../engine/backstory';
 import { CLUES_NEEDED, MAX_COMPANIONS, viaWhyNot } from '../engine/quests';
 import { bibleOf } from '../story/libres';
-import { libreDelve, libreLeaveDelve, librePlay, setApp, useLibreStatus } from '../state/store';
+import { buyOffer, libreDelve, libreLeaveDelve, librePlay, sellItem, setApp, useLibreStatus } from '../state/store';
+import { canTrade, coins, money, sellValue, shopsAt, shopWhyNot } from '../engine/shop';
+import { LOCATIONS, shortestPath } from '../data/map';
+import { SERVICE_SHOPS } from '../data/shops';
 import { dungeonAt } from '../data/dungeons';
 import { GEAR_FX as FX, SLOT_NAME, describeGear, rarityById, rarityOf, type GearSlot } from '../data/rarity';
 import { invocables } from '../engine/summons';
@@ -147,7 +150,7 @@ export function Inventory({ s }: { s: CampaignState }) {
         </div>
       </section>
       <section className="paper">
-        <h2>Equipo</h2>
+        <div className="shop-head"><h2>Equipo</h2><Purse s={s} /></div>
         <ul className="gear-grid">{(['arma', 'foco', 'botiquin'] as GearSlot[]).map(slot => {
           const g = c.gear?.[slot];
           return <li key={slot} className={`gear ${g ? '' : 'empty'}`} style={{ ['--rc' as string]: g ? rarityOf(g.tier).color : undefined }}>
@@ -317,4 +320,73 @@ export function Companions({ s }: { s: CampaignState }) {
       </section>
     </div>
   );
+}
+
+// ------------------------------------------------------------------ Comercio
+
+/** Tienda que abrir al entrar en Comercio desde el panel del lugar. */
+let wantShop: string | null = null;
+export const openShop = (id: string) => { wantShop = id; setApp({ view: 'comercio' }); };
+
+export const Purse = ({ s }: { s: CampaignState }) => s.money == null ? null : <span className="purse" title="Tu dinero"><span className="coin" aria-hidden="true" />{coins(money(s))}</span>;
+
+export function Commerce({ s }: { s: CampaignState }) {
+  const { busy } = useLibreStatus();
+  const shops = shopsAt(s);
+  const [sel, setSel] = useState<string | null>(() => { const w = wantShop; wantShop = null; return w; });
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const shop = shops.find(x => x.id === sel) ?? shops[0];
+  const why = shopWhyNot(s) ?? (busy ? 'Espera a que termine el narrador.' : null);
+  const here = s.libre ? locationById(s.libre.place) : undefined;
+  const run = async (p: Promise<string | null>, ok: string) => { const e = await p; setMsg(e ? { ok: false, text: e } : { ok: true, text: ok }); };
+  if (!shops.length) {
+    const near = s.libre ? LOCATIONS.filter(l => l.services.includes('mercado')).map(l => ({ l, p: shortestPath(s.libre!.place, l.id) })).filter(x => x.p).sort((a, b) => a.p!.days - b.p!.days).slice(0, 3) : [];
+    return <div className="menu-view"><section className="paper"><h2>Comercio <Purse s={s} /></h2>
+      <p>En {here?.name ?? 'este lugar'} no hay tiendas.</p>
+      {near.length > 0 && <p className="small">Mercados más cercanos: {near.map(x => `${x.l.name} (${x.p!.days ? `${x.p!.days} d` : 'al lado'})`).join(', ')}.</p>}
+    </section></div>;
+  }
+  return (
+    <div className="menu-view shop-view">
+      <section className="paper">
+        <div className="shop-head"><h2>Comercio en {here?.name}</h2><Purse s={s} /></div>
+        {shops.length > 1 && <div className="shop-tabs" role="tablist">{shops.map(x => (
+          <button key={x.id} role="tab" aria-selected={x.id === shop.id} className={x.id === shop.id ? 'on' : ''} data-kind={x.kind} onClick={() => { setSel(x.id); setMsg(null); }}>{x.name}</button>))}</div>}
+        <div className="shop-sign" data-kind={shop.kind}><h3>{shop.name}</h3><p className="small">{shop.text}</p></div>
+        <ul className="offers">{shop.offers.map(o => {
+          const short = money(s) < o.price;
+          return <li key={o.id} className={`offer k-${o.kind}`} style={o.tier != null ? { ['--rc' as string]: rarityOf(o.tier).color } : undefined}>
+            <div className="offer-body">
+              <b>{o.name}</b>{o.tier != null && <Rarity tier={o.tier} />}
+              <span className="small">{o.text}</span>
+            </div>
+            <div className="offer-buy">
+              <span className="price">{coins(o.price)}</span>
+              <button className="small" disabled={!!why || !!o.disabled || short} title={o.disabled ?? (short ? 'No te llega el dinero.' : why ?? undefined)}
+                onClick={() => run(buyOffer(shop.id, o.id), o.kind === 'service' ? `${o.name}: hecho.` : `Compraste ${o.name}.`)}>{o.kind === 'service' ? 'Pagar' : 'Comprar'}</button>
+              {(o.disabled || short) && <span className="small muted">{o.disabled ?? 'No te llega.'}</span>}
+            </div>
+          </li>;
+        })}</ul>
+        {msg && <p className={msg.ok ? 'small ok-msg' : 'error small'} role="status">{msg.text}</p>}
+        {why && <p className="small muted">{why}</p>}
+      </section>
+      {canTrade(s) && <section className="paper">
+        <h3>Vender</h3>
+        {s.inventory.length ? <ul className="sell-list">{s.inventory.map((it, i) => (
+          <li key={`${it}-${i}`}><ItemIcon item={it} /><span>{it}</span><span className="price">{coins(sellValue(it))}</span>
+            <button className="small ghost" disabled={!!why} onClick={() => run(sellItem(it), `Vendiste ${it}.`)}>Vender</button></li>))}</ul>
+          : <p className="small muted">No llevas nada que vender.</p>}
+        <p className="small muted">Los trofeos de bestias valen más cuanto más rara era la bestia. El equipo no se vende: lo llevas puesto.</p>
+      </section>}
+    </div>
+  );
+}
+
+/** En el panel del lugar: las tiendas que hay aquí. */
+export function ShopsHere({ s }: { s: CampaignState }) {
+  const shops = shopsAt(s); if (!shops.length) return null;
+  return <><h4>Tiendas</h4><ul className="ctx-list">{shops.map(x => (
+    <li key={x.id}><span>{x.name}{!Object.keys(SERVICE_SHOPS).some(k => x.id === `${s.libre!.place}-${k}`) ? <span className="muted"> · especial</span> : null}</span>
+      <button className="small ghost" onClick={() => openShop(x.id)}>Entrar</button></li>))}</ul></>;
 }

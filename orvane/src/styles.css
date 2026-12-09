@@ -951,3 +951,28 @@ button,input,.attr,.weapon,.skill,.ideal,.creation-card,.rite-stage,.builder,.se
 .floors i{flex:1;height:6px;border-radius:3px;background:#ffffff1a}
 .floors i.done{background:var(--star-deep)}.floors i.now{background:#b07ce8}
 .floors i:last-child{flex:1.6}
+
+/* ---------- Dinero y comercio ---------- */
+.purse{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;white-space:nowrap;font-family:var(--body);color:#e8c66a;flex:none}
+.paper .purse{color:#8a6a12}
+.coin{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fbe7a1,#c9962c 60%,#8a6412);box-shadow:0 0 0 1px #6b4d0e55}
+.topbar .purse{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--ink2)}
+.shop-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.shop-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.shop-tabs button{min-height:36px;padding:4px 14px;font-size:14px;background:#fffaf080;border-color:#c9bea6;color:var(--sumi)}
+.shop-tabs button.on{background:var(--sumi);border-color:var(--sumi);color:var(--paper)}
+.shop-sign{padding:12px 16px;border-radius:var(--r);margin-bottom:12px;background:#1c1b200a;border-left:4px solid #b9ae96}
+.shop-sign h3{margin:0 0 2px}.shop-sign p{margin:0}
+.shop-sign[data-kind="negro"]{border-left-color:#6b4e8a;background:#2a22330f}
+.shop-sign[data-kind="herrero"]{border-left-color:#a8382b}.shop-sign[data-kind="sanador"]{border-left-color:var(--star-deep)}
+.shop-sign[data-kind="biblioteca"]{border-left-color:#5aa7e0}.shop-sign[data-kind="criador"]{border-left-color:#6fbf73}.shop-sign[data-kind="posada"]{border-left-color:#d9a441}
+.offers,.sell-list{list-style:none;padding:0 !important;margin:0;display:flex;flex-direction:column;gap:8px}
+.offer{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:10px 14px;border:1px solid #c9bea6;border-left:3px solid var(--rc,#c9bea6);border-radius:var(--r);background:#fffaf066}
+.offer-body{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.offer-body b{font-family:var(--display);font-size:16px}
+.offer-buy{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+.price{font-weight:800;color:#8a6a12;white-space:nowrap}
+.ok-msg{color:var(--star-deep);font-weight:700}
+.sell-list li{display:grid;grid-template-columns:28px 1fr auto auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed #c9bea6}
+.sell-list .item-icon{width:26px;height:26px}
+@media (max-width:600px){.offer{grid-template-columns:1fr}.offer-buy{flex-direction:row;align-items:center;justify-content:space-between}.topbar .purse{padding:4px 8px;font-size:13px}}

@@ -117,5 +117,24 @@ export function afterDelve(s: S, reason: string, won: boolean, events: StoryEven
 
 export const leaveDelve = (s: S) => { s.delve = undefined; };
 
+/** Gente armada que lleva monedas encima. */
+const PURSES: Record<string, string> = { bandido: '1d6', pirata: '1d8', soldado: '1d6+2', pocero: '3d6', capataz: '2d6', guardiana: '4d6', 'hueco-mayor': '3d6', heraldo: '6d6' };
+
+/** Lo que se saca de un combate ganado: monedas de los que las llevan y, a veces, un trofeo de bestia. Muta `s`. */
+export function fightSpoils(s: S, enemyIds: string[], reason: string, events: StoryEvent[]): string | null {
+  const rng = new Rng(s.rng); const got: string[] = [];
+  const ids = enemyIds.map(x => x.replace(/-\d+$/, ''));
+  let gold = 0;
+  for (const id of ids) { const p = PURSES[id]; if (p) { const [dice, plus] = p.split('+'); const [k, d] = dice.split('d').map(Number); for (let i = 0; i < k; i++) gold += rng.die(d); gold += Number(plus ?? 0); } }
+  if (reason.startsWith('mazmorra:')) gold += rng.die(6) + 2 * Number(reason.split(':')[2] ?? 0);
+  if (gold) { s.money = (s.money ?? 0) + gold; got.push(`${gold} coronas`); }
+  const beast = ids.map(id => beastById(id)).find(Boolean);
+  if (beast && (reason.startsWith('alfa:') || rng.float() < 0.5)) { const t = `Trofeo: ${beast.name}`; s.inventory = [...s.inventory, t]; got.push(t); }
+  s.rng = rng.state();
+  if (!got.length) return null;
+  events.push({ kind: 'item', text: got.join(', '), good: true });
+  return got.join(', ');
+}
+
 export { DUNGEONS, RARITIES };
 export type { Dungeon };

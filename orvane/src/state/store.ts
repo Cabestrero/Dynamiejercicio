@@ -8,13 +8,14 @@ import { has } from '../engine/progress';
 import { beginStory, choose, fightAct } from '../engine/story';
 import { applyFree } from '../engine/free';
 import { interpret } from '../narrative/director';
-import { applyResponse, beginLibre, delve, travel, beginNextAct, endLibre, libreFight, needsWorldTurn, rollPending } from '../engine/libre';
+import { START_MONEY } from '../data/shops';
+import { applyResponse, beginLibre, delve, shopBuy, shopSell, travel, beginNextAct, endLibre, libreFight, needsWorldTurn, rollPending } from '../engine/libre';
 import { askFightMove, askFollowup, askPlayer, askWorld, needsSummary, summarize } from '../narrative/libreDirector';
 import { campaignFromDraft, type Draft } from '../engine/backstory';
 import { SAVE_VERSION, type CampaignState } from './types';
 import { AUTOSAVE_SLOT, detectStore, exportCampaign, importCampaign, type SaveStore, type SlotInfo } from './persistence';
 
-export type View = 'titulo' | 'creacion' | 'historia' | 'ficha' | 'inventario' | 'misiones' | 'companeros' | 'mundo' | 'diario' | 'ajustes';
+export type View = 'titulo' | 'creacion' | 'historia' | 'ficha' | 'inventario' | 'comercio' | 'misiones' | 'companeros' | 'mundo' | 'diario' | 'ajustes';
 export type SaveStatus = { state: 'idle' | 'saving' | 'ok' | 'error'; message?: string };
 
 interface AppState { view: View; game: CampaignState | null; store: SaveStore | null; slots: SlotInfo[]; save: SaveStatus }
@@ -151,6 +152,7 @@ function resume(g: CampaignState): CampaignState {
   const up = upgradeAttributes(g.character.attributes);
   if (up) g = { ...g, character: { ...g.character, attributes: up } };
   // Mundo abierto anterior a la Llamada: empieza ahora, con lo que te movía como misión personal.
+  if (g.chapter.id === 'mundo' && g.money == null) g = { ...g, money: START_MONEY };
   if (g.chapter.id === 'mundo' && !g.threat) g = { ...g, threat: { level: 0, stage: 0, clues: [] }, companions: g.companions ?? [],
     quests: g.quests ?? (g.hilo ? [{ id: 'personal', kind: 'personal', title: g.hilo, status: 'activa', steps: [
       { text: 'Averigua por dónde empezar: alguien sabe algo', done: false }, { text: 'Sigue la pista hasta donde lleve', done: false }, { text: 'Consigue lo que te mueve', done: false }] }] : []) };
@@ -285,6 +287,18 @@ export async function libreTravel(dest: string): Promise<string | null> {
   window.scrollTo?.(0, 0);
   await afterFight();
   return null;
+}
+
+/** Tiendas: comprar y vender lo resuelve el motor al momento. Devuelve el error, si lo hay. */
+export async function buyOffer(shopId: string, offerId: string): Promise<string | null> {
+  const g = app.game; if (!g?.libre || libreBusy) return null;
+  try { setApp({ game: shopBuy(g, shopId, offerId) }); } catch (e) { return (e as Error).message; }
+  await saveGame(AUTOSAVE_SLOT); return null;
+}
+export async function sellItem(item: string): Promise<string | null> {
+  const g = app.game; if (!g?.libre || libreBusy) return null;
+  try { setApp({ game: shopSell(g, item) }); } catch (e) { return (e as Error).message; }
+  await saveGame(AUTOSAVE_SLOT); return null;
 }
 
 /** Mazmorra: bajar al siguiente piso (empieza un combate). */

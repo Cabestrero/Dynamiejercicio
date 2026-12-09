@@ -199,3 +199,42 @@ Lo que suma cada pieza, de común a legendaria:
 | Propuesta `botin{tipo?}` del narrador | Común–Rara (Épica si la dificultad es 18 o más) |
 
 La propuesta `botin` solo vale tras una prueba superada de dificultad 15 o más, y una vez por franja. La rareza la tira siempre el motor.
+
+## Dinero y tiendas
+
+**Moneda.** Hay una sola: la corona. Se empieza con 20.
+
+**Cómo se gana:**
+- **Combates:** los bandidos, los piratas, los soldados y los guardianes de mazmorra llevan monedas. Cada piso de mazmorra da algo más.
+- **Trofeos:** las bestias dejan uno la mitad de las veces, y los alfa siempre. Un trofeo vale más cuanto más rara era la bestia.
+- **Encargos:** pagan 10 coronas por paso.
+- **Narrador:** puede proponer `dinero{delta,motivo}` para recompensas, sobornos o robos. Cobra como mucho 30 por franja y solo puede cobrar una vez en cada una. Nunca hace pagar lo que no tienes.
+
+**Tiendas** (`data/shops.ts`, `engine/shop.ts`). Salen de los servicios de cada lugar:
+
+| Tienda | Qué ofrece |
+|---|---|
+| Mercado | Ungüentos, flechas, cuerda, capas y equipo de hasta Poco común; además compra lo que lleves |
+| Herrería | Armas de hasta Rara, flechas y reparar grietas |
+| Sanador | Curación completa y botiquines de hasta Rara |
+| Posada | Dormir: pasas la noche y recuperas toda la Vida y el Aliento |
+| Librería | Focos y mapas |
+
+Además hay seis tiendas propias de algunos lugares:
+
+| Lugar | Tienda | Qué la distingue |
+|---|---|---|
+| Deriva | Mercado Negro | Hasta Épica, de todo, incluidos sellos, ganzúas, veneno y faroles; caro |
+| Brasaforja | Forja del Gremio | Armas hasta Épica |
+| Academia | Tienda de la Academia | Focos hasta Épica |
+| Kuroyama y campamento de los Tormenteros | Criadores | Sellos de bestias |
+| Valle de los Doce | Botica del Cuenco | Barata |
+
+**Precios y existencias:**
+- Aurelia es un 25 % más cara y los Bajos, un 20 % más baratos.
+- Las existencias de equipo y sellos cambian cada semana, y cada pieza se vende una sola vez por semana.
+
+**Cómo se usa:**
+- Comprar y vender se hace con botones, en la pestaña Comercio o con «Entrar» en el panel del lugar.
+- Lo resuelve el motor sin llamar al narrador, así que no gasta nada.
+- Los ungüentos comprados se usan en combate.

@@ -166,6 +166,14 @@ export function openProposal(s: S, p: P, ctx: { check?: { ok: boolean; dc: numbe
       n = resolve(n, via, events);
       return { s: n, text: 'La Llamada termina' };
     }
+    case 'dinero': {
+      // Pagos y cobros de la historia (un soborno, una recompensa, un robo). El motor pone los topes.
+      const d = num(p.delta ?? p.cantidad, -500, 30);
+      if (d < 0 && (n.money ?? 0) < -d) throw new Error(`no tiene ${-d} coronas (lleva ${n.money ?? 0})`);
+      if (d > 0) { const key = `dinero:${l.day}:${l.franja}`; if (l.flags[key]) throw new Error('ya cobró algo en este rato'); l.flags[key] = true; }
+      n.money = (n.money ?? 0) + d;
+      return { s: n, text: d >= 0 ? `+${d} coronas` : `Pagas ${-d} coronas` };
+    }
     case 'botin': {
       // Un hallazgo de verdad (un cofre, un maestro agradecido) tras una prueba difícil superada. El motor tira la rareza.
       if (!ctx.check?.ok || ctx.check.dc < 15) throw new Error('el botín se gana: hace falta una prueba superada de dificultad 15 o más');

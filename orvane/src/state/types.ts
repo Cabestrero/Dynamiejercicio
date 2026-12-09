@@ -61,6 +61,8 @@ export interface CampaignState {
   /** Mazmorra en la que estás (y el piso al que llegas) y las que ya has vaciado. */
   delve?: { id: string; floor: number };
   cleared?: string[];
+  /** Dinero, en coronas. */
+  money?: number;
 }
 
 export interface QuestStep { text: string; done: boolean }

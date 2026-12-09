@@ -34,15 +34,18 @@ export const describeGear = (slot: GearSlot, tier: number): string => {
 };
 
 const WEAPON_WORD: Record<WeaponFamily, string> = { espada: 'Espada', espadon: 'Espadón', lanza: 'Lanza', dagas: 'Dagas', arco: 'Arco', guanteletes: 'Guanteletes', baston: 'Bastón' };
+/** Terminación de los adjetivos según el arma (las dagas templadas, el arco templado). */
+const AGREE: Record<WeaponFamily, string> = { espada: 'a', espadon: 'o', lanza: 'a', dagas: 'as', arco: 'o', guanteletes: 'os', baston: 'o' };
 /** Nombres por rareza; el arma toma la palabra de su familia. */
 const NAMES: Record<GearSlot, string[][]> = {
-  arma: [['{w} de hierro', '{w} de taller'], ['{w} templada', '{w} de Brasaforja'], ['{w} de acero de fiordo', '{w} del Gremio'], ['{w} con vetas de estelita', '{w} de los Vigías antiguos'], ['{w} del Anillo Roto', '{w} que bebió de un Eco']],
+  arma: [['{w} de hierro', '{w} de taller'], ['{w} templad{x}', '{w} de Brasaforja'], ['{w} de acero de fiordo', '{w} del Gremio'], ['{w} con vetas de estelita', '{w} de los Vigías antiguos'], ['{w} del Anillo Roto', '{w} que {bebio} de un Eco']],
   foco: [['Foco de cuarzo', 'Cuenta de río'], ['Foco de cristal de Vael', 'Campanilla de templo'], ['Foco de estelita tallada', 'Rosario del Alba'], ['Ojo de tormenta', 'Corazón de lámpara'], ['Lágrima de un dios', 'Vela del primer Rito']],
   botiquin: [['Bolsa de vendas', 'Zurrón de hierbas'], ['Botiquín de campaña', 'Estuche de agujas'], ['Botiquín del Cuenco', 'Maletín de cirujano'], ['Manos de Madre Ilse', 'Herbario de los Doce'], ['Cuenco de la primera sanadora', 'Agua que no se acaba']],
 };
 export function gearName(slot: GearSlot, tier: number, pick: number, family: WeaponFamily): string {
   const xs = NAMES[slot][Math.max(0, Math.min(4, tier))];
-  return xs[pick % xs.length].replace('{w}', WEAPON_WORD[family]);
+  const end = AGREE[family];
+  return xs[pick % xs.length].replace('{w}', WEAPON_WORD[family]).replace('{x}', end).replace('{bebio}', end.endsWith('s') ? 'bebieron' : 'bebió');
 }
 
 /** Daño y coste de Aliento de una bestia invocada, por rareza. */

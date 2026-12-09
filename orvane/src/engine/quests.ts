@@ -144,7 +144,8 @@ export function stepQuest(s: S, id: string, events: StoryEvent[]): { s: S; text:
     q.status = 'cumplida'; n = gainXp(n, mainSenda(n), 6, events);
     // Recompensa: un encargo largo da mejor botín; tu misión personal, lo mejor que hay fuera de la Llamada.
     const got = q.kind === 'personal' ? grantLoot(n, 'rara', 'epica', events) : grantLoot(n, q.steps.length >= 3 ? 'poco' : 'comun', 'rara', events);
-    return { s: n, text: `Misión cumplida: ${q.title}. Recompensa: ${got}` };
+    const pay = q.kind === 'encargo' ? 10 * q.steps.length : 0; if (pay) n.money = (n.money ?? 0) + pay;
+    return { s: n, text: `Misión cumplida: ${q.title}. Recompensa: ${got}${pay ? ` y ${pay} coronas` : ''}` };
   }
   return { s: n, text: `${q.title}: ${cap(st.text.slice(0, 60))}${st.text.length > 60 ? '…' : ''}` };
 }

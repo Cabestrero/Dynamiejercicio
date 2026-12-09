@@ -18,12 +18,12 @@ import { Portrait } from './Portrait';
 import { Bar, Story } from './Story';
 import { Sheet, download } from './Sheet';
 import { World } from './World';
-import { Companions, DungeonBox, Inventory, Missions, QuestTracker, ThreatChip } from './Menus';
+import { Commerce, Companions, DungeonBox, Inventory, Missions, Purse, QuestTracker, ShopsHere, ThreatChip } from './Menus';
 
 /** «El taller» → «al taller»; «La plaza» → «a la plaza». */
 const goTo = (name: string) => /^El /.test(name) ? `al ${name.slice(3)}` : `a ${name.replace(/^(La|Los|Las) /, m => m.toLowerCase())}`;
 
-const NAV: [View, string][] = [['historia', 'Aventura'], ['ficha', 'Personaje'], ['inventario', 'Inventario'], ['misiones', 'Misiones'], ['companeros', 'Compañeros'], ['mundo', 'Mundo'], ['diario', 'Diario'], ['ajustes', 'Ajustes']];
+const NAV: [View, string][] = [['historia', 'Aventura'], ['ficha', 'Personaje'], ['inventario', 'Inventario'], ['comercio', 'Comercio'], ['misiones', 'Misiones'], ['companeros', 'Compañeros'], ['mundo', 'Mundo'], ['diario', 'Diario'], ['ajustes', 'Ajustes']];
 
 export function GameShell() {
   const { game, view, save } = useApp();
@@ -42,6 +42,7 @@ export function GameShell() {
             </button>))}
         </nav>
         <ThreatChip s={game} />
+        <Purse s={game} />
         <span className={`save-state ${save.state}`} role="status">{save.state === 'saving' ? 'Guardando…' : save.state === 'ok' ? 'Guardado' : save.state === 'error' ? 'Sin guardar' : ''}</span>
       </header>
       <div className="shell-body">
@@ -51,6 +52,7 @@ export function GameShell() {
           {view === 'ficha' && <Sheet />}
           {view === 'inventario' && <Inventory s={game} />}
           {view === 'misiones' && <Missions s={game} />}
+          {view === 'comercio' && <Commerce s={game} />}
           {view === 'companeros' && <Companions s={game} />}
           {view === 'mundo' && <World />}
           {view === 'diario' && <Journal s={game} />}
@@ -154,6 +156,7 @@ function OpenContext({ s, blocked, talk }: { s: CampaignState; blocked: boolean;
     {here.trains.length > 0 && <div className="ctx-train"><h4>Entrenar aquí</h4>
       <div className="row wrap">{here.trains.map(t => { const x = SENDAS.find(y => y.id === t)!; return <button key={t} className="small" disabled={blocked} onClick={() => talk(`Busco a alguien que me enseñe ${x.name.toLowerCase()} y practico con él.`)}>{x.name}</button>; })}</div></div>}
     {factions.length > 0 && <><h4>Facciones aquí</h4><ul className="pc-list">{factions.map(f => <li key={f.id}>{f.name}</li>)}</ul></>}
+    <ShopsHere s={s} />
     <DungeonBox s={s} blocked={blocked} />
     <h4>Caminos</h4>
     <ul className="ctx-list">{routesHere(here.id).map(r => (

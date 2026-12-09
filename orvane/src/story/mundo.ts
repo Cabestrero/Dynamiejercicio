@@ -13,6 +13,7 @@ import { TONE } from './acto1/common';
 import { CLUES, CROSS, STAGES, THREAT_GRACE, THREAT_NAME, VIAS, viaById } from '../data/threat';
 import { CLUES_NEEDED, mainSenda, viaWhyNot } from '../engine/quests';
 import { dungeonAt } from '../data/dungeons';
+import { shopsAt } from '../engine/shop';
 import { rarityById } from '../data/rarity';
 
 const npc = (id: string, name: string, role: string, where: string, desc: string, personality: string, wants: string, fears: string, secret: string): BibleNpc =>
@@ -111,6 +112,7 @@ En ${here.name}: ${here.kind}, peligro ${here.danger}/5. Servicios: ${here.servi
 RUTAS desde aquí (para ir, propón "viaje"): ${routesHere(l.place).map(r => `${r.loc.name} [${r.to}] ${r.days ? `${r.days} d` : 'al lado'}${r.by === 'barco' ? ' en barco' : ''}`).join('; ')}
 Lazos posibles aquí: ${CREATURES.filter(x => x.kind === 'lazo' && x.region === here.region).map(x => `${x.id} (${x.size})`).join(', ') || '—'}.${s.hilo ? `\nHILO PERSONAL: ${s.hilo}` : ''}
 ${dungeon(s)}
+TIENDAS aquí (el jugador compra y vende con botones; tú solo las describes si entra): ${shopsAt(s).map(x => x.name).join(', ') || 'ninguna'}.
 ${quests(s)}
 CONTIGO (luchan a tu lado; propón "companero" si alguien se une, "despedir" si se va o muere): ${(s.companions ?? []).map(c => `${c.name} (${c.role}, ${c.kind})`).join('; ') || 'nadie'}
 ${threat(s)}`;
