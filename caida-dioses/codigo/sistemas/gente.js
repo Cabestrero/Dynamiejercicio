@@ -190,6 +190,7 @@ function tirada(estado, intencion, actitud, azar, c) {
     exito,
     texto: `Tirada de ${atr[atributo].nombre}: ${partes.join(' ')} = ${total} contra ${cd}: ${exito ? 'éxito' : 'fallo'}.`,
     dados: [{ c: 20, v: dado }],
+    tirada: { atributo: atr[atributo].nombre, v: dado, mod: atr[atributo].mod + competencia, total, cd, exito },
   };
 }
 
@@ -315,7 +316,7 @@ export function hablar(estado, { intencion, tono = 'neutral', texto = null }, az
 
   const conTirada = (clave) => {
     const t = tirada(estado, clave, r.actitud, azar, c);
-    sistema(k, t.texto, { dados: t.dados });
+    sistema(k, t.texto, { dados: t.dados, tirada: t.tirada });
     return t.exito;
   };
   const amistad = () => r.actitud >= c.gente.efectos.favor.actitudMinima;

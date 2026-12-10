@@ -48,7 +48,9 @@ const SIMULADOR_NUBE = `(() => {
     (window.__prompts ||= []).push(s);
     await new Promise((ok) => setTimeout(ok, 40));
     if (/LO QUE QUIERE HACER EL JUGADOR/.test(s)) {
-      const accion = /guardia/.test(s.split('LO QUE QUIERE HACER EL JUGADOR').pop()) ? 'hablar:guardia' : 'otro';
+      const pedido = s.split('LO QUE QUIERE HACER EL JUGADOR').pop();
+      if (/trepo/i.test(pedido)) return { text: JSON.stringify({ accion: 'intentar', intento: 'trepar al campanario', atributo: 'des', dificultad: 'normal', premio: 'nada', riesgo: 'nada' }), truncated: false };
+      const accion = /guardia/.test(pedido) ? 'hablar:guardia' : 'otro';
       return { text: JSON.stringify({ accion }), truncated: false };
     }
     if (/Eres el CRONISTA/.test(s)) return { text: 'TÍTULO: Capítulo de prueba\\nRecorriste los caminos y volviste con historias que contar.', truncated: false };
@@ -469,6 +471,23 @@ try {
     await p.click('#hacer-accion');
     await p.waitForSelector('#resultado-accion.mal');
     comprobar(/no se puede hacer en este mundo/.test(await p.textContent('#resultado-accion')), '[aventura] lo imposible se rechaza con ideas de lo que sí se puede hacer');
+    await p.fill('#accion-libre', 'Trepo al campanario para ver el pueblo');
+    await p.click('#hacer-accion');
+    await p.waitForSelector('#tiradas-accion .tirada-viva');
+    const rodaba = await p.evaluate(() => document.documentElement.classList.contains('rodando-aventura')
+      && getComputedStyle(document.getElementById('resultado-accion')).visibility === 'hidden');
+    comprobar(rodaba, '[dados] al intentar algo, el dado rueda y el resultado espera');
+    if (capturas) await p.screenshot({ path: `${capturas}/dado-rodando.png`, clip: { x: 0, y: 200, width: 1280, height: 700 } });
+    await p.waitForSelector('#tiradas-accion .dado-rodante.parado', { timeout: 5000 });
+    const tirada = await p.evaluate(() => ({
+      numero: Number(document.querySelector('#tiradas-accion .dado20-numero').textContent),
+      cuenta: document.querySelector('#tiradas-accion .tirada-cuenta b').textContent,
+      visible: getComputedStyle(document.getElementById('resultado-accion')).visibility === 'visible',
+      texto: document.getElementById('resultado-accion').textContent,
+    }));
+    comprobar(tirada.visible && String(tirada.numero) === tirada.cuenta && tirada.texto.includes(`d20 (${tirada.numero})`),
+      `[dados] el dado se para en el número que sacó el juego (${tirada.numero}) y aparece el resultado`);
+    if (capturas) await p.screenshot({ path: `${capturas}/dado.png`, clip: { x: 0, y: 200, width: 1280, height: 700 } });
     await p.fill('#accion-libre', 'Voy a charlar con la guardia del pueblo');
     await p.click('#hacer-accion');
     await p.waitForSelector('#conversacion-activa');

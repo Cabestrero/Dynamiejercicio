@@ -26,6 +26,7 @@ export function crearAventurero({ juego, eventos, catalogo: c, obtenerSample }) 
   let ocupado = false;
   let ctl = null;
   let resultado = { texto: '', clase: '' };
+  let numero = 0; // cada resultado lleva su número (para animar sus dados una sola vez)
 
   const info = () => ({ disponible, motivo, ocupado, resultado });
   const avisar = () => eventos.emitir('aventurero:cambio', info());
@@ -43,8 +44,17 @@ export function crearAventurero({ juego, eventos, catalogo: c, obtenerSample }) 
   /** Ejecuta una clave de acción. Devuelve true si se hizo. */
   function hacer(clave, descripcion = 'Acción', intento = null) {
     try {
-      const texto = juego.cambiar(descripcion, (b, azar) => ejecutar(b, clave, azar, c, intento));
-      resultado = { texto: typeof texto === 'string' ? texto : '', clase: 'bien' };
+      let tiradas = [];
+      const texto = juego.cambiar(descripcion, (b, azar) => {
+        const antes = b.relato.at(-1);
+        const ya = antes?.hechos.length ?? 0;
+        const hecho = ejecutar(b, clave, azar, c, intento);
+        // Las tiradas de esta acción (para enseñar el dado).
+        const esc = b.relato.at(-1);
+        if (esc) tiradas = esc.hechos.slice(esc === antes ? ya : 0).filter((x) => x.dado).map((x) => ({ ...x.dado }));
+        return hecho;
+      });
+      resultado = { texto: typeof texto === 'string' ? texto : '', clase: 'bien', tiradas, id: ++numero };
       return true;
     } catch (e) {
       resultado = { texto: e.message, clase: 'mal' };

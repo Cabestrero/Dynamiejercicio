@@ -9,6 +9,7 @@
 import { h } from './dom.js';
 import { candidatas, sugerenciasDelJuego } from '../sistemas/aventura.js';
 import { describirSituacion } from '../sistemas/situaciones.js';
+import { tarjetaTirada } from './dado.js';
 
 export function montarPanelAventura({ contenedor, catalogo: c, juego, eventos, autoguardado, aventurero, director }) {
   const entrada = h('textarea', {
@@ -94,7 +95,12 @@ export function montarPanelAventura({ contenedor, catalogo: c, juego, eventos, a
         }, x.texto))));
     }
     if (a.ocupado) partes.push(h('p', { class: 'nota pensando', id: 'interpretando' }, 'Claude interpreta lo que quieres hacer…'));
-    if (a.resultado.texto) partes.push(h('p', { class: `mensaje ${a.resultado.clase}`, role: 'status', id: 'resultado-accion' }, a.resultado.texto));
+    if (a.resultado.tiradas?.length) {
+      partes.push(h('div', { class: 'tiradas-vivas', id: 'tiradas-accion' },
+        a.resultado.tiradas.map((t, i) => tarjetaTirada(t, { clave: `aventura:${a.resultado.id}:${i}`, grupo: 'aventura' }))));
+    }
+    const fallida = a.resultado.clase === 'bien' && a.resultado.tiradas?.some((t) => !t.exito);
+    if (a.resultado.texto) partes.push(h('p', { class: `mensaje ${fallida ? 'neutro' : a.resultado.clase} espera-aventura`, role: 'status', id: 'resultado-accion' }, a.resultado.texto));
     if (a.motivo) partes.push(h('p', { class: 'nota aviso-narrador', id: 'aviso-accion' }, a.motivo));
     dinamico.replaceChildren(...partes);
 

@@ -184,7 +184,12 @@ export function tiradaAtributo(estado, atributo, cd, competentes, azar, c) {
   const partes = [`d20 (${dado})`];
   if (atr.mod) partes.push(`${atr.mod > 0 ? '+' : '−'} ${Math.abs(atr.mod)} ${atr.nombre}`);
   if (comp) partes.push(`+ ${comp} competencia`);
-  return { exito, dado, total, cd, atributo: atr.nombre, texto: `Tirada de ${atr.nombre}: ${partes.join(' ')} = ${total} contra ${cd}: ${exito ? 'éxito' : 'fallo'}.` };
+  return { exito, dado, total, cd, atributo: atr.nombre, mod: atr.mod + comp, texto: `Tirada de ${atr.nombre}: ${partes.join(' ')} = ${total} contra ${cd}: ${exito ? 'éxito' : 'fallo'}.` };
+}
+
+/** Lo que se guarda de una tirada para poder enseñar el dado: { atributo, v, mod, total, cd, exito }. */
+export function resumenTirada(t) {
+  return { atributo: t.atributo, v: t.dado, mod: t.mod, total: t.total, cd: t.cd, exito: t.exito };
 }
 
 /** Elegir una opción de la situación pendiente. Devuelve el texto de lo que ha pasado. */
@@ -205,7 +210,7 @@ export function resolverOpcion(estado, opcionId, azar, c) {
   const efectos = aplicarEfectos(estado, ef, s.nivel, azar, c);
   const combate = combateDeEfecto(estado, ef, s.nivel, azar, c);
   anotarHecho(estado, 'desenlace', {
-    titulo: d.titulo, opcion: o.texto, tirada: tirada ? (tirada.exito ? 'éxito' : 'fallo') : null, texto: ef.texto,
+    titulo: d.titulo, opcion: o.texto, tirada: tirada ? (tirada.exito ? 'éxito' : 'fallo') : null, dado: tirada ? resumenTirada(tirada) : null, texto: ef.texto,
     efectos: efectos.join(', ') || null, combate,
   });
   return [tirada?.texto, ef.texto, efectos.length ? `(${efectos.join(', ')})` : null, combate ? `¡Combate: ${combate}!` : null].filter(Boolean).join(' ');

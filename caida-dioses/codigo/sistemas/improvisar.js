@@ -11,7 +11,7 @@
 import { avanzarHoras } from './tiempo.js';
 import { anotarHecho } from './relato.js';
 import { mapaActual, lugarActual, nivelZona, descubiertas, distanciaHex, revelarZona } from './mundo.js';
-import { tiradaAtributo, aplicarEfectos, combateDeEfecto } from './situaciones.js';
+import { tiradaAtributo, aplicarEfectos, combateDeEfecto, resumenTirada } from './situaciones.js';
 import { gentePresente, llamarGuardia } from './gente.js';
 import { anotarNoticia } from './facciones.js';
 
@@ -100,7 +100,7 @@ export function improvisar(estado, intento, azar, c) {
     anotarNoticia(estado, 'fechoria', `Dicen que en ${l.nombre} alguien consiguió ${intento.intento} sin que la guardia se enterase.`, estado.mundo.continente, c);
   }
   anotarHecho(estado, 'intento', {
-    intento: intento.intento, atributo: t.atributo, tirada: t.exito ? 'éxito' : 'fallo', exito: t.exito || null, efectos: efectos.join(', ') || null,
+    intento: intento.intento, atributo: t.atributo, tirada: t.exito ? 'éxito' : 'fallo', dado: resumenTirada(t), exito: t.exito || null, efectos: efectos.join(', ') || null,
     combate: combate && combate !== 'la guardia' ? combate : null, enTerreno: c.terrenos[mapa.terreno[y * mapa.ancho + x]].en,
     lugar: l?.nombre ?? null,
   });

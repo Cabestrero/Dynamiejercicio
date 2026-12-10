@@ -22,6 +22,7 @@
     "codigo/ia/validar.js",
     "codigo/interfaz/barra-estado.js",
     "codigo/interfaz/creacion.js",
+    "codigo/interfaz/dado.js",
     "codigo/interfaz/dibujos.js",
     "codigo/interfaz/dom.js",
     "codigo/interfaz/ficha.js",

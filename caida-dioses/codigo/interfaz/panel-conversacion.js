@@ -14,12 +14,26 @@ import { lugarActual } from '../sistemas/mundo.js';
 import { textoLinea } from '../ia/plantillas.js';
 import { pendientesCon } from '../sistemas/misiones.js';
 import { dibujarDado } from './vista-combate.js';
+import { tarjetaTirada } from './dado.js';
 import { nombreFaccion } from '../sistemas/facciones.js';
 
 const BOTONES = ['charlar', 'rumor', 'regatear', 'favor', 'trabajo', 'aceptar', 'entregar', 'amenazar', 'despedirse'];
 
 export function montarPanelConversacion({ contenedor, catalogo: c, juego, eventos, autoguardado, conversador }) {
   let aviso = { texto: '', clase: '' };
+  // Para animar solo las tiradas nuevas: cada conversación lleva un número,
+  // y las líneas que ya estaban al cargar la partida no ruedan.
+  let charla = null;
+  let charlas = 0;
+  let cargando = true;
+  function seguirCharla(k) {
+    if (!k) { charla = null; return null; }
+    if (!charla || charla.pnj !== k.pnj || k.lineas.length < charla.n) {
+      charla = { pnj: k.pnj, numero: ++charlas, desde: cargando ? Math.max(0, ...k.lineas.map((x) => x.id)) : 0 };
+    }
+    charla.n = k.lineas.length;
+    return charla;
+  }
 
   const dinamico = h('div', { class: 'charla-dinamico' });
   const entrada = h('textarea', {
@@ -57,6 +71,10 @@ export function montarPanelConversacion({ contenedor, catalogo: c, juego, evento
 
   function lineaHTML(l, k, pnj, d) {
     if (l.quien === 'sistema') {
+      if (l.tirada && charla) {
+        return h('li', { class: 'charla-sistema con-tirada' },
+          tarjetaTirada(l.tirada, { clave: `charla:${charla.numero}:${l.id}`, grupo: 'charla', tam: 52, animar: l.id > charla.desde }));
+      }
       return h('li', { class: 'charla-sistema' },
         l.dados ? h('span', { class: 'dados-linea' }, l.dados.map((x) => dibujarDado(x))) : null,
         h('span', {}, l.texto));
@@ -64,7 +82,9 @@ export function montarPanelConversacion({ contenedor, catalogo: c, juego, evento
     if (l.quien === 'jugador') return h('li', { class: `charla-jugador${l.accion ? ' accion' : ''}` }, h('p', {}, l.texto));
     const escribiendo = d.respuesta?.id === l.id;
     const texto = escribiendo && d.respuesta.texto ? d.respuesta.texto : textoLinea(l, c, k.pnj);
-    return h('li', { class: `charla-pnj${escribiendo ? ' escribiendo' : ''}`, dataset: { linea: String(l.id), autor: typeof l.texto === 'string' ? 'Claude' : 'plantillas' } },
+    const ultimaTirada = charla ? Math.max(-1, ...k.lineas.filter((x) => x.tirada && x.id > charla.desde).map((x) => x.id)) : -1;
+    const espera = ultimaTirada >= 0 && l.id > ultimaTirada ? ' espera-charla' : '';
+    return h('li', { class: `charla-pnj${escribiendo ? ' escribiendo' : ''}${espera}`, dataset: { linea: String(l.id), autor: typeof l.texto === 'string' ? 'Claude' : 'plantillas' } },
       h('b', {}, pnj.nombre), h('p', {}, texto));
   }
 
@@ -72,6 +92,8 @@ export function montarPanelConversacion({ contenedor, catalogo: c, juego, evento
     const estado = juego.leer();
     const gente = autoguardado.activo ? gentePresente(estado, c) : [];
     const k = autoguardado.activo ? conversacionActual(estado, c) : null;
+    seguirCharla(k);
+    if (autoguardado.activo) cargando = false;
     const l = autoguardado.activo && estado.mundo.continente && !estado.combate ? lugarActual(estado, c) : null;
     const proscrito = l ? estado.mundo.lugares[l.id]?.proscrito : null;
     const buscado = proscrito && proscrito > estado.tiempo.dia;
@@ -146,7 +168,7 @@ export function montarPanelConversacion({ contenedor, catalogo: c, juego, evento
   }
 
   eventos.escuchar('estado:cambiado', dibujar);
-  eventos.escuchar('estado:reemplazado', () => { aviso = { texto: '', clase: '' }; dibujar(); });
+  eventos.escuchar('estado:reemplazado', () => { aviso = { texto: '', clase: '' }; charla = null; cargando = true; dibujar(); });
   eventos.escuchar('conversador:cambio', dibujar);
   eventos.escuchar('guardado:listo', dibujar);
   dibujar();

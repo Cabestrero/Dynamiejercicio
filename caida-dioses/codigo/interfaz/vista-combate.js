@@ -9,6 +9,7 @@
 
 import { vistaAnterior } from './vistas.js';
 import { avatar } from './graficos.js';
+import { dadoRodante } from './dado.js';
 import { h } from './dom.js';
 import { calcularFicha } from '../sistemas/personaje.js';
 import {
@@ -222,8 +223,10 @@ export function montarVistaCombate({ contenedor, catalogo: c, juego, eventos, au
     lineasVistas = k.registro.length;
     const tirada = destacada ? h('section', { class: `inv-bloque tirada${esNueva ? ' nueva' : ''}`, id: 'ultima-tirada', 'aria-live': 'polite' },
       h('h3', {}, 'Última tirada'),
-      h('div', { class: 'dados-grandes' }, destacada.dados.map((d) => dibujarDado(d, { grande: d.c === 20 }))),
-      h('p', { class: destacada.clase }, destacada.texto)) : null;
+      h('div', { class: 'dados-grandes' }, destacada.dados.map((d, i) => (d.c === 20 && !d.x
+        ? dadoRodante(d.v, { clave: `combate:${k.nombre}:${k.ronda}:${k.registro.indexOf(destacada)}:${i}:${d.v}`, animar: esNueva, grupo: 'combate', tam: 72 })
+        : dibujarDado(d, { grande: d.c === 20 })))),
+      h('p', { class: `${destacada.clase} espera-combate` }, destacada.texto)) : null;
 
     contenedor.replaceChildren(...[
       h('header', { class: 'inv-cabecera' },

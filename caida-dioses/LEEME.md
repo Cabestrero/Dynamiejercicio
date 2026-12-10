@@ -108,6 +108,7 @@ caida-dioses/
 │       ├── dom.js          Construir pantalla de forma segura
 │       ├── dibujos.js      Avatares, iconos de objetos y sello, dibujados en SVG (sin imágenes externas)
 │       ├── graficos.js     Pone esos dibujos en la página
+│       ├── dado.js         El d20 que rueda en las tiradas (solo animación: el resultado ya lo decidió el juego)
 │       ├── vistas.js       Pestañas (#personaje, #aventura, #mapa, #misiones, #mundo, #inventario, #combate, #taller)
 │       ├── barra-estado.js Franja con PV, oro, hora y lugar, visible en todas las pestañas
 │       ├── vista-personaje.js  Inicio, creación o ficha según la partida
@@ -262,6 +263,7 @@ Colores de manuscrito y heráldica: fondo de madera oscura, cabecera en rojo de 
 
 - **Avatares:** cada personaje tiene un retrato en medallón que combina su **raza** (piel, pelo, orejas, barba, cuernos o brillo) y su **clase** (yelmo, capucha, sombrero, diadema o gorro; ropa, emblema del pecho y símbolo de fondo). Son 48 combinaciones. Se ven en la creación del personaje, en la ficha, en la barra de estado y en el combate.
 - **Iconos de objetos:** 31 dibujos sencillos (espada, daga, hacha, arco, poción, escudo, anillo…). Se ven en la mochila, en el equipo puesto, en el detalle y en el mercado. El borde del icono toma el color de la rareza.
+- **Dados a la vista:** cada tirada (al intentar algo, en las situaciones, al hablar con la gente y en el combate) enseña un d20 que rueda un segundo y se para en el número que sacó el juego, con la cuenta (dado + modificador contra la dificultad) y si es éxito, fallo, crítico o pifia. Mientras rueda, el resultado espera para no destriparlo. Pulsando el dado se vuelve a ver la tirada. Es solo una animación: el número lo decide antes el azar con semilla, así que mirar no cambia nada. Con «reducir movimiento» activado en el sistema, el dado aparece ya parado.
 - **Sello y pantalla de carga:** el sello es una corona divina partida en dos y atravesada por una espada. Al abrir el juego, una pantalla de carga lo muestra con una barra de progreso y un consejo, y se retira sola en cuanto todo está listo (con un clic se retira antes).
 - **Cómo cambiarlos:** los colores y qué icono lleva cada objeto están en `datos/graficos.json`; las formas, en `codigo/interfaz/dibujos.js`. Si cambias el sello, ejecuta `node herramientas/generar-sello.mjs` para copiarlo en `index.html` (una prueba avisa si se olvida). Todo es SVG dibujado por código: no depende de imágenes ni de servicios externos.
 

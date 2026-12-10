@@ -865,3 +865,57 @@ button.objeto .icono-objeto { grid-row: span 2; }
   .carga-sello { animation: none; }
   .pantalla-carga, .carga-barra span { transition: none; }
 }
+
+/* ── El dado que rueda ───────────────────────────────────────── */
+.dado-rodante {
+  display: inline-grid; place-items: center; flex: none; width: var(--tam, 72px); height: var(--tam, 72px);
+  padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; border-radius: 50%;
+}
+.dado-rodante:hover, .dado-rodante:focus-visible { background: rgb(214 166 64 / .12); }
+.dado20 { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 3px rgb(0 0 0 / .45)); will-change: transform; }
+.dado20-cuerpo { fill: #e9dcbb; }
+.dado20-cara { fill: #d9c79d; stroke: #8a6a3a; stroke-width: 1; }
+.dado20-cara.clara { fill: #f3e9cf; }
+.dado20-cara.oscura { fill: #c4ae80; }
+.dado20-frente { fill: #fbf5e4; stroke: #8a6a3a; stroke-width: 1.2; }
+.dado20-borde { fill: none; stroke: #2b1a0e; stroke-width: 3; stroke-linejoin: round; }
+.dado20-numero { font: 700 26px/1 'IM Fell English', Georgia, serif; fill: #2b1a0e; }
+.dado-rodante.rodando .dado20-numero { fill: #6b4426; }
+.dado-rodante.parado.critico .dado20 { filter: drop-shadow(0 0 10px #f3c14a) drop-shadow(0 0 3px #f3c14a); }
+.dado-rodante.parado.critico .dado20-frente { fill: #f6d77a; }
+.dado-rodante.parado.pifia .dado20-frente { fill: #e5866f; }
+.dado-rodante.parado.pifia .dado20-numero { fill: #5e1712; }
+.dado-rodante.parado .dado20 { animation: dado-golpe .25s ease-out; }
+@keyframes dado-golpe { 40% { transform: scale(1.12); } }
+
+.tiradas-vivas { display: grid; gap: 8px; margin: 4px 0 10px; }
+.tirada-viva {
+  display: flex; align-items: center; gap: 14px; padding: 8px 14px 8px 8px; border-radius: 10px;
+  background: rgb(255 255 255 / .35); border: 1px solid var(--borde); border-left: 4px solid var(--borde-fuerte);
+}
+.tirada-viva.exito { border-left-color: #5d8a3a; }
+.tirada-viva.fallo { border-left-color: var(--gules); }
+.tirada-info p { margin: 0; }
+.tirada-titulo { font: italic 15px var(--titulo); color: var(--suave); }
+.tirada-cuenta { font: 18px var(--lectura); }
+.tirada-cuenta b { font-weight: 700; }
+.tirada-cd { color: var(--suave); font-size: 15px; }
+.tirada-veredicto { font: 700 19px var(--titulo); letter-spacing: .02em; }
+.tirada-veredicto.bien { color: #4f7a2e; }
+.tirada-veredicto.mal { color: var(--gules); }
+.tirada-info { transition: opacity .25s ease; }
+.tirada-viva.esperando .tirada-info { opacity: 0; }
+/* Fuera del folio (conversación, sobre fondo oscuro). */
+.charla-sistema.con-tirada { list-style: none; }
+.charla-sistema .tirada-viva { background: rgb(0 0 0 / .2); padding: 6px 12px 6px 6px; }
+.charla-sistema .tirada-cuenta { font-size: 16px; }
+.charla-sistema .tirada-veredicto { font-size: 16px; }
+.charla-sistema .tirada-veredicto.bien { color: var(--bien); }
+.charla-sistema .tirada-veredicto.mal { color: var(--peligro); }
+/* Mientras el dado rueda, el resultado espera. */
+.rodando-aventura .espera-aventura,
+.rodando-aventura #escena-actual .escena-texto,
+.rodando-charla .espera-charla,
+.rodando-combate .espera-combate { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .dado-rodante.parado .dado20 { animation: none; } }
+.mensaje.neutro { color: var(--ink); }
